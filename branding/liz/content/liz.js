@@ -2504,6 +2504,7 @@ var LizBrowser = {
     this.safe("dragImage", () => this.initFolderDragImage());
     this.safe("zenFeatures", () => this.initZenFeatures());
     this.safe("spacePins", () => this.initSpacePins());
+    this.safe("translateMenu", () => this.initTranslateMenu());
     this.safe("notesRename", () => { this.renameOldNotesFolders(); setTimeout(() => this.safe("notesRename2", () => this.renameOldNotesFolders()), 4000); });
     this.safe("tabIcons", () => this.initTabIcons());
     this.safe("vpn", () => setTimeout(() => this.initVpnButton(), 300));
@@ -2704,6 +2705,32 @@ Object.assign(LizBrowser, {
         }
       } catch (e) {}
     }, 50);
+  },
+  // 1.4.5: traduzir a pagina inteira pelo botao direito (o Firefox so traduz o texto selecionado ali).
+  // A traducao roda no proprio PC, sem mandar a pagina para fora.
+  initTranslateMenu() {
+    Services.prefs.getDefaultBranch("").setBoolPref("browser.translations.enable", true);
+    let menu = document.getElementById("contentAreaContextMenu");
+    if (!menu || document.getElementById("liz-ctx-translate")) {
+      return;
+    }
+    let item = this.el("menuitem", { id: "liz-ctx-translate", label: "Traduzir página…" });
+    item.addEventListener("command", () => document.getElementById("cmd_translate")?.doCommand());
+    let anchor = document.getElementById("context-translate-selection");
+    if (anchor) {
+      anchor.before(item);
+    } else {
+      menu.append(item);
+    }
+    menu.addEventListener("popupshowing", e => {
+      if (e.target !== menu) {
+        return;
+      }
+      let ctx = window.gContextMenu;
+      let uri = gBrowser.selectedBrowser.currentURI;
+      item.hidden = !ctx || ctx.onTextInput || ctx.onLink || ctx.onImage || ctx.isTextSelected ||
+        !(uri?.schemeIs("https") || uri?.schemeIs("http"));
+    });
   },
   unloadTab(tab) {
     if (tab.hasAttribute("pending") || tab.pinned) {

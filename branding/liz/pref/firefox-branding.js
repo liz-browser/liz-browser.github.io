@@ -89,6 +89,7 @@ pref("general.useragent.compatMode.firefox", true);
 // ---- Idioma: interface e paginas em portugues do Brasil
 pref("intl.locale.requested", "pt-BR");
 pref("intl.accept_languages", "pt-BR, pt, en-US, en");
+pref("browser.translations.enable", true);           // traducao de paginas no proprio PC
 pref("browser.translations.automaticallyPopup", true);
 
 // ---- Nao pedir para ser o navegador padrao (o Liz atual continua como esta)
