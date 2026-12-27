@@ -337,7 +337,8 @@ function tick() {
 }
 
 // ================= pagina (1.4.5: no estilo "What's new") =================
-spinForever(makeCube($('#brand-cube')), 2600, 1200);
+// 1.4.5: logo animado novo (cubo magico de verdade, liz-cube.js), igual em todo o Liz e no site
+LizCubeAnim.mount($('#brand-cube'), { algs: reduced ? [] : LizCubeAnim.FULL });
 // cubo decorativo no rodape, como o do Liz
 CUBE.forEach((c, k) => { const i = document.createElement('i'); i.style.left = (k % 3) * 35 + '%'; i.style.top = Math.floor(k / 3) * 35 + '%'; i.style.opacity = .35 + (k % 4) * .18; $('#deco').append(i); });
 function showRelease(r) {
@@ -366,6 +367,7 @@ function startPage() {
   showRelease(CUR);
   io.observe($('#show'));
 }
+let splashAnim = null;
 function playSplash() {
   if (reduced) { startPage(); return; }
   scrollTo(0, 0);
@@ -375,8 +377,11 @@ function playSplash() {
   splash.querySelectorAll('.label small, .skip, .bar').forEach((el) => { el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; });
   const ver = $('#splash-ver'); ver.textContent = '';
   [...CUR.v].forEach((ch, k) => ver.append(h(`<span style="animation-delay:${1.05 + k * .09}s">${ch}</span>`)));
-  const cube = makeCube($('#splash-cube'), CUBE, true);
-  const turns = [1400, 1900, 2400, 2900].map((t) => setTimeout(cube.turn, t));
+  const sc = $('#splash-cube');
+  sc.classList.remove('enter'); void sc.offsetWidth; sc.classList.add('enter');
+  splashAnim?.stop();
+  splashAnim = LizCubeAnim.mount(sc, { algs: LizCubeAnim.SHORT, loop: false });
+  const turns = [];
   let done = false;
   const finish = () => {
     if (done) return; done = true;
@@ -388,7 +393,7 @@ function playSplash() {
     setTimeout(() => { splash.hidden = true; }, 800);
     startPage();
   };
-  const auto = setTimeout(finish, 3800);
+  const auto = setTimeout(finish, Math.max(3800, splashAnim.duration + 500));
   splash.onclick = finish;
   addEventListener('keydown', finish, { once: true });
 }

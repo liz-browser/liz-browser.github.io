@@ -48,7 +48,7 @@ h1,h2,h3{line-height:1.05;text-wrap:balance;margin:0}
 .badge{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:99px;background:#c48cff1f;color:var(--mint);border:1px solid #c48cff55}
 .badge i{width:8px;height:8px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 0 #c48cff;animation:ping 1.8s infinite}
 @keyframes ping{70%{box-shadow:0 0 0 8px #c48cff00}}
-.deco{position:absolute;right:-30px;top:40px;width:min(36vw,380px);aspect-ratio:1;overflow:hidden;transform:rotate(-12deg);opacity:.9;pointer-events:none}
+.deco{position:absolute;right:-30px;top:40px;width:min(36vw,380px);aspect-ratio:1;transform:rotate(-12deg);opacity:.9;pointer-events:none}
 .deco b{position:absolute;width:30%;height:30%;border-radius:18%;background:var(--c);box-shadow:inset 0 -6px 0 #0003,inset 0 4px 0 #fff3}
 
 /* list */
@@ -104,7 +104,7 @@ footer a{color:#fff}
  .deco{opacity:.25;width:60vw;right:-20vw}
  .head{padding-top:120px}
 }
-.lz{position:relative;display:block;width:24px;height:24px;overflow:hidden;border-radius:4px;flex:none}
+.lz{position:relative;display:block;width:24px;height:24px;flex:none}
 .lz i{position:absolute;width:6.4px;height:6.4px;border-radius:1.6px;background:var(--c)}
 </style>
 </head>
@@ -120,14 +120,14 @@ footer a{color:#fff}
 </svg>
 
 <header class="top">
- <a class="brand" href="index.html"><span class="lz" aria-hidden="true"></span>Liz Browser</a>
+ <a class="brand" href="index.html"><canvas class="lz" aria-hidden="true"></canvas>Liz Browser</a>
  <nav class="nav" aria-label="Seções"><a href="index.html#recursos">Recursos</a><a href="index.html#por-dentro">Por dentro</a><a href="index.html#android">Android</a><a href="patchnotes.html" aria-current="page">Patch notes</a><a href="index.html#codigo">Código</a></nav>
  <a class="ghb js-gh" href="https://github.com/liz-browser/liz-browser.github.io" aria-label="Liz Browser no GitHub" title="Liz Browser no GitHub"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="#ghi"/></svg></a>
  <a class="btn main js-dl" href="https://github.com/liz-browser/liz-browser.github.io/releases/latest">Baixar</a>
 </header>
 
 <section class="head">
- <div class="deco" aria-hidden="true" id="deco"></div>
+ <canvas class="deco" aria-hidden="true" id="deco"></canvas>
  <div class="wrap">
   <span class="px" style="color:var(--l1)">Patch notes</span>
   <h1>Tudo o que mudou<br>no Liz</h1>
@@ -321,6 +321,7 @@ O texto de cada seção vira a descrição da Release no GitHub.
 ## 1.0
 - Primeira versão com o motor Gecko: espaços, Essenciais, pastas, menu do cubo e visual roxo.
 </script>
+<script src="assets/liz-cube.js"></script>
 <script>
 {
  // sempre abre no topo (o navegador costuma voltar para onde a pessoa parou)
@@ -335,37 +336,8 @@ O texto de cada seção vira a descrição da Release no GitHub.
  $$(".js-os").forEach(a => a.textContent = "Baixar para " + (os === "linux" ? "Linux" : "Windows"));
  const P = ["#c48cff","#a971ec","#8f56da","#a971ec","#8f56da","#753bc8","#8f56da","#753bc8","#5b21b6"];
  const ST = ["#6ff0c2","#ff6fa8","#ffd24a","#58c4ff","#ff9f5a"];
- // cubo grande: gira por camadas como um cubo de verdade (igual ao do menu), embaralha e se resolve
- {
-  const box = $("#deco"), g = P.slice();
-  const put = (e, x, y, c) => { e.style.left = x * 35 + "%"; e.style.top = y * 35 + "%"; e.style.setProperty("--c", c); return e; };
-  const cells = g.map((c, i) => { const e = document.createElement("b"); box.appendChild(put(e, i % 3, i / 3 | 0, c)); return e; });
-  const turn = ([col, n, d]) => new Promise(done => {
-   const idx = [0, 1, 2].map(k => col ? k * 3 + n : n * 3 + k);
-   const step = box.clientWidth * .35, out = idx[d > 0 ? 2 : 0], at = d > 0 ? -1 : 3;
-   const gh = put(document.createElement("b"), col ? n : at, col ? at : n, g[out]); box.appendChild(gh);
-   const tf = col ? "translateY(" + d * step + "px)" : "translateX(" + d * step + "px)";
-   const an = [...idx.map(i => cells[i]), gh].map(e => e.animate([{transform: "none"}, {transform: tf}], {duration: 520, easing: "cubic-bezier(.6,0,.3,1)", fill: "forwards"}));
-   an[0].finished.then(() => {
-    const v = idx.map(i => g[i]);
-    idx.forEach((i, j) => { g[i] = v[(j - d + 3) % 3]; cells[i].style.setProperty("--c", g[i]); });
-    an.forEach(a => a.cancel()); gh.remove(); done();
-   });
-  });
-  const wait = ms => new Promise(r => setTimeout(r, ms));
-  (async () => {
-   await wait(900);
-   for (;;) {
-    if (document.hidden) { await wait(1000); continue; }
-    const ms = [];
-    for (let k = 0; k < 4; k++) { let m; do m = [Math.random() < .5, Math.random() * 3 | 0, Math.random() < .5 ? 1 : -1]; while (ms.length && ms[ms.length - 1][0] === m[0] && ms[ms.length - 1][1] === m[1]); ms.push(m); }
-    for (const m of ms) { await turn(m); await wait(180); }
-    await wait(1000);
-    for (const m of ms.reverse()) { await turn([m[0], m[1], -m[2]]); await wait(180); }
-    await wait(2000);
-   }
-  })();
- }
+ // cubo grande: o logo animado do Liz (assets/liz-cube.js)
+ LizCubeAnim.mount($("#deco"));
 
  const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
  const inline = s => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
@@ -456,44 +428,8 @@ O texto de cada seção vira a descrição da Release no GitHub.
 }
 </script>
 <script>
-// ícone do menu: cubo 2D que gira camadas (fileiras e colunas deslizam) e depois se resolve
-{
- const C = ["#c48cff","#a971ec","#8f56da","#a971ec","#8f56da","#753bc8","#8f56da","#753bc8","#5b21b6"];
- const ST = 8, box = document.querySelector(".brand .lz");
- if (box) {
-  let g = C.slice();
-  const cell = (i, x, y) => { const e = document.createElement("i"); e.style.left = x * ST + "px"; e.style.top = y * ST + "px"; e.style.setProperty("--c", g[i]); return e; };
-  const draw = () => { box.innerHTML = ""; for (let i = 0; i < 9; i++) box.appendChild(cell(i, i % 3, i / 3 | 0)); };
-  draw();
-  // m = [eixo "r" (fileira) ou "c" (coluna), índice, sentido ±1]
-  const turn = ([ax, k, d]) => new Promise(done => {
-   const idx = [0, 1, 2].map(j => ax === "r" ? k * 3 + j : j * 3 + k);
-   const els = [...box.children];
-   const out = idx[d > 0 ? 2 : 0], at = d > 0 ? -1 : 3;
-   const gh = cell(out, ax === "r" ? at : k, ax === "r" ? k : at); box.appendChild(gh);
-   const tf = ax === "r" ? "translateX(" + d * ST + "px)" : "translateY(" + d * ST + "px)";
-   const an = [...idx.map(i => els[i]), gh].map(e => e.animate([{transform: "none"}, {transform: tf}], {duration: 380, easing: "cubic-bezier(.6,0,.3,1)", fill: "forwards"}));
-   an[0].finished.then(() => {
-    const v = idx.map(i => g[i]);
-    idx.forEach((i, j) => g[i] = v[(j - d + 3) % 3]);
-    draw(); done();
-   });
-  });
-  const wait = ms => new Promise(r => setTimeout(r, ms));
-  const loop = async () => {
-   await wait(600);
-   for (;;) {
-    const ms = [];
-    for (let n = 0; n < 4; n++) { let m; do m = [Math.random() < .5 ? "r" : "c", Math.random() * 3 | 0, Math.random() < .5 ? 1 : -1]; while (ms.length && ms[ms.length - 1][0] === m[0] && ms[ms.length - 1][1] === m[1]); ms.push(m); }
-    for (const m of ms) { await turn(m); await wait(140); }
-    await wait(900);
-    for (const m of ms.reverse()) { await turn([m[0], m[1], -m[2]]); await wait(140); }
-    await wait(1600);
-   }
-  };
-  loop(); // ícone pequeno: anima mesmo com "reduzir movimento"
- }
-}
+// logo animado do Liz (o mesmo do navegador): cubo mágico visto de frente que gira as camadas de fora e volta ao logo
+{ const b = document.querySelector(".brand .lz"); if (b) LizCubeAnim.mount(b); }
 </script>
 </body>
 </html>

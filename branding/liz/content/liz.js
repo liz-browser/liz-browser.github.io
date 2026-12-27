@@ -4341,82 +4341,19 @@ Object.assign(LizBrowser, {
     this.renderSpaceUI();
   },
 
-  // cubo em SVG com 9 quadradinhos; linhas e colunas giram e depois desfazem os giros
+  // 1.4.5: logo animado novo, o mesmo do site e da pagina de novidades (liz-cube.js): um cubo magico
+  // visto de frente que gira as camadas de fora e volta ao logo. Gira mesmo com as animacoes do Windows desligadas.
   introCube(colors) {
-    let ns = "http://www.w3.org/2000/svg";
-    let svg = document.createElementNS(ns, "svg");
-    svg.setAttribute("viewBox", "0 0 64 64");
-    svg.setAttribute("class", "liz-intro-cube");
-    let gs = colors.map((c, k) => {
-      let g = document.createElementNS(ns, "g");
-      let r = document.createElementNS(ns, "rect");
-      for (let [a, v] of Object.entries({ x: 2, y: 2, width: 18, height: 18, rx: 4, fill: c })) {
-        r.setAttribute(a, v);
-      }
-      r.style.animationDelay = ((k % 3) + Math.floor(k / 3)) * 80 + "ms";
-      g.append(r);
-      svg.append(g);
-      return g;
-    });
-    let cell = gs.map((_, k) => k);
-    let EASE = "transform .42s cubic-bezier(.55,0,.2,1), opacity .2s";
-    let tr = (x, y) => `translate(${x * 21}px, ${y * 21}px)`;
-    gs.forEach((g, i) => (g.style.transform = tr(i % 3, Math.floor(i / 3))));
-    let move = m => gs.forEach((g, i) => {
-      let c = cell[i], x = c % 3, y = Math.floor(c / 3);
-      if (m.row ? y !== m.idx : x !== m.idx) {
-        return;
-      }
-      let nx = m.row ? (x + m.dir + 3) % 3 : x, ny = m.row ? y : (y + m.dir + 3) % 3;
-      cell[i] = ny * 3 + nx;
-      g.style.transition = EASE;
-      if (Math.abs(nx - x) <= 1 && Math.abs(ny - y) <= 1) {
-        g.style.transform = tr(nx, ny);
-        return;
-      }
-      // como num cubo de verdade: a peca da ponta desliza para fora (cortada pela borda)
-      // enquanto uma copia dela entra pelo outro lado, junto com o resto da camada
-      let ghost = g.cloneNode(true);
-      ghost.firstChild.style.animation = "none";
-      ghost.style.transition = "none";
-      ghost.style.transform = m.row ? tr(nx - m.dir, ny) : tr(nx, ny - m.dir);
-      svg.append(ghost);
-      ghost.getBoundingClientRect();
-      ghost.style.transition = EASE;
-      ghost.style.transform = tr(nx, ny);
-      g.style.transform = m.row ? tr(x + m.dir, y) : tr(x, y + m.dir);
-      setTimeout(() => {
-        g.style.transition = "none";
-        g.style.transform = tr(nx, ny);
-        g.getBoundingClientRect();
-        ghost.remove();
-      }, 440);
-    });
-    // icone pequeno: gira mesmo com os efeitos de animacao do Windows desligados (igual ao site)
-    let run = () => {
-      if (!svg.isConnected) {
-        return;
-      }
-      let moves = Array.from({ length: 5 }, () => ({ row: Math.random() < 0.5, idx: Math.floor(Math.random() * 3), dir: Math.random() < 0.5 ? 1 : -1 }));
-      let seq = [...moves, ...moves.slice().reverse().map(m => ({ ...m, dir: -m.dir }))];
-      let i = 0;
-      let step = () => {
-        if (!svg.isConnected) {
-          return;
-        }
-        if (i < seq.length) {
-          move(seq[i++]);
-          setTimeout(step, i === moves.length ? 1100 : 600);
-        } else {
-          setTimeout(run, 2400);
-        }
-      };
-      step();
-    };
-    setTimeout(run, 1500);
-    return svg;
+    if (!window.LizCubeAnim) {
+      Services.scriptloader.loadSubScript("chrome://branding/content/liz-cube.js", window);
+    }
+    let c = document.createElementNS("http://www.w3.org/1999/xhtml", "canvas");
+    c.setAttribute("class", "liz-intro-cube");
+    c.width = c.height = 92;
+    // espera entrar na pagina para medir o tamanho certo
+    setTimeout(() => window.LizCubeAnim.mount(c, { colors }), 0);
+    return c;
   },
-
   introLogo() {
     let k = Services.prefs.getStringPref("liz.ui.logo", "cube");
     if (k === "cube" || k === "pride") {

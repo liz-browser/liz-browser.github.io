@@ -407,7 +407,7 @@ footer .wrap{display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap;
  .cube{--s:clamp(48px,15vw,78px)}
  .shadow{top:auto;bottom:4%}
 }
-.lz{position:relative;display:block;width:24px;height:24px;overflow:hidden;border-radius:4px;flex:none}
+.lz{position:relative;display:block;width:24px;height:24px;flex:none}
 .lz i{position:absolute;width:6.4px;height:6.4px;border-radius:1.6px;background:var(--c)}
 </style>
 </head>
@@ -428,7 +428,7 @@ addEventListener("pageshow", () => { if (!location.hash) scrollTo(0, 0); });
 </svg>
 
 <header class="top" id="top">
- <a class="brand" href="#"><span class="lz" aria-hidden="true"></span>Liz Browser</a>
+ <a class="brand" href="#"><canvas class="lz" aria-hidden="true"></canvas>Liz Browser</a>
  <nav class="nav" aria-label="Seções"><a href="#recursos">Recursos</a><a href="#por-dentro">Por dentro</a><a href="#novidades">Novidades</a><a href="#android">Android</a><a href="patchnotes.html">Patch notes</a><a href="#codigo">Código</a></nav>
  <a class="ghb js-gh" href="https://github.com/liz-browser/liz-browser.github.io" aria-label="Liz Browser no GitHub" title="Liz Browser no GitHub"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="#ghi"/></svg></a>
  <a class="btn main js-dl mag" href="#">Baixar</a>
@@ -1084,45 +1084,10 @@ cd ../b/firefox
  });
 }
 </script>
+<script src="assets/liz-cube.js"></script>
 <script>
-// ícone do menu: cubo 2D que gira camadas (fileiras e colunas deslizam) e depois se resolve
-{
- const C = ["#c48cff","#a971ec","#8f56da","#a971ec","#8f56da","#753bc8","#8f56da","#753bc8","#5b21b6"];
- const ST = 8, box = document.querySelector(".brand .lz");
- if (box) {
-  let g = C.slice();
-  const cell = (i, x, y) => { const e = document.createElement("i"); e.style.left = x * ST + "px"; e.style.top = y * ST + "px"; e.style.setProperty("--c", g[i]); return e; };
-  const draw = () => { box.innerHTML = ""; for (let i = 0; i < 9; i++) box.appendChild(cell(i, i % 3, i / 3 | 0)); };
-  draw();
-  // m = [eixo "r" (fileira) ou "c" (coluna), índice, sentido ±1]
-  const turn = ([ax, k, d]) => new Promise(done => {
-   const idx = [0, 1, 2].map(j => ax === "r" ? k * 3 + j : j * 3 + k);
-   const els = [...box.children];
-   const out = idx[d > 0 ? 2 : 0], at = d > 0 ? -1 : 3;
-   const gh = cell(out, ax === "r" ? at : k, ax === "r" ? k : at); box.appendChild(gh);
-   const tf = ax === "r" ? "translateX(" + d * ST + "px)" : "translateY(" + d * ST + "px)";
-   const an = [...idx.map(i => els[i]), gh].map(e => e.animate([{transform: "none"}, {transform: tf}], {duration: 380, easing: "cubic-bezier(.6,0,.3,1)", fill: "forwards"}));
-   an[0].finished.then(() => {
-    const v = idx.map(i => g[i]);
-    idx.forEach((i, j) => g[i] = v[(j - d + 3) % 3]);
-    draw(); done();
-   });
-  });
-  const wait = ms => new Promise(r => setTimeout(r, ms));
-  const loop = async () => {
-   await wait(600);
-   for (;;) {
-    const ms = [];
-    for (let n = 0; n < 4; n++) { let m; do m = [Math.random() < .5 ? "r" : "c", Math.random() * 3 | 0, Math.random() < .5 ? 1 : -1]; while (ms.length && ms[ms.length - 1][0] === m[0] && ms[ms.length - 1][1] === m[1]); ms.push(m); }
-    for (const m of ms) { await turn(m); await wait(140); }
-    await wait(900);
-    for (const m of ms.reverse()) { await turn([m[0], m[1], -m[2]]); await wait(140); }
-    await wait(1600);
-   }
-  };
-  loop(); // ícone pequeno: anima mesmo com "reduzir movimento"
- }
-}
+// logo animado do Liz (o mesmo do navegador): cubo mágico visto de frente que gira as camadas de fora e volta ao logo
+{ const b = document.querySelector(".brand .lz"); if (b) LizCubeAnim.mount(b); }
 </script>
 </body>
 </html>

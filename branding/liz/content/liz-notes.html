@@ -28,7 +28,9 @@
   .px { display: block; shape-rendering: crispEdges; }
 
   /* ================= cubo (abertura, topo e demonstracao) ================= */
-  .bigcube { position: relative; width: 150px; height: 150px; }
+  .bigcube { position: relative; display: block; width: 150px; height: 150px; }
+  canvas.bigcube.enter { animation: cubein .8s var(--spring) both; }
+  @keyframes cubein { from { transform: scale(.25) rotate(-30deg); opacity: 0; } }
   .bigcube i { position: absolute; width: 30%; height: 30%; border-radius: 22%; }
   .bigcube i.turn { animation: twist .5s var(--ease); }
   @keyframes twist { 40% { transform: scale(.78) rotate(var(--tw, 90deg)); } }
@@ -67,7 +69,7 @@
   .wrap { width: min(1120px, 100% - 56px); margin: 0 auto; }
   nav.top { display: flex; align-items: center; gap: 28px; padding: 22px 0; }
   nav.top .brand { display: flex; align-items: center; gap: 10px; font-weight: 650; font-size: 17px; text-decoration: none; margin-right: auto; }
-  nav.top .brand .bigcube { width: 26px; height: 26px; }
+  nav.top .brand .bigcube { display: inline-block; width: 26px; height: 26px; }
   nav.top a.lnk { text-decoration: none; color: var(--muted); font-size: 14.5px; }
   nav.top a.lnk:hover { color: var(--fg); }
   .btn { display: inline-flex; align-items: center; gap: 10px; padding: 13px 20px; border-radius: 12px; font-family: inherit; font-size: 14.5px; font-weight: 600; line-height: 1; text-decoration: none; border: 0; cursor: pointer;
@@ -126,7 +128,7 @@
 <div id="splash" hidden>
   <div class="rays"></div>
   <div class="inner">
-    <div class="bigcube" id="splash-cube"></div>
+    <canvas class="bigcube" id="splash-cube"></canvas>
     <div class="label"><small>Atualizado para</small><b id="splash-ver"></b></div>
   </div>
   <div class="skip">Clique em qualquer lugar para ver as novidades</div>
@@ -137,7 +139,7 @@
 <div class="page">
   <div class="wrap">
     <nav class="top">
-      <a class="brand" href="https://liz-browser.github.io/" target="_blank"><span class="bigcube" id="brand-cube"></span>Liz Browser</a>
+      <a class="brand" href="https://liz-browser.github.io/" target="_blank"><canvas class="bigcube" id="brand-cube"></canvas>Liz Browser</a>
       <a class="lnk" href="https://liz-browser.github.io/" target="_blank">Site</a>
       <a class="lnk" href="https://liz-browser.github.io/patchnotes.html" target="_blank">Todas as novidades</a>
       <a class="lnk" href="https://github.com/liz-browser/liz-browser.github.io" target="_blank">GitHub</a>
@@ -178,6 +180,7 @@
     <div class="deco" id="deco"></div>
   </footer>
 </div>
+<script src="chrome://branding/content/liz-cube.js"></script>
 <script src="chrome://branding/content/liz-notes.js"></script>
 </body>
 </html>

@@ -4,7 +4,7 @@
 import shutil, zipfile, os, sys
 APP = sys.argv[1] if len(sys.argv) > 1 else os.path.expandvars(r"%LOCALAPPDATA%\Programs\Liz Browser Gecko\browser\omni.ja")
 BASE = os.path.join(os.path.dirname(__file__), "..", "..", "branding", "liz", "content")
-rep = {"chrome/browser/content/branding/" + n: os.path.join(BASE, n) for n in ["liz.js", "liz.css", "liz-notes.js", "liz-notes.html", "liz-notes-print.png", "liz-notes-demo.webm"]}
+rep = {"chrome/browser/content/branding/" + n: os.path.join(BASE, n) for n in ["liz.js", "liz.css", "liz-notes.js", "liz-notes.html", "liz-notes-print.png", "liz-notes-demo.webm", "liz-cube.js"]}
 rep["defaults/preferences/firefox-branding.js"] = os.path.join(BASE, "..", "pref", "firefox-branding.js")
 tmp = APP + ".new"
 zi = zipfile.ZipFile(APP)
