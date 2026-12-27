@@ -2505,6 +2505,7 @@ var LizBrowser = {
     this.safe("zenFeatures", () => this.initZenFeatures());
     this.safe("spacePins", () => this.initSpacePins());
     this.safe("translateMenu", () => this.initTranslateMenu());
+    this.safe("adblockOffer", () => setTimeout(() => this.offerAdblock(), 20000));
     this.safe("notesRename", () => { this.renameOldNotesFolders(); setTimeout(() => this.safe("notesRename2", () => this.renameOldNotesFolders()), 4000); });
     this.safe("tabIcons", () => this.initTabIcons());
     this.safe("vpn", () => setTimeout(() => this.initVpnButton(), 300));
@@ -2730,6 +2731,51 @@ Object.assign(LizBrowser, {
       let uri = gBrowser.selectedBrowser.currentURI;
       item.hidden = !ctx || ctx.onTextInput || ctx.onLink || ctx.onImage || ctx.isTextSelected ||
         !(uri?.schemeIs("https") || uri?.schemeIs("http"));
+    });
+  },
+  // 1.4.5: o uBlock Origin virou opcional. Um aviso discreto, uma vez, oferece instalar a versao
+  // oficial do addons.mozilla.org; o item "Bloqueador de anúncios" no menu do cubo fica sempre la.
+  UBLOCK_ID: "uBlock0@raymondhill.net",
+  UBLOCK_URL: "https://addons.mozilla.org/firefox/downloads/latest/ublock-origin/latest.xpi",
+  async adblockInstalled() {
+    try {
+      return !!(await AddonManager.getAddonByID(this.UBLOCK_ID));
+    } catch (e) {
+      return false;
+    }
+  },
+  async installAdblock() {
+    if (await this.adblockInstalled()) {
+      let a = await AddonManager.getAddonByID(this.UBLOCK_ID);
+      if (!a.isActive) {
+        await a.enable();
+        this.toast("Bloqueador de anúncios ligado de novo");
+      } else {
+        BrowserAddonUI.openAddonsMgr("addons://detail/" + encodeURIComponent(this.UBLOCK_ID));
+      }
+      return;
+    }
+    try {
+      let install = await AddonManager.getInstallForURL(this.UBLOCK_URL, { telemetryInfo: { source: "liz" } });
+      // mostra o pedido de permissao do proprio Firefox antes de instalar
+      AddonManager.installAddonFromAOM(gBrowser.selectedBrowser, Services.io.newURI("https://addons.mozilla.org/"), install);
+    } catch (e) {
+      console.error("Liz: uBlock", e);
+      openTrustedLinkIn("https://addons.mozilla.org/firefox/addon/ublock-origin/", "tab");
+    }
+  },
+  async offerAdblock() {
+    if (Services.prefs.getBoolPref("liz.adblock.offered", false) || window !== Services.wm.getMostRecentWindow("navigator:browser") ||
+        PrivateBrowsingUtils.isWindowPrivate(window) || (await this.adblockInstalled())) {
+      return;
+    }
+    Services.prefs.setBoolPref("liz.adblock.offered", true);
+    this.cornerCard({
+      id: "liz-adblock",
+      logo: true,
+      title: "Quer bloquear anúncios?",
+      text: "O Liz não vem com bloqueador, para gastar menos memória. Se quiser, instale o uBlock Origin oficial com um clique. Ele fica também no menu do cubo, em Bloqueador de anúncios.",
+      buttons: [["Instalar uBlock Origin", () => { this.installAdblock(); }, true], ["Agora não", () => {}]],
     });
   },
   unloadTab(tab) {
@@ -3618,6 +3664,7 @@ Object.assign(LizBrowser, {
     ["Imprimir", "cmd_print"],
     ["Salvar página como", "Browser:SavePage"],
     ["Traduzir página", "cmd_translate"],
+    ["Bloqueador de anúncios", w => w.LizBrowser.installAdblock()],
     ["Ver código-fonte", "View:PageSource"],
     ["Pôr esta aba em repouso", w => w.LizBrowser.unloadTab(w.gBrowser.selectedTab)],
     ["Procurar atualizações", w => w.LizBrowser.checkUpdate(true)],
