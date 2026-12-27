@@ -4395,7 +4395,7 @@ Object.assign(LizBrowser, {
       return;
     }
     Services.prefs.setBoolPref("liz.basicsFolder", true);
-    let tab = gBrowser.addTrustedTab("https://liz-browser.github.io/", { inBackground: true, lazyTabTitle: "Liz Browser" });
+    let tab = gBrowser.addTrustedTab("https://liz-browser.github.io/", { inBackground: true, createLazyBrowser: true, lazyTabTitle: "Liz Browser" });
     this.setSpace(tab, this.activeSpaceId);
     let folder = gBrowser.addTabGroup([tab], { label: "liz basics", color: "purple", insertBefore: tab });
     if (folder) {
