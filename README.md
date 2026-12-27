@@ -40,7 +40,7 @@ O Liz avisa sozinho quando sai uma versão nova ("Reiniciar e atualizar"). No Li
 - **Organiza as abas por assunto.** Cada espaço tem as suas abas e pastas; os sites que você mais usa ficam nos Essenciais, sempre à mão.
 - **Gasta menos memória.** Usa o mesmo motor do Zen com cerca de 40% menos RAM nas mesmas páginas (veja [Desempenho](#desempenho)).
 - **Não te vigia.** Sem telemetria, sem Pocket, sem IA local e sem sugestões patrocinadas.
-- **Bloqueia anúncios.** O uBlock Origin já vem instalado, e a VPN grátis do Firefox fica a um clique.
+- **Bloqueia anúncios, se você quiser.** O uBlock Origin oficial instala com um clique, e a VPN grátis do Firefox também fica a um clique.
 - **É livre.** Código aberto (MPL 2.0), feito sobre o Firefox sem mexer no código C++/Rust dele.
 
 ## O que o Liz tem
@@ -54,7 +54,9 @@ O Liz avisa sozinho quando sai uma versão nova ("Reiniciar e atualizar"). No Li
 - **Modo compacto** (`Ctrl+Alt+C`): a barra lateral desliza para fora e volta ao passar o mouse na borda; clique no botão para fixar. Ela fica aberta enquanto um menu está aberto e quando o espaço não tem nenhuma aba.
 - **Espiada (Glance)**: `Alt + clique` num link abre a página num cartão por cima da atual. `Esc` fecha; dá para abrir como aba ou dividir a tela.
 - **Biblioteca** (canto inferior): mídia, downloads, favoritos, espaços e histórico.
-- **Bloqueador de anúncios**: o uBlock Origin já vem instalado e ligado, como o bloqueador do Brave.
+- **Bloqueador de anúncios opcional**: o Liz oferece instalar o uBlock Origin oficial com um clique, pelo aviso ou pelo menu do cubo.
+- **Traduzir páginas**: ícone na barra de endereço e "Traduzir página…" no botão direito. A tradução roda no seu PC.
+- **Abas fixas no espaço** e tudo descarregado ao abrir: o Liz só carrega o que você clicar.
 - **VPN embutida**: o botão no alto da barra lateral liga a VPN grátis do Firefox (50 GB por mês, com conta Mozilla; depende do país).
 - **Paleta** (`Ctrl+T`): pesquise, digite um endereço, troque de aba ou rode um comando.
 - **Copiar endereço** (`Ctrl+Shift+C`) e **como Markdown** (`Ctrl+Alt+Shift+C`).
