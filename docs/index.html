@@ -466,7 +466,7 @@ addEventListener("pageshow", () => { if (!location.hash) scrollTo(0, 0); });
    <div class="shadow"></div>
    <div class="cube" id="cube"></div>
   </div>
-  <div class="moves px" aria-hidden="true">Movimentos: <span id="mv">0</span>/<span id="mvt">0</span></div>
+  <div class="moves px" aria-hidden="true">Movimentos: <span id="mv">0</span>/<span id="mvt">0</span> · <span id="stg">Cruz</span></div>
   <div class="hint" id="hint"><i></i>Role para resolver</div>
  </div>
 </section>
@@ -684,19 +684,25 @@ cd ../b/firefox
  cubeEl.innerHTML = html;
  const els = [...cubeEl.children];
 
- // seeded scramble, then the scroll plays the solution
- let seed = 7;
- const rnd = () => (seed = (seed*16807) % 2147483647) / 2147483647;
- const AX = ["x","y","z"];
- const scramble = [];
- while (scramble.length < 16) {
-  const m = {a: AX[Math.floor(rnd()*3)], l: [-1,1][Math.floor(rnd()*2)], d: rnd() < .5 ? 1 : -1};
-  const p = scramble[scramble.length-1];
-  if (p && p.a === m.a) continue;
-  scramble.push(m);
- }
- const solve = scramble.slice().reverse().map(m => ({a:m.a, l:m.l, d:-m.d}));
- document.getElementById("mvt").textContent = solve.length;
+ // 1.4.5: montagem de verdade pelo método CFOP: cruz, os quatro pares (F2L), OLL e PLL.
+ // O embaralhamento é a montagem ao contrário, então cada etapa faz exatamente o que o nome diz.
+ // Notação de cubo: R L U D F B, ' = anti-horário, 2 = meia volta (só camadas de fora).
+ const NOT = {R: ["x", 1, 1], L: ["x", -1, -1], U: ["y", -1, -1], D: ["y", 1, 1], F: ["z", 1, 1], B: ["z", -1, -1]};
+ const mvs = s => s.split(" ").map(w => { const [a, l, d0] = NOT[w[0]]; return {a, l, d: w.includes("2") ? 2 : w.includes("'") ? -d0 : d0}; });
+ const inv = ms => ms.slice().reverse().map(m => ({a: m.a, l: m.l, d: -m.d}));
+ const STAGES = [
+  ["Cruz", "F' D R' D2 L B2"],
+  ["F2L: 1º par", "U R U' R'"],
+  ["F2L: 2º par", "U' L' U L"],
+  ["F2L: 3º par", "U R' U R"],
+  ["F2L: 4º par", "U2 L U' L'"],
+  ["OLL: Sune", "R U R' U R U2 R'"],
+  ["PLL: T-perm", "R U R' U' R' F R2 U' R' U' R U R' F'"],
+ ];
+ const solve = [], stageAt = [];
+ STAGES.forEach(([name, alg]) => mvs(alg).forEach(m => { solve.push(m); stageAt.push(name); }));
+ const scramble = inv(solve);
+ window.__lizCFOP = {STAGES, solve, scramble}; document.getElementById("mvt").textContent = solve.length;
 
  const rot = (a, deg) => new DOMMatrix()["rotate"](a==="x"?deg:0, a==="y"?deg:0, a==="z"?deg:0);
  const clean = m => DOMMatrix.fromFloat64Array(Float64Array.from(m.toFloat64Array(), v => Math.abs(v) < 1e-9 ? 0 : Math.round(v*1e6)/1e6));
@@ -726,6 +732,7 @@ cd ../b/firefox
   });
   cubeEl.style.transform = view;
   document.getElementById("mv").textContent = i;
+ document.getElementById("stg").textContent = i >= N ? "Resolvido!" : stageAt[i];
  };
 
  const hero = document.getElementById("hero");
@@ -946,9 +953,9 @@ cd ../b/firefox
   let ay = -35, ax = -24, drag = null, turnDrag = null;
   const AXS = ["x", "y", "z"];
   const plan = () => {
-   const seq = [];
-   while (seq.length < 7) { const m = {a: AXS[Math.floor(Math.random()*3)], l: [-1, 0, 1][Math.floor(Math.random()*3)], d: Math.random() < .5 ? 1 : -1}; const p = seq[seq.length-1]; if (p && p.a === m.a && p.l === m.l) continue; seq.push(m); }
-   return seq.concat(seq.slice().reverse().map(m => ({a: m.a, l: m.l, d: -m.d})));
+   // sozinho, faz os algoritmos reais do logo animado (Sune, OLL 45, T-perm, Anti-Sune, Y-perm, OLL 33):
+   // só camadas de fora, e termina no logo resolvido
+   return mvs((window.LizCubeAnim ? LizCubeAnim.FULL : ["R U R' U' R' F R2 U' R' U' R U R' F'", "R U R' U' R' F R2 U' R' U' R U R' F'"]).join(" "));
   };
   const solved = () => mstate.every((m, j) => Math.abs(m.m41 - base[j].m41) < .01 && Math.abs(m.m42 - base[j].m42) < .01 && Math.abs(m.m43 - base[j].m43) < .01 && Math.abs(m.m11 - 1) < .01 && Math.abs(m.m22 - 1) < .01 && Math.abs(m.m33 - 1) < .01);
   const status = () => { if (mstat) mstat.textContent = !user ? "Esquerdo gira a camada, direito gira o cubo" : solved() ? "Resolvido! Isso é o Liz." : hist.length + " movimentos"; };
