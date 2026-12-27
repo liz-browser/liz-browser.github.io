@@ -2767,6 +2767,17 @@ Object.assign(LizBrowser, {
       if (sm.hasAttribute("expanded") || !Services.prefs.getBoolPref("sidebar.verticalTabs", false)) {
         return;
       }
+      // 1.4.5: no meio do arraste da borda, nao reabre (isso fazia a barra pular); confere de novo ao soltar
+      if (SidebarController.isLauncherDragging) {
+        if (!this._sidebarGuardWait) {
+          this._sidebarGuardWait = true;
+          window.addEventListener("mouseup", () => {
+            this._sidebarGuardWait = false;
+            setTimeout(fix, 50);
+          }, { once: true, capture: true });
+        }
+        return;
+      }
       try {
         let st = SidebarController._state;
         st.launcherDragActive = false;

@@ -2088,6 +2088,13 @@ tab.tabbrowser-tab[liz-folder-empty] { display: none !important; }
 :root[liz-urlbar-sidebar]:has(#tabbrowser-tabs[orient="vertical"]) sidebar-main[expanded] {
   min-width: 180px !important;
 }
+/* 1.4.5: a largura minima vale para a caixa inteira da barra (e nao so quando ela esta expandida).
+   Antes a caixa encolhia ate quase zero, cortava os icones, o Firefox recolhia a barra e o Liz
+   abria de novo no meio do arraste, e ela ficava pulando entre aberta e fechada. */
+:root[liz]:has(#tabbrowser-tabs[orient="vertical"]) #browser > #sidebar-container:not([hidden]),
+:root[liz]:has(#tabbrowser-tabs[orient="vertical"]) sidebar-main {
+  min-width: 180px !important;
+}
 
 /* 1.4.4: abas na horizontal: a Biblioteca fica junto dos outros icones (o espaco vazio entre eles
    era uma "mola" do Firefox na fileira das abas) */
