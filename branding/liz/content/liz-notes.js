@@ -4,6 +4,24 @@
 // ================= conteudo =================
 const RELEASES = [
   {
+    v: '1.4.5', date: 'dezembro de 2026',
+    summary: 'Barra lateral do Zen com abas fixas por espaço, tudo descarregado ao abrir, tradução de páginas e o novo cubo animado.',
+    new: [
+      '<b>Abas fixas no espaço</b>, como no Zen: ficam acima do "Limpar", e fechar só descarrega e volta ao endereço fixado',
+      'Botão direito como no Zen: <b>Editar página fixada</b>, <b>Alterar ícone</b> da aba, <b>Descarregar as abas da pasta</b>, <b>Transformar pasta em espaço</b> e <b>Modo compacto</b>',
+      'Pasta <b>liz basics</b> no fim da introdução, como a "zen basics"',
+      '<b>Traduzir páginas</b>: ícone na barra de endereço e "Traduzir página…" no botão direito. A tradução roda no seu PC',
+      'Novo <b>cubo animado</b> que se monta com algoritmos reais, na introdução, nas novidades e no site',
+    ],
+    better: [
+      '<b>Menos memória</b>: ao abrir, Essenciais, abas e pastas ficam descarregados e só carregam quando você clica',
+      'Essenciais parados há 15 minutos são descarregados, menos os que mandam notificação (Discord, WhatsApp, Gmail…)',
+      'O <b>uBlock Origin</b> agora é opcional: um aviso oferece instalar a versão oficial com um clique, e ele fica no menu do cubo, em "Bloqueador de anúncios". Quem já tinha continua com ele',
+      'A pasta de novidades agora se chama <b>Liz Updates</b>',
+      'Página de novidades com um vídeo mostrando o que mudou',
+    ],
+    fix: [],
+  },  {
     v: '1.4.4', date: 'dezembro de 2026',
     summary: 'Bloqueador de anúncios e VPN embutidos, barra lateral suave e uma página de novidades mais limpa.',
     new: [

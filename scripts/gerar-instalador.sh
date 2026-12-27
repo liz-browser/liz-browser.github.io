@@ -13,8 +13,9 @@ mb() { powershell -NoProfile -ExecutionPolicy Bypass -File C:/mozilla-source/mb.
 # o repack.sh esconde a saida do aplicar.ps1: roda antes aqui para parar se ele falhar
 powershell -NoProfile -ExecutionPolicy Bypass -File "$(cygpath -w "$G/scripts/aplicar.ps1")" > /c/mozilla-source/aplicar.log 2>&1 || { echo "aplicar.ps1 falhou (veja C:/mozilla-source/aplicar.log)"; exit 1; }
 # extensoes que ja vem com o Liz (o "build faster" nao le moz.build novo)
-mkdir -p $OBJ/dist/bin/distribution/extensions
-cp -f $G/branding/liz/distribution/extensions/*.xpi $OBJ/dist/bin/distribution/extensions/
+mkdir -p $OBJ/dist/bin/distribution
+rm -rf $OBJ/dist/bin/distribution/extensions
+cp -f $G/branding/liz/distribution/liz.txt $OBJ/dist/bin/distribution/
 bash /c/mozilla-source/repack.sh
 # pacote com todos os idiomas (o padrao continua pt-BR pelo intl.locale.requested)
 mb "cd /c/mozilla-source/firefox && ./mach package-multi-locale --locales $LOCALES > /c/mozilla-source/multi.log 2>&1; echo EXIT=\$?"

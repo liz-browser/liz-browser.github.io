@@ -3,4 +3,5 @@
 # O Liz so avisa que ele existe e instala a versao oficial do addons.mozilla.org com um clique.
 # Quem ja tem o uBlock pela 1.4.4 continua com ele: ele fica no perfil da pessoa.
 FINAL_TARGET = "dist/bin"
-FINAL_TARGET_FILES.distribution.extensions += []
+# o pacote sempre leva a pasta distribution/ (package-manifest), entao ela precisa ter um arquivo
+FINAL_TARGET_FILES.distribution += ["liz.txt"]

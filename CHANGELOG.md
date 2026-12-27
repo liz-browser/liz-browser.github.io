@@ -2,6 +2,17 @@
 
 O texto de cada seção vira a descrição da Release no GitHub.
 
+## 1.4.5
+- Novo: abas fixas no espaço, como no Zen. Use "Fixar no espaço" no botão direito ou arraste a aba para cima do "Limpar". Fechar uma aba fixa só descarrega e volta ao endereço fixado, e o "Limpar" não fecha essas abas.
+- Novo: opções do botão direito do Zen. Na aba: "Editar página fixada" e "Alterar ícone…". Na pasta: "Descarregar as abas da pasta" e "Transformar pasta em espaço". Na área vazia da barra lateral: "Modo compacto".
+- Novo: pasta "liz basics" no fim da introdução, com o site do Liz.
+- Novo: traduzir páginas. Em páginas de outra língua aparece o ícone de tradução na barra de endereço, e o botão direito tem "Traduzir página…". A tradução roda no próprio PC.
+- Novo: cubo animado que se monta com algoritmos reais de cubo mágico, na introdução, na página de novidades e no site.
+- Menos memória: ao abrir o Liz, Essenciais, abas e pastas ficam descarregados e só carregam quando você clica. Links abertos por outros programas carregam normalmente.
+- Essenciais parados há 15 minutos são descarregados, menos os sites que mandam notificação (Discord, WhatsApp, Gmail e outros).
+- O uBlock Origin deixou de vir instalado. Um aviso oferece instalar a versão oficial com um clique, e ele fica no menu do cubo, em "Bloqueador de anúncios". Quem já tinha o uBlock continua com ele.
+- A pasta das novidades agora se chama "Liz Updates" (a antiga é renomeada).
+- A página de novidades mostra um vídeo com o que mudou, ao lado do texto.
 ## 1.4.4
 - Novo: o uBlock Origin já vem instalado e ligado, bloqueando anúncios e rastreadores como no Brave.
 - Novo: VPN embutida. Um botão no alto da barra lateral (ou junto dos ícones de cima no modo horizontal) liga a VPN grátis do Firefox, com 50 GB por mês e login na conta Mozilla. A disponibilidade depende do país.
