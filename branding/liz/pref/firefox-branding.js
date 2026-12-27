@@ -41,6 +41,7 @@ pref("dom.ipc.processCount", 6);                     // menos processos de pagin
 pref("dom.ipc.processPrelaunch.enabled", false);    // sem processo de reserva (uns 20-40 MB a menos)
 pref("dom.ipc.processCount.webIsolated", 1);        // abas do mesmo site dividem um processo (sites diferentes continuam separados)
 pref("liz.tabs.autoUnloadMinutes", 15);             // abas paradas ha 15 min vao para o repouso (liz.js)
+pref("browser.sessionstore.restore_pinned_tabs_on_demand", true); // Essenciais so carregam ao clicar
 pref("browser.sessionstore.interval", 30000);        // grava a sessao a cada 30 s (menos disco)
 pref("browser.cache.memory.capacity", 32768);        // ate 32 MB de cache em memoria (o resto fica no disco)
 pref("image.mem.decode_bytes_at_a_time", 65536);

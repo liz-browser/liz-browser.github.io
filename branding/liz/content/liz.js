@@ -2542,6 +2542,8 @@ var LizBrowser = {
         window.maximize();
       }
     });
+    this.safe("startUnloaded", () => this.startUnloaded());
+    this.safe("pinnedOnDemand", () => Services.prefs.setBoolPref("browser.sessionstore.restore_pinned_tabs_on_demand", true));
     this.safe("dropNewsSpace", () => this.dropNewsSpace());
     this.safe("folderKeeper", () => this.initFolderKeeper());
     this.safe("spaces", () => {
@@ -2667,6 +2669,41 @@ Object.assign(LizBrowser, {
     } catch (e) {
       return true;
     }
+  },
+  // 1.4.5: ao abrir o Liz, tudo comeca descarregado (Essenciais, abas fixadas no espaco e abas da sessao
+  // anterior), so com icone e endereco, e cada aba carrega quando voce clica. O Liz abre numa aba nova.
+  // Um link aberto de fora do Liz (aba que nao estava na sessao) continua carregando normalmente.
+  startUnloaded() {
+    let mark = t => this.safe("seen", () => SessionStore.setCustomTabValue(t, "liz-seen", "1"));
+    let sel = gBrowser.selectedTab;
+    let firstWindow = !LizBrowser._startUnloadedDone && Date.now() - Services.startup.getStartupInfo().process < 120000;
+    Services.wm.getEnumerator("navigator:browser").forEach?.(w => w.LizBrowser && (w.LizBrowser._startUnloadedDone = true));
+    LizBrowser._startUnloadedDone = true;
+    let fromSession = this.safe("seenGet", () => SessionStore.getCustomTabValue(sel, "liz-seen")) === "1";
+    gBrowser.tabs.forEach(mark);
+    gBrowser.tabContainer.addEventListener("TabOpen", e => mark(e.target));
+    if (!firstWindow || !fromSession || PrivateBrowsingUtils.isWindowPrivate(window)) {
+      return;
+    }
+    let url = this.tabUrl(sel);
+    if (url === BROWSER_NEW_TAB_URL || url === "about:home" || url === "about:blank") {
+      return;
+    }
+    let space = sel.pinned ? this.activeSpaceId : this.spaceOf(sel);
+    let empty = gBrowser.tabs.find(t => !t.pinned && !t.group && t !== sel && this.spaceOf(t) === space &&
+      [BROWSER_NEW_TAB_URL, "about:home", "about:newtab"].includes(this.tabUrl(t)));
+    if (!empty) {
+      empty = gBrowser.addTrustedTab(BROWSER_NEW_TAB_URL, { inBackground: false });
+      this.setSpace(empty, space);
+    }
+    gBrowser.selectedTab = empty;
+    setTimeout(() => {
+      try {
+        if (!sel.closing && !sel.selected) {
+          gBrowser.discardBrowser(sel, { forceDiscard: true });
+        }
+      } catch (e) {}
+    }, 50);
   },
   unloadTab(tab) {
     if (tab.hasAttribute("pending") || tab.pinned) {
