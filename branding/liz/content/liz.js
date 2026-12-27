@@ -494,7 +494,12 @@ var LizBrowser = {
       this.switchSpace(rest[0].id);
     }
     if (tabs.length) {
-      gBrowser.removeTabs(tabs);
+      this._lizClosingAll = true;
+      try {
+        gBrowser.removeTabs(tabs);
+      } finally {
+        this._lizClosingAll = false;
+      }
     }
     this.renderSpaceUI();
   },
@@ -1115,9 +1120,86 @@ var LizBrowser = {
       }
     }
   },
+  // 1.4.5: abas fixadas no espaco, como as do Zen. Ficam em cima, junto das pastas, so naquele
+  // espaco (os Essenciais sao os de todos os espacos). Fechar uma delas so descarrega e volta ao
+  // endereco fixado; o "Limpar" nao fecha.
+  spacePinUrl(tab) {
+    try {
+      return SessionStore.getCustomTabValue(tab, "liz-space-pin") || "";
+    } catch (e) {
+      return "";
+    }
+  },
+  setSpacePin(tab, on) {
+    if (!tab || tab.pinned || tab.closing) {
+      return;
+    }
+    if (on) {
+      if (tab.group) {
+        gBrowser.ungroupTab(tab);
+      }
+      tab.setAttribute("liz-space-pin", "true");
+      SessionStore.setCustomTabValue(tab, "liz-space-pin", this.tabUrl(tab) || "about:blank");
+      let first = gBrowser.tabs.find(x => x !== tab && !x.pinned && !x.closing && !x.group && !x.hasAttribute("liz-space-pin") && this.spaceOf(x) === this.spaceOf(tab));
+      if (first && gBrowser.tabs.indexOf(first) < gBrowser.tabs.indexOf(tab)) {
+        gBrowser.moveTabBefore(tab, first);
+      }
+    } else {
+      tab.removeAttribute("liz-space-pin");
+      try {
+        SessionStore.deleteCustomTabValue(tab, "liz-space-pin");
+      } catch (e) {}
+    }
+  },
+  resetSpacePin(tab) {
+    let url = tab && this.spacePinUrl(tab);
+    if (url && this.tabUrl(tab) !== url) {
+      tab.linkedBrowser.fixupAndLoadURIString(url, { triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal() });
+    }
+  },
+  initSpacePins() {
+    let mark = t => {
+      if (!t.pinned && this.spacePinUrl(t)) {
+        t.setAttribute("liz-space-pin", "true");
+      }
+    };
+    gBrowser.tabs.forEach(mark);
+    gBrowser.tabContainer.addEventListener("SSTabRestoring", e => mark(e.target));
+    // fechar uma aba fixada no espaco: troca para outra aba, descarrega e volta ao endereco fixado
+    let orig = gBrowser.removeTab;
+    let self = this;
+    gBrowser.removeTab = function (tab, opts = {}) {
+      if (tab?.hasAttribute?.("liz-space-pin") && !tab.pinned && !opts.lizForce && !opts.closeWindowWithLastTab && !window.closed && !self._lizClosingAll) {
+        try {
+          let url = self.spacePinUrl(tab);
+          if (tab.selected) {
+            let next = gBrowser.visibleTabs.find(x => x !== tab && !x.pinned && !x.hasAttribute("liz-space-pin")) ||
+              gBrowser.visibleTabs.find(x => x !== tab);
+            if (next) {
+              gBrowser.selectedTab = next;
+            } else {
+              self.setSpace(gBrowser.addTrustedTab(BROWSER_NEW_TAB_URL, { inBackground: false }), self.spaceOf(tab));
+            }
+          }
+          if (url && self.tabUrl(tab) !== url) {
+            tab.linkedBrowser.fixupAndLoadURIString(url, { triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal() });
+          }
+          setTimeout(() => {
+            if (!tab.closing && !tab.selected) {
+              gBrowser.discardBrowser(tab);
+            }
+          }, 400);
+          return;
+        } catch (e) {
+          console.error("Liz: aba fixada no espaco", e);
+        }
+      }
+      return orig.apply(this, arguments);
+    };
+  },
   clearSpace() {
     let id = this.activeSpaceId;
-    let loose = gBrowser.tabs.filter(t => !t.pinned && !t.group && !t.closing && this.spaceOf(t) === id);
+    let loose = gBrowser.tabs.filter(t => !t.pinned && !t.group && !t.closing && !t.hasAttribute("liz-space-pin") && this.spaceOf(t) === id);
     if (!loose.length) {
       return;
     }
@@ -1890,12 +1972,26 @@ var LizBrowser = {
         gBrowser.addTabGroup(tabs, { label: "Nova pasta", color: "purple" })?.classList.add("liz-folder");
       }
     });
-    menu.prepend(ess, mv, fold, sep);
+    // 1.4.5: abas fixadas no espaco, como no Zen (ficam em cima, junto das pastas)
+    let spin = this.el("menuitem", { id: "liz-tab-space-pin" });
+    spin.addEventListener("command", () => {
+      let tabs = (TabContextMenu.contextTabs || [TabContextMenu.contextTab]).filter(t => !t.pinned);
+      let on = !tabs[0]?.hasAttribute("liz-space-pin");
+      for (let t of tabs) {
+        this.setSpacePin(t, on);
+      }
+    });
+    let sreset = this.el("menuitem", { id: "liz-tab-space-reset", label: "Voltar ao endereço fixado" });
+    sreset.addEventListener("command", () => this.resetSpacePin(TabContextMenu.contextTab));
+    menu.prepend(ess, spin, sreset, mv, fold, sep);
     menu.addEventListener("popupshowing", e => {
       if (e.target !== menu) {
         return;
       }
       let tab = TabContextMenu.contextTab;
+      spin.hidden = !tab || tab.pinned;
+      spin.setAttribute("label", tab?.hasAttribute("liz-space-pin") ? "Desafixar do espaço" : "Fixar no espaço");
+      sreset.hidden = !tab?.hasAttribute("liz-space-pin") || this.tabUrl(tab) === this.spacePinUrl(tab);
       ess.setAttribute("label", tab?.pinned ? "Remover dos Essenciais" : "Adicionar aos Essenciais");
       mv.hidden = !tab || tab.pinned;
       fold.hidden = !tab || tab.pinned || !!tab.group;
@@ -2306,6 +2402,7 @@ var LizBrowser = {
     this.safe("library", () => this.initLibrary());
     this.safe("dragImage", () => this.initFolderDragImage());
     this.safe("zenFeatures", () => this.initZenFeatures());
+    this.safe("spacePins", () => this.initSpacePins());
     this.safe("vpn", () => setTimeout(() => this.initVpnButton(), 300));
     // icone escolhido diferente do cubo: confere os atalhos do Windows uma vez por sessao
     this.safe("shortcutIcons", () => {
@@ -2721,7 +2818,7 @@ Object.assign(LizBrowser, {
         }
         // 1.4.5: como no Zen, a aba nova entra no topo das abas soltas, logo abaixo do "Nova aba"
         let space = this.spaceOf(t);
-        let first = gBrowser.tabs.find(x => x !== t && !x.pinned && !x.closing && !x.group && this.spaceOf(x) === space);
+        let first = gBrowser.tabs.find(x => x !== t && !x.pinned && !x.closing && !x.group && !x.hasAttribute("liz-space-pin") && this.spaceOf(x) === space);
         if (first && Services.prefs.getBoolPref("sidebar.verticalTabs", false)) {
           gBrowser.moveTabBefore(t, first);
         } else {
@@ -2730,19 +2827,21 @@ Object.assign(LizBrowser, {
       }, 0);
     });
     let pending = false;
+    let top = t => t.group || t.hasAttribute("liz-space-pin");
     let sort = () => {
       pending = false;
       let tabs = gBrowser.tabs.filter(t => !t.pinned && !t.closing);
-      let firstLoose = tabs.find(t => !t.group);
+      let firstLoose = tabs.find(t => !top(t));
       if (!firstLoose) {
         return;
       }
       let idx = tabs.indexOf(firstLoose);
-      // pastas que ficaram depois de uma aba solta sobem para antes dela, na mesma ordem
+      // pastas (e abas fixadas no espaco) que ficaram depois de uma aba solta sobem para antes dela, na mesma ordem
       let late = [];
       for (let t of tabs.slice(idx)) {
-        if (t.group && !late.includes(t.group)) {
-          late.push(t.group);
+        let item = t.group || (t.hasAttribute("liz-space-pin") ? t : null);
+        if (item && !late.includes(item)) {
+          late.push(item);
         }
       }
       for (let g of late) {
@@ -2751,6 +2850,25 @@ Object.assign(LizBrowser, {
         }
       }
     };
+    // 1.4.5: como no Zen, arrastar uma aba para cima da linha do "Limpar" fixa ela no espaco,
+    // e arrastar uma aba fixada para baixo da linha desafixa
+    gBrowser.tabContainer.addEventListener("drop", () => { this._lizDropAt = performance.now(); }, true);
+    gBrowser.tabContainer.addEventListener("TabMove", e => {
+      let t = e.target;
+      if (!this._lizDropAt || performance.now() - this._lizDropAt > 1500 || t.pinned || t.group || t.closing) {
+        return;
+      }
+      let space = this.spaceOf(t);
+      let list = gBrowser.tabs.filter(x => !x.pinned && !x.closing && x !== t && this.spaceOf(x) === space);
+      let i = gBrowser.tabs.indexOf(t);
+      let before = list.filter(x => gBrowser.tabs.indexOf(x) < i);
+      let after = list.filter(x => gBrowser.tabs.indexOf(x) > i);
+      if (!t.hasAttribute("liz-space-pin") && after.some(top)) {
+        this.setSpacePin(t, true);
+      } else if (t.hasAttribute("liz-space-pin") && before.some(x => !top(x))) {
+        this.setSpacePin(t, false);
+      }
+    });
     let queue = () => {
       if (!pending) {
         pending = true;
@@ -3738,7 +3856,12 @@ Object.assign(LizBrowser, {
           gBrowser.selectedTab = keep;
         }
       }
-      gBrowser.removeTabs(toClose, { animate: false, skipPermitUnload: true, skipSessionStore: false });
+      this._lizClosingAll = true;
+      try {
+        gBrowser.removeTabs(toClose, { animate: false, skipPermitUnload: true, skipSessionStore: false });
+      } finally {
+        this._lizClosingAll = false;
+      }
     }
     // pastas: nome e cor
     for (let r of groupRecs) {

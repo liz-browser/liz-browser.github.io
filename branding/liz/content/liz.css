@@ -2176,3 +2176,8 @@ tab.tabbrowser-tab[liz-folder-empty] { display: none !important; }
   filter: none;
   opacity: 1;
 }
+/* 1.4.5: abas fixadas no espaco ficam em cima, junto das pastas (acima da linha do "Limpar") */
+#tabbrowser-tabs[orient="vertical"] #tabbrowser-arrowscrollbox > tab[liz-space-pin],
+:root[liz] #tabbrowser-tabs[orient="vertical"] #tabbrowser-arrowscrollbox > .tabbrowser-tab[liz-space-pin] {
+  order: 0;
+}
