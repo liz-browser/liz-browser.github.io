@@ -1197,7 +1197,44 @@ var LizBrowser = {
       return orig.apply(this, arguments);
     };
   },
-  clearSpace() {
+  // 1.4.5: "Alterar icone" da aba, como no Zen: um emoji no lugar do icone do site (vazio volta ao do site)
+  tabIconSvg(emoji) {
+    return "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><text x="16" y="25" font-size="26" text-anchor="middle">${emoji.replace(/[<>&"]/g, "")}</text></svg>`);
+  },
+  pickTabIcon(tab) {
+    if (!tab) {
+      return;
+    }
+    let cur = this.safe("iconGet", () => SessionStore.getCustomTabValue(tab, "liz-icon")) || "";
+    let out = { value: cur };
+    if (!Services.prompt.prompt(window, "Alterar ícone da aba", "Digite ou cole um emoji (Win + . abre os emojis). Deixe vazio para voltar ao ícone do site:", out, null, {})) {
+      return;
+    }
+    let v = [...out.value.trim()].slice(0, 4).join("");
+    if (v) {
+      this.safe("iconSet", () => SessionStore.setCustomTabValue(tab, "liz-icon", v));
+      gBrowser.setIcon(tab, this.tabIconSvg(v));
+    } else {
+      this.safe("iconDel", () => SessionStore.deleteCustomTabValue(tab, "liz-icon"));
+      tab.linkedBrowser.reload();
+    }
+  },
+  initTabIcons() {
+    let orig = gBrowser.setIcon;
+    let self = this;
+    gBrowser.setIcon = function (tab, icon, ...rest) {
+      let e = tab && self.safe("iconGet", () => SessionStore.getCustomTabValue(tab, "liz-icon"));
+      return orig.call(this, tab, e ? self.tabIconSvg(e) : icon, ...rest);
+    };
+    let apply = t => {
+      let e = this.safe("iconGet", () => SessionStore.getCustomTabValue(t, "liz-icon"));
+      if (e) {
+        gBrowser.setIcon(t, this.tabIconSvg(e));
+      }
+    };
+    gBrowser.tabs.forEach(apply);
+    gBrowser.tabContainer.addEventListener("SSTabRestored", e => apply(e.target));
+  },  clearSpace() {
     let id = this.activeSpaceId;
     let loose = gBrowser.tabs.filter(t => !t.pinned && !t.group && !t.closing && !t.hasAttribute("liz-space-pin") && this.spaceOf(t) === id);
     if (!loose.length) {
@@ -1810,6 +1847,15 @@ var LizBrowser = {
       }
     });
     this.menuItem(p, "Renomear, cor e mais…", () => gBrowser.tabGroupMenu.openEditModal(group));
+    this.menuItem(p, "Descarregar as abas da pasta", () => {
+      for (let t of group.tabs) {
+        if (!t.selected && !t.hasAttribute("pending") && !this.isFolderKeeper(t)) {
+          try {
+            gBrowser.discardBrowser(t, { forceDiscard: true });
+          } catch (e) {}
+        }
+      }
+    });
     this.sep(p);
     let mv = this.submenu(p, "Mover pasta para o espaço");
     let cur = this.spaceOf(group.tabs[0]);
@@ -1824,6 +1870,7 @@ var LizBrowser = {
         this.moveGroupToSpace(group, added.id);
       }
     });
+    this.menuItem(p, "Transformar pasta em espaço", () => this.folderToSpace(group));
     this.menuItem(p, "Mover pasta para cima", () => this.moveGroup(group, -1));
     this.menuItem(p, "Mover pasta para baixo", () => this.moveGroup(group, 1));
     this.sep(p);
@@ -1838,7 +1885,25 @@ var LizBrowser = {
     });
     p.openPopupAtScreen(event.screenX, event.screenY, true, event);
   },
-  moveGroup(group, delta) {
+  // 1.4.5: "Transformar pasta em espaco", como no Zen: cria um espaco com o nome da pasta e leva as abas para ele
+  folderToSpace(group) {
+    let tabs = group.tabs.filter(t => !this.isFolderKeeper(t));
+    let list = this.spaces;
+    let used = new Set(list.map(s => s.color));
+    let id = this.newSpaceId();
+    list.push({ id, name: group.label || "Pasta", color: this.SPACE_COLORS.find(c => !used.has(c)) || "#a855f7" });
+    this.spaces = list;
+    let keepers = group.tabs.filter(t => this.isFolderKeeper(t));
+    if (tabs.length) {
+      gBrowser.ungroupTabs?.(group) ?? group.ungroupTabs();
+      this.moveTabsToSpace(tabs, id);
+    } else {
+      gBrowser.removeTabGroup(group);
+    }
+    keepers.forEach(t => !t.closing && t.isConnected && gBrowser.removeTab(t, { animate: false, skipPermitUnload: true }));
+    this.renderSpaceUI();
+    this.switchSpace(id);
+  },  moveGroup(group, delta) {
     // pastas e abas visiveis do mesmo espaco, na ordem da barra
     let items = [];
     for (let t of gBrowser.visibleTabs) {
@@ -1983,7 +2048,21 @@ var LizBrowser = {
     });
     let sreset = this.el("menuitem", { id: "liz-tab-space-reset", label: "Voltar ao endereço fixado" });
     sreset.addEventListener("command", () => this.resetSpacePin(TabContextMenu.contextTab));
-    menu.prepend(ess, spin, sreset, mv, fold, sep);
+    // como no Zen: "Editar pagina fixada" (Essenciais e abas fixadas no espaco) e "Alterar icone"
+    let pg = this.el("menu", { id: "liz-tab-pinned-page", label: "Editar página fixada" });
+    let pgp = this.el("menupopup");
+    pg.append(pgp);
+    let pgCur = this.el("menuitem", { label: "Usar o endereço atual como fixado" });
+    pgCur.addEventListener("command", () => {
+      let tab = TabContextMenu.contextTab;
+      let key = tab.pinned ? "liz-pin-url" : "liz-space-pin";
+      this.safe("pinUrlCur", () => SessionStore.setCustomTabValue(tab, key, this.tabUrl(tab)));
+    });
+    let pgUrl = this.el("menuitem", { disabled: "true", crop: "center" });
+    pgp.append(pgCur, this.el("menuseparator"), pgUrl);
+    let icon = this.el("menuitem", { id: "liz-tab-icon", label: "Alterar ícone…" });
+    icon.addEventListener("command", () => this.pickTabIcon(TabContextMenu.contextTab));
+    menu.prepend(ess, spin, sreset, pg, icon, mv, fold, sep);
     menu.addEventListener("popupshowing", e => {
       if (e.target !== menu) {
         return;
@@ -1992,6 +2071,12 @@ var LizBrowser = {
       spin.hidden = !tab || tab.pinned;
       spin.setAttribute("label", tab?.hasAttribute("liz-space-pin") ? "Desafixar do espaço" : "Fixar no espaço");
       sreset.hidden = !tab?.hasAttribute("liz-space-pin") || this.tabUrl(tab) === this.spacePinUrl(tab);
+      let fixed = !tab ? "" : tab.pinned ? this.pinnedUrl(tab) : this.spacePinUrl(tab);
+      pg.hidden = !fixed || !!TabContextMenu.contextTabs?.[1];
+      pgUrl.setAttribute("label", fixed);
+      pgCur.disabled = !fixed || fixed === this.tabUrl(tab);
+      icon.hidden = !tab;
+      icon.setAttribute("label", this.safe("iconGet", () => SessionStore.getCustomTabValue(tab, "liz-icon")) ? "Alterar ou tirar o ícone…" : "Alterar ícone…");
       ess.setAttribute("label", tab?.pinned ? "Remover dos Essenciais" : "Adicionar aos Essenciais");
       mv.hidden = !tab || tab.pinned;
       fold.hidden = !tab || tab.pinned || !!tab.group;
@@ -2019,8 +2104,10 @@ var LizBrowser = {
     folder.addEventListener("command", () => this.newFolder());
     let space = this.el("menuitem", { id: "liz-ctx-new-space", label: "Novo espaço", class: "menuitem-iconic", image: this.pxIcon("plus") });
     space.addEventListener("command", () => this.addSpace());
+    let compact = this.el("menuitem", { id: "liz-ctx-compact", label: "Modo compacto", type: "checkbox" });
+    compact.addEventListener("command", () => this.toggleCompact());
     let sep = this.el("menuseparator", { id: "liz-ctx-sep" });
-    menu.prepend(folder, space, sep);
+    menu.prepend(folder, space, compact, sep);
     menu.addEventListener("popupshowing", e => {
       if (e.target !== menu) {
         return;
@@ -2028,6 +2115,8 @@ var LizBrowser = {
       let node = menu.triggerNode;
       let inTabs = !!node?.closest?.("#vertical-tabs, #tabbrowser-tabs, sidebar-main");
       folder.hidden = space.hidden = sep.hidden = !inTabs || PrivateBrowsingUtils.isWindowPrivate(window);
+      compact.hidden = !inTabs;
+      compact.setAttribute("checked", Services.prefs.getBoolPref("liz.compact", false));
     });
   },
 
@@ -2403,6 +2492,7 @@ var LizBrowser = {
     this.safe("dragImage", () => this.initFolderDragImage());
     this.safe("zenFeatures", () => this.initZenFeatures());
     this.safe("spacePins", () => this.initSpacePins());
+    this.safe("tabIcons", () => this.initTabIcons());
     this.safe("vpn", () => setTimeout(() => this.initVpnButton(), 300));
     // icone escolhido diferente do cubo: confere os atalhos do Windows uma vez por sessao
     this.safe("shortcutIcons", () => {
