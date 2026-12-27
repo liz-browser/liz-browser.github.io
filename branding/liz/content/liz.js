@@ -2719,7 +2719,14 @@ Object.assign(LizBrowser, {
         if (t.group) {
           gBrowser.ungroupTab(t);
         }
-        gBrowser.moveTabToEnd(t);
+        // 1.4.5: como no Zen, a aba nova entra no topo das abas soltas, logo abaixo do "Nova aba"
+        let space = this.spaceOf(t);
+        let first = gBrowser.tabs.find(x => x !== t && !x.pinned && !x.closing && !x.group && this.spaceOf(x) === space);
+        if (first && Services.prefs.getBoolPref("sidebar.verticalTabs", false)) {
+          gBrowser.moveTabBefore(t, first);
+        } else {
+          gBrowser.moveTabToEnd(t);
+        }
       }, 0);
     });
     let pending = false;
@@ -4094,11 +4101,31 @@ Object.assign(LizBrowser, {
 
   finishIntro() {
     Services.prefs.setBoolPref("liz.onboarded", true);
+    this.safe("basicsFolder", () => this.createBasicsFolder());
     let box = document.getElementById("liz-intro");
     if (box) {
       box.setAttribute("closing", "true");
       setTimeout(() => box.remove(), 220);
     }
+  },
+
+  // 1.4.5: como a pasta "zen basics" do Zen: no fim da introducao, uma pasta comum "liz basics"
+  // com a pagina do Liz. Criada uma vez so; depois e uma pasta como qualquer outra.
+  createBasicsFolder() {
+    if (Services.prefs.getBoolPref("liz.basicsFolder", false)) {
+      return;
+    }
+    Services.prefs.setBoolPref("liz.basicsFolder", true);
+    let tab = gBrowser.addTrustedTab("https://liz-browser.github.io/", { inBackground: true, lazyTabTitle: "Liz Browser" });
+    this.setSpace(tab, this.activeSpaceId);
+    let folder = gBrowser.addTabGroup([tab], { label: "liz basics", color: "purple", insertBefore: tab });
+    if (folder) {
+      folder.classList.add("liz-folder");
+      this.safe("folderMore", () => this.addFolderMoreButton(folder));
+      folder.collapsed = true;
+    }
+    this.refreshGroups();
+    this.renderSpaceUI();
   },
 
   // cubo em SVG com 9 quadradinhos; linhas e colunas giram e depois desfazem os giros

@@ -2123,3 +2123,56 @@ tab.tabbrowser-tab[liz-folder-empty] { display: none !important; }
 #liz-vpn-button > .toolbarbutton-icon {
   width: calc(2 * var(--toolbarbutton-inner-padding, 8px) + 16px);
 }
+
+/* 1.4.5: barra lateral como a do Zen */
+/* ordem: pastas, linha do "Limpar" + "Nova aba", e as abas soltas embaixo */
+#tabbrowser-tabs[orient="vertical"] #tabbrowser-arrowscrollbox > tab-group {
+  order: 0;
+}
+#tabbrowser-tabs[orient="vertical"] #tabbrowser-arrowscrollbox > #tabbrowser-arrowscrollbox-periphery {
+  order: 1;
+  flex-direction: column;
+  align-items: stretch;
+}
+#tabbrowser-tabs[orient="vertical"] #tabbrowser-arrowscrollbox > :is(tab, tab-split-view-wrapper) {
+  order: 2;
+}
+/* o "Nova aba" da lista e o de dentro da area das abas (fica logo abaixo do "Limpar"), sempre visivel;
+   o outro, que o Firefox mostra no fim quando a lista rola, fica escondido */
+#tabbrowser-tabs[orient="vertical"] > #vertical-tabs-newtab-button {
+  display: none !important;
+}
+#tabbrowser-tabs[orient="vertical"] #tabbrowser-arrowscrollbox-periphery > #tabs-newtab-button {
+  display: flex !important;
+  visibility: visible !important;
+}
+/* nome do espaco discreto, como o "Space" do Zen */
+#tabbrowser-tabs[orient="vertical"] .liz-space-name {
+  color: var(--liz-muted) !important;
+  font-size: 0.95em;
+  font-weight: 600;
+}
+/* pastas com o icone e o nome na cor do texto */
+:root[liz] #tabbrowser-tabs[orient="vertical"][expanded] tab-group .tab-group-label::before {
+  stroke: currentColor !important;
+}
+:root[liz] #tabbrowser-tabs[orient="vertical"][expanded] tab-group .tab-group-label {
+  font-weight: 600 !important;
+}
+/* aba selecionada com fundo cinza, sem borda colorida */
+:root[liz] #tabbrowser-tabs[orient="vertical"] .tabbrowser-tab:is([selected], [multiselected]) > .tab-stack > .tab-background {
+  background-color: light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.1)) !important;
+  background-image: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  border-color: transparent !important;
+}
+/* abas descarregadas nao ficam apagadas */
+:root[liz] #tabbrowser-tabs[orient="vertical"] .tabbrowser-tab[pending] .tab-label {
+  opacity: 1;
+  color: inherit;
+}
+:root[liz] #tabbrowser-tabs[orient="vertical"] .tabbrowser-tab[pending] .tab-icon-image {
+  filter: none;
+  opacity: 1;
+}
