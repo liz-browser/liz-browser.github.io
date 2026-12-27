@@ -660,9 +660,11 @@ var LizBrowser = {
     tab.setAttribute("liz-notes", "true");
     this.setSpace(tab, this.activeSpaceId);
     gBrowser.showTab(tab);
-    // 1.4.4: a aba de novidades fica dentro da pasta "Liz Patch Notes" do espaco atual
+    // 1.4.4: a aba de novidades fica dentro da pasta de novidades do espaco atual
+    // (1.4.5: a pasta "Liz Patch Notes" passou a se chamar "Liz Updates")
     this.safe("notesFolder", () => {
-      let label = "Liz Patch Notes";
+      this.renameOldNotesFolders();
+      let label = "Liz Updates";
       let folder = gBrowser.tabGroups.find(g => g.label === label && g.tabs.some(t => this.spaceOf(t) === this.activeSpaceId));
       if (tab.group && tab.group !== folder) {
         gBrowser.ungroupTab(tab);
@@ -1234,7 +1236,16 @@ var LizBrowser = {
     };
     gBrowser.tabs.forEach(apply);
     gBrowser.tabContainer.addEventListener("SSTabRestored", e => apply(e.target));
-  },  clearSpace() {
+  },
+  // 1.4.5: quem ja tinha a pasta "Liz Patch Notes" ve ela renomeada para "Liz Updates" (sem ganhar outra)
+  renameOldNotesFolders() {
+    for (let g of gBrowser.tabGroups) {
+      if (g.label === "Liz Patch Notes") {
+        g.label = "Liz Updates";
+      }
+    }
+  },
+  clearSpace() {
     let id = this.activeSpaceId;
     let loose = gBrowser.tabs.filter(t => !t.pinned && !t.group && !t.closing && !t.hasAttribute("liz-space-pin") && this.spaceOf(t) === id);
     if (!loose.length) {
@@ -1903,7 +1914,8 @@ var LizBrowser = {
     keepers.forEach(t => !t.closing && t.isConnected && gBrowser.removeTab(t, { animate: false, skipPermitUnload: true }));
     this.renderSpaceUI();
     this.switchSpace(id);
-  },  moveGroup(group, delta) {
+  },
+  moveGroup(group, delta) {
     // pastas e abas visiveis do mesmo espaco, na ordem da barra
     let items = [];
     for (let t of gBrowser.visibleTabs) {
@@ -2492,6 +2504,7 @@ var LizBrowser = {
     this.safe("dragImage", () => this.initFolderDragImage());
     this.safe("zenFeatures", () => this.initZenFeatures());
     this.safe("spacePins", () => this.initSpacePins());
+    this.safe("notesRename", () => { this.renameOldNotesFolders(); setTimeout(() => this.safe("notesRename2", () => this.renameOldNotesFolders()), 4000); });
     this.safe("tabIcons", () => this.initTabIcons());
     this.safe("vpn", () => setTimeout(() => this.initVpnButton(), 300));
     // icone escolhido diferente do cubo: confere os atalhos do Windows uma vez por sessao
@@ -2616,7 +2629,8 @@ Object.assign(LizBrowser, {
   },
   // abas paradas ha um tempo vao para o repouso sozinhas (como no Zen), para liberar memoria.
   // liz.tabs.autoUnloadMinutes: minutos sem usar a aba (0 desliga). Ficam de fora a aba na tela,
-  // as fixadas/Essenciais (Discord avisa de mensagens), as que tocam som ou usam camera/microfone
+  // as fixadas/Essenciais de sites que avisam de mensagens (Discord, WhatsApp, Gmail... ou com permissao
+  // de notificacao), as que tocam som ou usam camera/microfone
   // e as que pedem para nao sair (formulario sem salvar).
   startAutoUnload() {
     let tick = () => {
@@ -2626,7 +2640,7 @@ Object.assign(LizBrowser, {
       }
       let limit = Date.now() - min * 60000;
       for (let t of gBrowser.tabs) {
-        if (t.selected || t.pinned || t.closing || t.hasAttribute("pending") || t.hasAttribute("visuallyselected") ||
+        if (t.selected || (t.pinned && this.keepsNotifying(t)) || t.closing || t.hasAttribute("pending") || t.hasAttribute("visuallyselected") ||
             t.hasAttribute("soundplaying") || t.hasAttribute("pictureinpicture") || t.hasAttribute("liz-glance") ||
             t._sharingState?.webRTC || !t.linkedPanel || (t.lastAccessed || Date.now()) > limit) {
           continue;
@@ -2638,6 +2652,21 @@ Object.assign(LizBrowser, {
     };
     let timer = setInterval(tick, 60000);
     window.addEventListener("unload", () => clearInterval(timer), { once: true });
+  },
+  // 1.4.5: Essenciais que ficam carregados para avisar de mensagens; os outros (GitHub, Google...) tambem
+  // vao para o repouso depois do tempo, como no Zen, e voltam ao clicar
+  NOTIFY_HOSTS: ["discord.com", "web.whatsapp.com", "mail.google.com", "web.telegram.org", "app.slack.com", "teams.microsoft.com",
+    "teams.live.com", "outlook.live.com", "outlook.office.com", "www.messenger.com", "www.instagram.com", "calendar.google.com", "chat.google.com"],
+  keepsNotifying(tab) {
+    try {
+      let p = tab.linkedBrowser.contentPrincipal;
+      if (this.NOTIFY_HOSTS.some(h => p.host === h || p.host.endsWith("." + h))) {
+        return true;
+      }
+      return Services.perms.testPermissionFromPrincipal(p, "desktop-notification") === Services.perms.ALLOW_ACTION;
+    } catch (e) {
+      return true;
+    }
   },
   unloadTab(tab) {
     if (tab.hasAttribute("pending") || tab.pinned) {
