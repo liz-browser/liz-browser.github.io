@@ -4,6 +4,22 @@
 // ================= conteudo =================
 const RELEASES = [
   {
+    v: '1.4.7', date: 'dezembro de 2026',
+    summary: 'Temas novos: Windows XP, 2000 e 98, Blocos e Partículas com o cubo neon, e o espaço recolhido igual ao do Zen.',
+    new: [
+      '<b>Temas</b> em Configurações › Aparência › Tema: <b>Windows XP</b>, <b>Windows 2000</b> e <b>Windows 98</b>, cada um no claro e no escuro',
+      'No tema XP, a aba vazia mostra uma <b>paisagem de colina verde</b> (foto em domínio público). Nos temas do Windows, o cubo usa vermelho, verde, azul e amarelo',
+      'Tema <b>Blocos</b>: uma barra de bloquinhos coloridos enche enquanto a página carrega',
+      'Tema <b>Partículas</b>: espaço escuro com luzes coloridas que fogem do mouse e um <b>cubo neon</b> que solta faíscas a cada giro. Tudo para quando uma página abre',
+      '<b>Imagem própria na aba vazia</b>: escolha qualquer foto do seu PC em Configurações › Aparência › Tema',
+    ],
+    better: [
+      'Ao <b>recolher o espaço</b>, a aba aberta dentro de uma pasta fica sozinha, sem o nome da pasta e sem recuo, como no Zen',
+      'Pasta arrastada não passa mais por cima do nome do espaço',
+      'Relevos e barras dos temas adaptados do 98.css e do XP.css (licença MIT)',
+    ],
+    fix: [],
+  },  {
     v: '1.4.6', date: 'dezembro de 2026',
     summary: 'Cubos com as bandeiras da comunidade, duas contas no mesmo site, barra de favoritos como a do Zen e uma página de senhas com a cara do Liz.',
     // cartoes com video, como na pagina de boas-vindas do Zen (videos gravados no proprio Liz: scripts/local/gravar-tour.js)

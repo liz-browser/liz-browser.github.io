@@ -2,7 +2,13 @@
 
 O texto de cada seção vira a descrição da Release no GitHub.
 
-## 1.4.6
+## 1.4.7
+- Novo: temas em Configurações › Aparência › Tema. Windows XP, Windows 2000 e Windows 98, cada um no claro e no escuro, com o cubo da aba vazia nas cores vermelho, verde, azul e amarelo. O XP mostra uma paisagem de colina verde na aba vazia (foto em domínio público, CC0).
+- Novo: tema Blocos, com uma barra de bloquinhos coloridos que enche enquanto a página carrega.
+- Novo: tema Partículas, com espaço escuro, luzes coloridas que fogem do mouse e um cubo neon que solta faíscas a cada giro. As luzes só rodam na aba vazia e param quando uma página abre ou a janela é minimizada.
+- Novo: imagem própria na aba vazia, escolhida em Configurações › Aparência › Tema.
+- Melhorado: ao recolher o espaço, a aba aberta dentro de uma pasta fica sozinha, sem o nome da pasta e sem recuo, como no Zen. Pasta arrastada não passa mais por cima do nome do espaço.
+- Créditos: relevos e barras dos temas adaptados do 98.css (Jordan Scales) e do XP.css (Adam Hammad e Jordan Scales), licença MIT. Os temas não usam logotipos, ícones, fontes nem papéis de parede da Microsoft, nem nada de jogos.## 1.4.6
 - Novo: 15 cubos com as bandeiras da comunidade LGBTQIAPN+ (Progresso, Lésbica, Gay, Bissexual, Trans, Pansexual, Não binária, Assexual, Arromântica, Intersexo, Gênero fluido, Agênero, Gênero queer, Polissexual e Demissexual). Ficam em Configurações › Aparência › Mais ícones, numa seção "Bandeiras", e na introdução da primeira abertura. Trocam também o ícone da barra de tarefas, da área de trabalho e do menu Iniciar.
 - Novo: duas contas no mesmo site (Twitch, Kick e outros). O botão logo abaixo da barra de endereço mostra a conta da aba e abre o site com outra conta. Cada conta tem a sua cor, e um espaço pode abrir sempre com uma conta.
 - Novo: um clique no nome do espaço recolhe as pastas e as abas fixas do espaço, como no Zen. Só a aba aberta fica à vista, e outro clique abre tudo de novo.
