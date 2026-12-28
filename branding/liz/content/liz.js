@@ -4858,7 +4858,13 @@ Object.assign(LizBrowser, {
       clearTimeout(this._emptyT);
       this._emptyT = setTimeout(check, 120);
     };
-    gBrowser.tabContainer.addEventListener("TabSelect", check);
+    // trocar de aba para o cubo na hora; mostrar espera um pouco (um link aberto em aba nova ainda nao marcou "busy")
+    gBrowser.tabContainer.addEventListener("TabSelect", () => {
+      if (this._empty && this._empty.stack !== gBrowser.selectedBrowser.parentNode) {
+        this.stopEmptyCube();
+      }
+      later();
+    });
     gBrowser.tabContainer.addEventListener("TabAttrModified", later);
     gBrowser.tabContainer.addEventListener("TabClose", later);
     gBrowser.addProgressListener({
@@ -4886,7 +4892,7 @@ Object.assign(LizBrowser, {
     }
     let u = b?.currentURI?.spec || "about:blank";
     // aba nova ainda carregando um endereco digitado: nao e vazia
-    if (b?.userTypedValue || b?.webProgress?.isLoadingDocument) {
+    if (b?.userTypedValue) {
       return false;
     }
     return this.EMPTY_URLS.includes(u) || u === BROWSER_NEW_TAB_URL;
