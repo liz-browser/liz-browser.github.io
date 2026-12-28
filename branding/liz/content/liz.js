@@ -2635,6 +2635,7 @@ var LizBrowser = {
     });
     this.safe("startUnloaded", () => this.startUnloaded());
     this.safe("accounts", () => this.initAccounts());
+    this.safe("emptyCube", () => this.initEmptyCube());
     this.safe("pinnedOnDemand", () => Services.prefs.setBoolPref("browser.sessionstore.restore_pinned_tabs_on_demand", true));
     this.safe("dropNewsSpace", () => this.dropNewsSpace());
     this.safe("folderKeeper", () => this.initFolderKeeper());
@@ -4841,5 +4842,93 @@ Object.assign(LizBrowser, {
     }
     this.menuItem(p, "Gerenciar contas…", () => openPreferences("paneContainers"));
     p.openPopup(anchor, "after_start", 0, 6, false, false);
+  },
+});
+
+// ==================================================================== 1.4.6: cubo animado na aba vazia
+// Na nova aba vazia (e quando nao ha aba nenhuma) o logo do Liz aparece no meio da tela, resolvendo o cubo.
+// Ele so existe nesses casos: quando uma pagina abre, quando se troca de aba ou quando a janela fica escondida,
+// a animacao e parada (cancelAnimationFrame) e o canvas sai da pagina. Nao fica nada rodando escondido.
+Object.assign(LizBrowser, {
+  EMPTY_URLS: ["about:blank", "about:newtab", "about:home", "about:privatebrowsing"],
+
+  initEmptyCube() {
+    let check = () => this.updateEmptyCube();
+    let later = () => {
+      clearTimeout(this._emptyT);
+      this._emptyT = setTimeout(check, 120);
+    };
+    gBrowser.tabContainer.addEventListener("TabSelect", check);
+    gBrowser.tabContainer.addEventListener("TabAttrModified", later);
+    gBrowser.tabContainer.addEventListener("TabClose", later);
+    gBrowser.addProgressListener({
+      onLocationChange: later,
+      onStateChange: later,
+      QueryInterface: ChromeUtils.generateQI(["nsIWebProgressListener", "nsISupportsWeakReference"]),
+    });
+    document.addEventListener("visibilitychange", check);
+    window.addEventListener("sizemodechange", check);
+    Services.prefs.addObserver("liz.ui.logo", () => {
+      this.stopEmptyCube();
+      check();
+    });
+    window.addEventListener("unload", () => this.stopEmptyCube(), { once: true });
+    later();
+  },
+
+  isEmptyTab(tab) {
+    if (!tab || tab.closing || tab.hasAttribute("busy") || tab.hasAttribute("liz-glance") || this.isFolderKeeper?.(tab)) {
+      return false;
+    }
+    let b = tab.linkedBrowser;
+    if (tab.hasAttribute("pending")) {
+      return this.EMPTY_URLS.includes(this.tabUrl(tab) || "about:blank");
+    }
+    let u = b?.currentURI?.spec || "about:blank";
+    // aba nova ainda carregando um endereco digitado: nao e vazia
+    if (b?.userTypedValue || b?.webProgress?.isLoadingDocument) {
+      return false;
+    }
+    return this.EMPTY_URLS.includes(u) || u === BROWSER_NEW_TAB_URL;
+  },
+
+  updateEmptyCube() {
+    let tab = gBrowser.selectedTab;
+    let show = document.visibilityState === "visible" && window.windowState !== window.STATE_MINIMIZED && this.isEmptyTab(tab);
+    let stack = tab?.linkedBrowser?.parentNode;
+    if (!show || !stack) {
+      this.stopEmptyCube();
+      return;
+    }
+    if (this._empty?.stack === stack && this._empty.box.isConnected) {
+      return;
+    }
+    this.stopEmptyCube();
+    let k = Services.prefs.getStringPref("liz.ui.logo", "cube");
+    let box = this.el("html:div", { id: "liz-empty-cube", "aria-hidden": "true" });
+    let anim = null;
+    if (k === "cube" || k === "pride" || this.FLAGS[k]) {
+      if (!window.LizCubeAnim) {
+        Services.scriptloader.loadSubScript("chrome://branding/content/liz-cube.js", window);
+      }
+      let c = document.createElementNS("http://www.w3.org/1999/xhtml", "canvas");
+      c.width = c.height = 120;
+      box.append(c);
+      stack.append(box);
+      anim = window.LizCubeAnim.mount(c, { colors: k === "pride" ? this.PRIDE : this.FLAGS[k] ? this.FLAGS[k].colors : this.CUBE });
+    } else {
+      box.append(this.el("html:img", { src: this.logoUrl(k), draggable: "false" }));
+      stack.append(box);
+    }
+    this._empty = { stack, box, anim };
+  },
+
+  stopEmptyCube() {
+    if (!this._empty) {
+      return;
+    }
+    this._empty.anim?.stop();
+    this._empty.box.remove();
+    this._empty = null;
   },
 });

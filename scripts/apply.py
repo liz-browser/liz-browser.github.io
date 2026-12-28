@@ -140,12 +140,16 @@ def apply_icons(src, l10n_base):
         print(f"   alterado: {mgr}")
 
     # sem o grupo "Bonus" (pedia para tornar o navegador padrao e fixar na barra de tarefas)
-    edit_once(
-        os.path.join(src, "browser", "components", "preferences", "preferences.js"),
-        'groupIds: ["browserIconBasic"],',
-        'groupIds: ["browserIconBasic", "browserIconBonus"],',
-        'groupIds: ["browserIconBasic"],',
-    )
+    prefs_js = os.path.join(src, "browser", "components", "preferences", "preferences.js")
+    if '"browserIconBonus"' not in read(prefs_js):
+        print(f"   ja aplicado: {prefs_js}")
+    else:
+        edit_once(
+            prefs_js,
+            "liz-no-bonus-marker-never-present",
+            'groupIds: ["browserIconBasic", "browserIconBonus"],',
+            'groupIds: ["browserIconBasic"],',
+        )
 
     # secao "Bandeiras" logo abaixo de "Normais" em Mais icones
     sys.path.insert(0, os.path.join(ROOT, "scripts"))

@@ -2290,3 +2290,15 @@ tab.tabbrowser-tab[liz-folder-empty] { display: none !important; }
 @media (prefers-reduced-motion: reduce) {
   :root:not([liz-space-folded]) #tabbrowser-tabs .tabbrowser-tab[liz-space-pin] { animation: none; }
 }
+/* 1.4.6: cubo animado no meio da aba vazia (so existe enquanto a aba esta vazia) */
+#liz-empty-cube {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 1;
+}
+#liz-empty-cube > canvas { width: 120px; height: 120px; opacity: 0.9; }
+#liz-empty-cube > img { width: 96px; height: 96px; opacity: 0.85; image-rendering: pixelated; }
