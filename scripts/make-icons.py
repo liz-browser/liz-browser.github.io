@@ -10,7 +10,9 @@ Sao os mesmos desenhos do menu "Icone do navegador" do liz.js (cubo LGBTQIAPN+,
 sapinho, gatinho e cachorrinho). O apply.py copia os .ico para o codigo do Firefox,
 que os embute no liz.exe e mostra em Configuracoes > Aparencia > Mais icones.
 """
+import json
 import os
+import re
 import struct
 import zlib
 
@@ -120,10 +122,19 @@ def ico(render):
     return out + data
 
 
+def flags():
+    """Cubos das bandeiras: lidos do bloco FLAGS do liz.js (entre liz-flags e /liz-flags)."""
+    js = open(os.path.join(ROOT, "branding", "liz", "content", "liz.js"), encoding="utf-8").read()
+    m = re.search(r"// liz-flags\s*\n\s*FLAGS: (\{.*?\n\s*\}),\s*\n\s*// /liz-flags", js, re.S)
+    return json.loads(m.group(1))
+
+
 def main():
     dst = os.path.join(ROOT, "icons")
     os.makedirs(dst, exist_ok=True)
     jobs = {"cubo-lgbt": lambda n: cube_rows(PRIDE, n)}
+    for key, f in flags().items():
+        jobs["liz-flag-" + key] = lambda n, c=f["colors"]: cube_rows(c, n)
     for name, (colors, px) in PIXEL.items():
         jobs[name] = lambda n, c=colors, p=px: pixel_rows(c, p, n)
     for name, render in jobs.items():

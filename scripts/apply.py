@@ -17,6 +17,7 @@ O que faz:
   6. opcional: --update-repo dono/repo grava o repositorio do GitHub de onde o Liz baixa atualizacoes.
 """
 import argparse
+import json
 import os
 import platform
 import re
@@ -61,10 +62,47 @@ LIZ_ICONS = [
 ]
 
 
+def flag_icons():
+    """Cubos das bandeiras (bloco FLAGS do liz.js). Cada um vira um recurso novo do liz.exe (1120 em diante)."""
+    js = read(os.path.join(ROOT, "branding", "liz", "content", "liz.js"))
+    m = re.search(r"// liz-flags\s*\n\s*FLAGS: (\{.*?\n\s*\}),\s*\n\s*// /liz-flags", js, re.S)
+    out = []
+    for i, (key, f) in enumerate(json.loads(m.group(1)).items()):
+        out.append((key, "liz-flag-" + key, "liz-flag-" + key, 1120 + i, f["en"], f["name"]))
+    return out
+
+
+def apply_flag_resources(src, flags):
+    shell = os.path.join(src, "browser", "components", "shell")
+    for _, name, target, _, _, _ in flags:
+        shutil.copyfile(os.path.join(ROOT, "icons", name + ".ico"), os.path.join(shell, "icons", target + ".ico"))
+    # previa em Configuracoes (chrome://browser/content/icons/...)
+    jar = os.path.join(shell, "jar.mn")
+    text = read(jar)
+    if "liz-flag-" not in text:
+        nl = "\r\n" if "\r\n" in text else "\n"
+        anchor = "(icons/pride.ico)"
+        i = text.index(anchor) + len(anchor)
+        add = "".join(f"{nl}        content/browser/icons/{t}.ico (icons/{t}.ico)" for _, _, t, _, _, _ in flags)
+        write(jar, text[:i] + add + text[i:])
+        print(f"   alterado: {jar}")
+    # icones dentro do liz.exe (barra de tarefas, area de trabalho e menu Iniciar)
+    rc = os.path.join(src, "browser", "app", "splash.rc")
+    if os.path.exists(rc):
+        text = read(rc)
+        if "liz-flag-" not in text:
+            nl = "\r\n" if "\r\n" in text else "\n"
+            lines = [f'{res} ICON "{os.path.join(shell, "icons", t + ".ico").replace(os.sep, "/")}"' for _, _, t, res, _, _ in flags]
+            write(rc, text.rstrip() + nl + "// liz-flag- icones das bandeiras" + nl + nl.join(lines) + nl)
+            print(f"   alterado: {rc}")
+
+
 def apply_icons(src, l10n_base):
     shell = os.path.join(src, "browser", "components", "shell")
     for _, name, target, _, _, _ in LIZ_ICONS:
         shutil.copyfile(os.path.join(ROOT, "icons", name + ".ico"), os.path.join(shell, "icons", target + ".ico"))
+    flags = flag_icons()
+    apply_flag_resources(src, flags)
     # o liz.exe so pega os .ico novos se o splash.rc for recompilado
     rc = os.path.join(src, "browser", "app", "splash.rc")
     if os.path.exists(rc):
@@ -72,7 +110,7 @@ def apply_icons(src, l10n_base):
 
     mgr = os.path.join(shell, "CustomIconManager.sys.mjs")
     text = read(mgr)
-    if "liz-icons" in text:
+    if "liz-icons" in text and "liz-flag-" in text:
         print(f"   ja aplicado: {mgr}")
     else:
         nl = "\r\n" if "\r\n" in text else "\n"
@@ -83,7 +121,7 @@ def apply_icons(src, l10n_base):
             '    l10nId: "liz-browser-icon-cube",',
             "  }),",
         ]
-        for key, _, target, res, _, _ in LIZ_ICONS:
+        for key, _, target, res, _, _ in LIZ_ICONS + flags:
             entries += [
                 f"  {key}: Object.freeze({{",
                 f"    iconResourceId: {res},",
@@ -115,12 +153,13 @@ def apply_icons(src, l10n_base):
             print(f"   (sem {ftl})")
             continue
         text = read(ftl)
-        if "liz-browser-icon-cube" in text:
+        if "liz-browser-icon-progress" in text:
             print(f"   ja aplicado: {ftl}")
             continue
         nl = "\r\n" if "\r\n" in text else "\n"
+        text = text.split(nl + "## Icones do Liz")[0] if "## Icones do Liz" in text else text
         add = ["", "## Icones do Liz", "", "liz-browser-icon-cube =", f"    .label = {cube}"]
-        for icon in LIZ_ICONS:
+        for icon in LIZ_ICONS + flags:
             add += ["", f"liz-browser-icon-{icon[0]} =", f"    .label = {icon[col]}"]
         write(ftl, text.rstrip() + nl + nl.join(add) + nl)
         print(f"   alterado: {ftl}")

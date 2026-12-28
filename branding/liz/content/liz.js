@@ -53,6 +53,27 @@ var LizBrowser = {
     },
   },
   LOGO_CHOICES: [["cube", "Cubo"], ["pride", "Cubo LGBTQIAPN+"], ["frog", "Sapinho"], ["cat", "Gatinho"], ["dog", "Cachorrinho"]],
+  // Cubos das bandeiras: uma cor inteira por peca (lidas da esquerda para a direita, de cima para baixo).
+  // O bloco entre liz-flags e /liz-flags e JSON: o scripts/make-icons.py le daqui para gerar os .ico.
+  // liz-flags
+  FLAGS: {
+    "progress": { "name": "Progresso", "en": "Progress", "colors": ["#5bcefa", "#e40303", "#ff8c00", "#ffffff", "#ffed00", "#008026", "#f5a9b8", "#24408e", "#732982"] },
+    "lesbian": { "name": "Lésbica", "en": "Lesbian", "colors": ["#d52d00", "#ff9a56", "#ffffff", "#ff9a56", "#ffffff", "#d362a4", "#ffffff", "#d362a4", "#a30262"] },
+    "gay": { "name": "Gay", "en": "Gay", "colors": ["#078d70", "#98e8c1", "#ffffff", "#98e8c1", "#ffffff", "#7bade2", "#ffffff", "#7bade2", "#3d1a78"] },
+    "bi": { "name": "Bissexual", "en": "Bisexual", "colors": ["#d60270", "#d60270", "#d60270", "#9b4f96", "#9b4f96", "#9b4f96", "#0038a8", "#0038a8", "#0038a8"] },
+    "trans": { "name": "Trans", "en": "Trans", "colors": ["#5bcefa", "#f5a9b8", "#ffffff", "#f5a9b8", "#ffffff", "#f5a9b8", "#ffffff", "#f5a9b8", "#5bcefa"] },
+    "pan": { "name": "Pansexual", "en": "Pansexual", "colors": ["#ff218c", "#ff218c", "#ff218c", "#ffd800", "#ffd800", "#ffd800", "#21b1ff", "#21b1ff", "#21b1ff"] },
+    "enby": { "name": "Não binária", "en": "Non-binary", "colors": ["#fcf434", "#fcf434", "#ffffff", "#fcf434", "#ffffff", "#9c59d1", "#ffffff", "#9c59d1", "#2c2c2c"] },
+    "ace": { "name": "Assexual", "en": "Asexual", "colors": ["#000000", "#000000", "#a3a3a3", "#000000", "#a3a3a3", "#ffffff", "#a3a3a3", "#ffffff", "#800080"] },
+    "aro": { "name": "Arromântica", "en": "Aromantic", "colors": ["#3da542", "#a7d379", "#ffffff", "#a7d379", "#ffffff", "#a9a9a9", "#ffffff", "#a9a9a9", "#000000"] },
+    "intersex": { "name": "Intersexo", "en": "Intersex", "colors": ["#ffd800", "#ffd800", "#ffd800", "#ffd800", "#7902aa", "#ffd800", "#ffd800", "#ffd800", "#ffd800"] },
+    "fluid": { "name": "Gênero fluido", "en": "Genderfluid", "colors": ["#ff75a2", "#ffffff", "#be18d6", "#ffffff", "#be18d6", "#000000", "#be18d6", "#000000", "#333ebd"] },
+    "agender": { "name": "Agênero", "en": "Agender", "colors": ["#000000", "#bcc4c7", "#b7f684", "#bcc4c7", "#b7f684", "#ffffff", "#b7f684", "#ffffff", "#000000"] },
+    "genderqueer": { "name": "Gênero queer", "en": "Genderqueer", "colors": ["#b57edc", "#b57edc", "#b57edc", "#ffffff", "#ffffff", "#ffffff", "#4a8123", "#4a8123", "#4a8123"] },
+    "poly": { "name": "Polissexual", "en": "Polysexual", "colors": ["#f714ba", "#f714ba", "#f714ba", "#01d66a", "#01d66a", "#01d66a", "#1594f6", "#1594f6", "#1594f6"] },
+    "demi": { "name": "Demissexual", "en": "Demisexual", "colors": ["#ffffff", "#ffffff", "#ffffff", "#000000", "#6e0070", "#6e0070", "#d2d2d2", "#d2d2d2", "#d2d2d2"] }
+  },
+  // /liz-flags
 
   _ready: false,
 
@@ -60,11 +81,13 @@ var LizBrowser = {
   svgUrl(svg) {
     return "data:image/svg+xml," + encodeURIComponent(svg);
   },
-  cubeSvg(colors) {
+  cubeSvg(colors, edge = false) {
+    // edge: contorno leve, para pecas pretas nao sumirem no fundo escuro
+    let st = edge ? ' stroke="rgba(255,255,255,.25)" stroke-width="1"' : "";
     return this.svgUrl(
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' +
         colors
-          .map((c, k) => `<rect x="${2 + (k % 3) * 21}" y="${2 + Math.floor(k / 3) * 21}" width="18" height="18" rx="4" fill="${c}"/>`)
+          .map((c, k) => `<rect x="${2 + (k % 3) * 21}" y="${2 + Math.floor(k / 3) * 21}" width="18" height="18" rx="4" fill="${c}"${st}/>`)
           .join("") +
         "</svg>"
     );
@@ -83,6 +106,9 @@ var LizBrowser = {
   logoUrl(name) {
     if (name === "pride") {
       return this.cubeSvg(this.PRIDE);
+    }
+    if (this.FLAGS[name]) {
+      return this.cubeSvg(this.FLAGS[name].colors, true);
     }
     let ic = this.ICONS[name];
     return ic ? this.pixelSvg(ic.px, ic.colors) : this.cubeSvg(this.CUBE);
@@ -943,6 +969,10 @@ var LizBrowser = {
     let cur = Services.prefs.getStringPref("liz.ui.logo", "cube");
     for (let [key, label] of this.LOGO_CHOICES) {
       this.menuItem(ic, label, () => this.setLogo(key), { type: "radio", checked: key === cur, class: "menuitem-iconic", image: this.logoUrl(key) });
+    }
+    let fl = this.submenu(ic, "Bandeiras", { class: "menu-iconic", image: this.logoUrl("progress") });
+    for (let [key, f] of Object.entries(this.FLAGS)) {
+      this.menuItem(fl, f.name, () => this.setLogo(key), { type: "radio", checked: key === cur, class: "menuitem-iconic", image: this.logoUrl(key) });
     }
     let side = this.submenu(p, "Barra lateral");
     let compact = Services.prefs.getBoolPref("liz.compact", false);
@@ -2442,7 +2472,7 @@ var LizBrowser = {
       // escolhido em Configuracoes > Aparencia > Mais icones
       let id = Services.prefs.getStringPref(data, "") || "default";
       let key = id === "default" ? "cube" : id;
-      if ((key === "cube" || this.ICONS[key] || key === "pride") && Services.prefs.getStringPref("liz.ui.logo", "cube") !== key) {
+      if ((key === "cube" || this.ICONS[key] || this.FLAGS[key] || key === "pride") && Services.prefs.getStringPref("liz.ui.logo", "cube") !== key) {
         Services.prefs.setStringPref("liz.ui.logo", key);
         if (this === window.LizBrowser && Services.wm.getMostRecentWindow("navigator:browser") === window) {
           this.updateWindowsShortcutIcons(key);
@@ -4508,8 +4538,8 @@ Object.assign(LizBrowser, {
   },
   introLogo() {
     let k = Services.prefs.getStringPref("liz.ui.logo", "cube");
-    if (k === "cube" || k === "pride") {
-      return this.introCube(k === "pride" ? this.PRIDE : this.CUBE);
+    if (k === "cube" || k === "pride" || this.FLAGS[k]) {
+      return this.introCube(k === "pride" ? this.PRIDE : this.FLAGS[k] ? this.FLAGS[k].colors : this.CUBE);
     }
     return this.el("html:img", { class: "liz-intro-pixel", src: this.logoUrl(k), draggable: "false" });
   },
