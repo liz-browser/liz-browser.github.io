@@ -2564,3 +2564,172 @@ tab.tabbrowser-tab[liz-folder-empty] { display: none !important; }
 
 /* imagem propria da aba vazia (Configuracoes > Aparencia > Tema), vale com ou sem tema */
 :root[liz-empty-img] #liz-empty-cube { background: var(--liz-empty-bg) 50% 50% / cover no-repeat !important; }
+
+/* ------------------------------------------------------------------ tema "Blocos": barra de progresso em blocos coloridos (desenho proprio) */
+:root[liz-retro="blocos"] {
+  --r-face: #C0C0C0; --r-dk: #000; --r-sel: #0000A8;
+  --r-title: linear-gradient(90deg, #0000A8, #1E90FF);
+  --r-desk: #1F4FB8;
+  --r-font: "Microsoft Sans Serif", Tahoma, sans-serif;
+  --liz-space-color: #0000A8 !important;
+  --b-seg: linear-gradient(90deg, #12A8FF 0 calc(100% - 3px), transparent 0) 0 0 / 14px 100%;
+}
+:root[liz-retro="blocos"][liz-retro-dark] {
+  --r-face: #2B2B33; --r-hi: #5C5C6A; --r-lo: #18181E; --r-dk: #000; --r-text: #E4E4EC;
+  --r-sel: #12A8FF; --r-title: linear-gradient(90deg, #06064A, #0B5FB0); --r-desk: #0B1A3A;
+}
+/* aba aberta: uma barrinha de progresso cheia embaixo do texto */
+:root[liz-retro="blocos"] #tabbrowser-tabs .tabbrowser-tab[selected] .tab-background {
+  background:
+    linear-gradient(90deg, #12A8FF 0 calc(100% - 3px), transparent 0) 6px calc(100% - 5px) / 14px 4px repeat-x,
+    var(--r-face) !important;
+}
+/* carregando: a barra em blocos enche no topo da pagina (so existe enquanto a aba carrega) */
+:root[liz-retro="blocos"] #tabbrowser-tabbox { position: relative; }
+:root[liz-retro="blocos"]:has(#tabbrowser-tabs .tabbrowser-tab[selected][busy]) #tabbrowser-tabbox::after {
+  content: "";
+  position: absolute;
+  inset: 3px 3px auto;
+  height: 8px;
+  z-index: 5;
+  pointer-events: none;
+  background: var(--b-seg) repeat-x;
+  animation: liz-blocos 2.4s steps(24, end) infinite;
+}
+@keyframes liz-blocos { from { width: 0; } to { width: calc(100% - 6px); } }
+@media (prefers-reduced-motion: reduce) {
+  :root[liz-retro="blocos"]:has(#tabbrowser-tabs .tabbrowser-tab[selected][busy]) #tabbrowser-tabbox::after { animation: none; width: 40%; }
+}
+/* aba vazia: area de trabalho azul com grade e uma barra de blocos parada, com blocos de cores (sem animar) */
+:root[liz-retro="blocos"] #liz-empty-cube {
+  background:
+    linear-gradient(90deg,
+      #12A8FF 0 18px, transparent 0 22px, #12A8FF 0 40px, transparent 0 44px, #12A8FF 0 62px, transparent 0 66px,
+      #FFD400 0 84px, transparent 0 88px, #12A8FF 0 106px, transparent 0 110px, #FF4FA0 0 128px, transparent 0 132px,
+      #12A8FF 0 150px, transparent 0 154px, #3CD070 0 172px, transparent 0 176px, #12A8FF 0 194px, transparent 0 198px,
+      #E8E8E8 0 216px, transparent 0) calc(50% - 54px) calc(50% + 116px) / 216px 18px no-repeat,
+    linear-gradient(#C0C0C0, #C0C0C0) 50% calc(50% + 110px) / 340px 30px no-repeat,
+    radial-gradient(#ffffff22 1px, transparent 1.5px) 0 0 / 22px 22px,
+    var(--r-desk);
+}
+:root[liz-retro="blocos"][liz-retro-dark] #liz-empty-cube {
+  background:
+    linear-gradient(90deg,
+      #12A8FF 0 18px, transparent 0 22px, #12A8FF 0 40px, transparent 0 44px, #12A8FF 0 62px, transparent 0 66px,
+      #FFD400 0 84px, transparent 0 88px, #12A8FF 0 106px, transparent 0 110px, #FF4FA0 0 128px, transparent 0 132px,
+      #12A8FF 0 150px, transparent 0 154px, #3CD070 0 172px, transparent 0 176px, #12A8FF 0 194px, transparent 0 198px,
+      #44444F 0 216px, transparent 0) calc(50% - 54px) calc(50% + 116px) / 216px 18px no-repeat,
+    linear-gradient(#2B2B33, #2B2B33) 50% calc(50% + 110px) / 340px 30px no-repeat,
+    radial-gradient(#ffffff14 1px, transparent 1.5px) 0 0 / 22px 22px,
+    var(--r-desk);
+}
+
+/* ------------------------------------------------------------------ temas retro: relevos e barras tirados do 98.css e do XP.css
+   98.css (c) 2020 Jordan Scales e XP.css (c) 2020 Adam Hammad, Jordan Scales, licenca MIT
+   (texto completo em branding/liz/THIRD-PARTY-retro.txt). Sem fontes nem icones deles. */
+:root[liz-retro] {
+  --r98-raised: inset -1px -1px var(--r-dk), inset 1px 1px var(--r-hi), inset -2px -2px var(--r-lo), inset 2px 2px var(--r-face);
+  --r98-sunken: inset -1px -1px var(--r-hi), inset 1px 1px var(--r-dk), inset -2px -2px var(--r-face), inset 2px 2px var(--r-lo);
+  --r98-field: inset -1px -1px var(--r-hi), inset 1px 1px var(--r-lo), inset -2px -2px var(--r-face), inset 2px 2px var(--r-dk);
+}
+:root[liz-retro]:not([liz-retro="xp"]) #tabbrowser-tabs .tabbrowser-tab .tab-background,
+:root[liz-retro]:not([liz-retro="xp"]) #pinned-tabs-container .tabbrowser-tab .tab-background,
+:root[liz-retro]:not([liz-retro="xp"]) #liz-account-switch { box-shadow: var(--r98-raised) !important; }
+:root[liz-retro]:not([liz-retro="xp"]) #tabbrowser-tabs .tabbrowser-tab[selected] .tab-background { box-shadow: var(--r98-sunken) !important; }
+:root[liz-retro]:not([liz-retro="xp"]) #urlbar #urlbar-background { box-shadow: var(--r98-field) !important; }
+/* XP.css: moldura da janela, botoes claros com borda azul e brilho laranja ao passar o mouse */
+:root[liz-retro="xp"] #tabbrowser-tabbox {
+  border: 0 !important;
+  padding: 3px;
+  box-shadow: inset -1px -1px #00138c, inset 1px 1px #0831d9, inset -2px -2px #001ea0, inset 2px 2px #166aee, inset -3px -3px #003bda, inset 3px 3px #0855dd, 4px 6px 14px #0006 !important;
+}
+:root[liz-retro="xp"]:not([liz-retro-dark]) #pinned-tabs-container .tabbrowser-tab .tab-background,
+:root[liz-retro="xp"]:not([liz-retro-dark]) #liz-account-switch {
+  border: 1px solid #003c74 !important;
+  background: linear-gradient(180deg, #fff 0%, #ecebe5 86%, #d8d0c4 100%) !important;
+  box-shadow: none !important;
+}
+:root[liz-retro="xp"]:not([liz-retro-dark]) #pinned-tabs-container .tabbrowser-tab:hover .tab-background,
+:root[liz-retro="xp"]:not([liz-retro-dark]) #liz-account-switch:hover {
+  box-shadow: inset -1px 1px #fff0cf, inset 1px 2px #fdd889, inset -2px 2px #fbc761, inset 2px -2px #e5a01a !important;
+}
+/* XP.css: barra verde em blocos no topo da pagina enquanto ela carrega (so existe enquanto carrega) */
+:root[liz-retro="xp"] #tabbrowser-tabbox { position: relative; }
+:root[liz-retro="xp"]:has(#tabbrowser-tabs .tabbrowser-tab[selected][busy]) #tabbrowser-tabbox::after {
+  content: "";
+  position: absolute;
+  inset: 4px 4px auto;
+  height: 10px;
+  z-index: 5;
+  pointer-events: none;
+  border-radius: 2px;
+  background:
+    repeating-linear-gradient(to right, #fff 0 2px, transparent 2px 10px),
+    linear-gradient(#acedad 0%, #7be47d 14%, #4cda50 28%, #2ed330 42%, #42d845 57%, #76e275 71%, #8fe791 85%, #fff 100%);
+  animation: liz-blocos 2.4s steps(30, end) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[liz-retro="xp"]:has(#tabbrowser-tabs .tabbrowser-tab[selected][busy]) #tabbrowser-tabbox::after { animation: none; width: 40%; }
+}
+
+/* ------------------------------------------------------------------ tema "Particulas": espaco escuro, neon e luzes na aba vazia (desenho proprio) */
+:root[liz-retro="neon"] {
+  --r-face: #0b0a1f; --r-hi: #2a2a55; --r-lo: #06051a; --r-dk: #000; --r-text: #e9e6ff;
+  --r-sel: #7c3aed; --r-title: linear-gradient(90deg, #7c3aed, #22d3ee); --r-desk: #05030f;
+  --r-font: "Segoe UI", sans-serif;
+  --liz-space-color: #22d3ee !important;
+  --liz-radius: 10px !important;
+}
+:root[liz-retro="neon"]:not([liz-retro-dark]) {
+  --r-face: #eeeaff; --r-hi: #ffffff; --r-lo: #c9c2f0; --r-dk: #a89ee0; --r-text: #1c1640; --r-desk: #e6e1ff;
+}
+:root[liz-retro="neon"] body,
+:root[liz-retro="neon"] #vertical-tabs,
+:root[liz-retro="neon"] #navigator-toolbox {
+  background:
+    radial-gradient(500px 340px at 0% 10%, #7c3aed40, transparent 70%),
+    radial-gradient(420px 300px at 100% 90%, #22d3ee30, transparent 70%),
+    radial-gradient(1.3px 1.3px at 20% 30%, #fff 50%, transparent), radial-gradient(1px 1px at 70% 60%, #fffa 50%, transparent),
+    radial-gradient(1px 1px at 40% 85%, #fff8 50%, transparent),
+    #05030f !important;
+  color: var(--r-text) !important;
+}
+:root[liz-retro="neon"]:not([liz-retro-dark]) body,
+:root[liz-retro="neon"]:not([liz-retro-dark]) #vertical-tabs,
+:root[liz-retro="neon"]:not([liz-retro-dark]) #navigator-toolbox {
+  background: radial-gradient(500px 340px at 0% 10%, #c4b5fd80, transparent 70%), radial-gradient(420px 300px at 100% 90%, #a5f3fc80, transparent 70%), #f3f0ff !important;
+}
+:root[liz-retro="neon"] #liz-space-header { border-radius: 10px !important; text-shadow: 0 0 8px #22d3ee; box-shadow: 0 0 14px #7c3aed80; }
+:root[liz-retro="neon"] #tabbrowser-tabs .tabbrowser-tab .tab-background,
+:root[liz-retro="neon"] #pinned-tabs-container .tabbrowser-tab .tab-background,
+:root[liz-retro="neon"] #liz-account-switch {
+  background: color-mix(in srgb, var(--r-face) 70%, transparent) !important;
+  border-radius: 10px !important;
+  box-shadow: inset 0 0 0 1px #7c3aed55 !important;
+}
+:root[liz-retro="neon"] #tabbrowser-tabs .tabbrowser-tab[selected] .tab-background {
+  background: color-mix(in srgb, #22d3ee 16%, var(--r-face)) !important;
+  box-shadow: inset 0 0 0 1px #22d3ee, 0 0 12px #22d3ee99, 0 0 26px #7c3aed66 !important;
+}
+:root[liz-retro="neon"] #urlbar #urlbar-background {
+  background: color-mix(in srgb, var(--r-face) 80%, transparent) !important;
+  border-radius: 10px !important;
+  box-shadow: inset 0 0 0 1px #22d3ee88, 0 0 10px #22d3ee44 !important;
+}
+:root[liz-retro="neon"][liz-retro-dark] #urlbar { --toolbar-field-background-color: #0b0a1f; --toolbar-field-color: #e9e6ff; }
+:root[liz-retro="neon"] #tabbrowser-tabbox { border: 0 !important; border-radius: 12px !important; box-shadow: 0 0 0 1px #7c3aed66, 0 0 24px #7c3aed44 !important; }
+:root[liz-retro="neon"] menupopup { --panel-background: #0b0a1f; --panel-color: #e9e6ff; --panel-border-color: #7c3aed; --panel-border-radius: 10px; }
+:root[liz-retro="neon"]:not([liz-retro-dark]) menupopup { --panel-background: #f3f0ff; --panel-color: #1c1640; }
+:root[liz-retro="neon"] #liz-empty-cube {
+  background:
+    radial-gradient(40% 35% at 30% 40%, #7c3aed38, transparent 70%),
+    radial-gradient(35% 30% at 72% 62%, #22d3ee2e, transparent 70%),
+    radial-gradient(30% 25% at 50% 85%, #f472b622, transparent 70%),
+    #05030f;
+}
+:root[liz-retro="neon"]:not([liz-retro-dark]) #liz-empty-cube {
+  background: radial-gradient(40% 35% at 30% 40%, #c4b5fd, transparent 70%), radial-gradient(35% 30% at 72% 62%, #a5f3fc, transparent 70%), #f3f0ff;
+}
+:root[liz-retro="neon"] #liz-empty-cube > canvas:not(.liz-particles) { filter: drop-shadow(0 0 10px #a855f7) drop-shadow(0 0 22px #22d3ee88); position: relative; }
+#liz-empty-cube > canvas.liz-particles { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: auto; opacity: 1 !important; }
+:root[liz-retro="neon"]:not([liz-retro-dark]) #liz-empty-cube > canvas.liz-particles { mix-blend-mode: multiply; }

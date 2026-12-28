@@ -230,23 +230,45 @@ var LizCubeAnim = (() => {
   const hexRgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
   const ease = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(2 - 2 * t, 3) / 2);
 
-  function draw(ctx, st, size) {
+  function draw(ctx, st, size, look) {
     ctx.clearRect(0, 0, size, size);
     // a caixa do desenho e maior que o logo (92 x 64): a camada girando sai um pouco para fora sem ser cortada
     const k = size / BOX, o = size / 2;
     const vis = st.filter(s => s.n[2] > 0.02).sort((a, b) => a.ce[2] - b.ce[2]);
+    const path = s => {
+      ctx.beginPath();
+      s.q.forEach(([x, y], i) => (i ? ctx.lineTo(o + x * k, o + y * k) : ctx.moveTo(o + x * k, o + y * k)));
+      ctx.closePath();
+    };
+    if (look && look.neon) {
+      // neon: miolo de vidro translucido, borda acesa e halo que pulsa (desenho proprio, so canvas)
+      const glow = look.glow ?? 1;
+      ctx.lineJoin = "round";
+      for (const s of vis) {
+        const f = 0.55 + 0.45 * s.n[2];
+        const [r, g, b] = hexRgb(s.col);
+        path(s);
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${0.16 + 0.14 * f})`;
+        ctx.fill();
+        ctx.shadowColor = `rgb(${r}, ${g}, ${b})`;
+        ctx.shadowBlur = (6 + 6 * glow) * k * 0.5;
+        ctx.strokeStyle = `rgba(${Math.min(255, r + 90)}, ${Math.min(255, g + 90)}, ${Math.min(255, b + 90)}, ${0.55 + 0.45 * f})`;
+        ctx.lineWidth = 1.5 * k;
+        ctx.stroke();
+      }
+      ctx.shadowBlur = 0;
+      return;
+    }
     for (const s of vis) {
       // peca de lado fica um pouco mais escura, como no GIF (fundo transparente: escurece em vez de misturar)
       const f = 0.6 + 0.4 * s.n[2];
       const [r, g, b] = hexRgb(s.col);
       ctx.fillStyle = `rgb(${Math.round(r * f)}, ${Math.round(g * f)}, ${Math.round(b * f)})`;
-      ctx.beginPath();
-      s.q.forEach(([x, y], i) => (i ? ctx.lineTo(o + x * k, o + y * k) : ctx.moveTo(o + x * k, o + y * k)));
-      ctx.closePath();
+      path(s);
       ctx.fill();
     }
   }
-
   // tempos do GIF: 30 ms por quadro, 7 quadros por giro de 90 graus e 10 por giro de 180, pausa entre algoritmos
   const T_QUARTER = 210, T_HALF = 300, T_HOLD = 30, T_ALG = 180, T_START = 480, T_LOOP = 900, T_FAST = 95, T_FAST_HALF = 130;
 
@@ -326,17 +348,19 @@ var LizCubeAnim = (() => {
       while (done < plan.length && el >= plan[done].at + plan[done].dur) {
         st = snap(turned(st, plan[done].m, plan[done].m.a));
         done++;
+        opts.onTurn?.(done === plan.length);
       }
       const cur = plan[done];
+      const look = opts.neon ? { neon: true, glow: 0.65 + 0.35 * Math.sin(now / 520) } : null;
       if (cur && el > cur.at) {
-        draw(ctx, turned(st, cur.m, cur.m.a * ease((el - cur.at) / cur.dur)), size);
+        draw(ctx, turned(st, cur.m, cur.m.a * ease((el - cur.at) / cur.dur)), size, look);
       } else {
-        draw(ctx, st, size);
+        draw(ctx, st, size, look);
       }
       raf = win.requestAnimationFrame(frame);
     };
     fit();
-    draw(ctx, home, size);
+    draw(ctx, home, size, opts.neon ? { neon: true } : null);
     raf = win.requestAnimationFrame(frame);
     return {
       get duration() { return total; },

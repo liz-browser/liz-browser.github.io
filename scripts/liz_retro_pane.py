@@ -26,6 +26,8 @@ const LIZ_RETRO = [
   ["xp", "Windows XP", lizRetroThumb("#4a90e2", "#6f8ee0", "#0058ee", "#3c81f3", "<path d='M34 60 Q70 38 120 54 V76 H34 Z' fill='#4c9a2a'/>")],
   ["2000", "Windows 2000", lizRetroThumb("#3a6ea5", "#d4d0c8", "#0a246a", "#d4d0c8")],
   ["98", "Windows 98", lizRetroThumb("#008080", "#c0c0c0", "#000080", "#c0c0c0")],
+  ["neon", "Partículas", lizRetroThumb("#05030f", "#0b0a1f", "#22d3ee", "#1b1640", "<circle cx='60' cy='30' r='1.6' fill='#22d3ee'/><circle cx='84' cy='22' r='1.2' fill='#f472b6'/><circle cx='100' cy='50' r='1.8' fill='#facc15'/><circle cx='70' cy='60' r='1.3' fill='#a855f7'/><circle cx='108' cy='30' r='1' fill='#34d399'/>")],
+  ["blocos", "Blocos", lizRetroThumb("#1f4fb8", "#c0c0c0", "#0000a8", "#c0c0c0", "<rect x='46' y='44' width='64' height='10' fill='#c0c0c0'/><rect x='48' y='46' width='9' height='6' fill='#12a8ff'/><rect x='59' y='46' width='9' height='6' fill='#12a8ff'/><rect x='70' y='46' width='9' height='6' fill='#ffd400'/><rect x='81' y='46' width='9' height='6' fill='#ff4fa0'/><rect x='92' y='46' width='9' height='6' fill='#3cd070'/>")],
 ];
 Preferences.addAll([{ id: "liz.ui.retro", type: "string" }]);
 Preferences.addSetting({
@@ -72,7 +74,7 @@ SettingGroupManager.registerGroups({
     iconSrc: "chrome://global/skin/icons/highlights.svg",
     controlAttrs: {
       label: "Tema",
-      description: "Visual do Windows XP, 2000 ou 98 na barra lateral, nas abas, nos botões e na aba vazia. Cada um tem claro e escuro, que seguem o do Liz.",
+      description: "Visual do Windows XP, 2000, 98, de blocos coloridos ou de partículas de luz. Relevos e barras adaptados do 98.css e do XP.css (licença MIT) na barra lateral, nas abas, nos botões e na aba vazia. Cada um tem claro e escuro, que seguem o do Liz.",
     },
     items: [
       {

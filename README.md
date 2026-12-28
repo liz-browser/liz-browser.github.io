@@ -120,7 +120,7 @@ Liz does not change Firefox's C++ or Rust code. It ships as a Firefox brand plus
 
 ## License
 
-Source code under the [Mozilla Public License 2.0](LICENSE). Liz is not affiliated with Mozilla and does not use the Firefox name or logo. Parts inspired by other MPL-2.0 browsers are credited in the files where they appear. The Windows XP, 2000 and 98 themes are Liz's own CSS (no Microsoft logos, icons or wallpapers); the XP theme's hill photo is public domain (CC0) from [Good Free Photos](https://www.goodfreephotos.com/public-domain-images/green-hill-landscape-under-sky-and-clouds.jpg.php). Windows code signing: [policy](CODE_SIGNING_POLICY.md).
+Source code under the [Mozilla Public License 2.0](LICENSE). Liz is not affiliated with Mozilla and does not use the Firefox name or logo. Parts inspired by other MPL-2.0 browsers are credited in the files where they appear. The Windows XP, 2000 and 98 themes are Liz's own CSS (no Microsoft logos, icons or wallpapers); the XP theme's hill photo is public domain (CC0) from [Good Free Photos](https://www.goodfreephotos.com/public-domain-images/green-hill-landscape-under-sky-and-clouds.jpg.php). Bevels, window frame and progress bars in these themes are adapted from [98.css](https://github.com/jdan/98.css) (MIT, © 2020 Jordan Scales) and [XP.css](https://github.com/botoxparty/XP.css) (MIT, © 2020 Adam Hammad, Jordan Scales); full notices in [branding/liz/THIRD-PARTY-retro.txt](branding/liz/THIRD-PARTY-retro.txt). The "Blocos" and "Partículas" themes are original designs, not taken from any game. Windows code signing: [policy](CODE_SIGNING_POLICY.md).
 
 <br>
 

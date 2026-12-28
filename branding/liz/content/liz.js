@@ -4922,12 +4922,22 @@ Object.assign(LizBrowser, {
       c.width = c.height = 120;
       box.append(c);
       stack.append(box);
-      anim = window.LizCubeAnim.mount(c, { colors: k === "pride" ? this.PRIDE : this.FLAGS[k] ? this.FLAGS[k].colors : this.CUBE });
+      let theme = document.documentElement.getAttribute("liz-retro") || "";
+      let dark = document.documentElement.hasAttribute("liz-retro-dark");
+      // temas do Windows: cubo nas quatro cores da epoca (so as cores, sem formar a bandeira)
+      let win = this.RETRO_CUBE[theme]?.[dark ? 1 : 0];
+      let colors = k === "pride" ? this.PRIDE : this.FLAGS[k] ? this.FLAGS[k].colors : win ? [0, 1, 2, 3, 0, 1, 2, 3, 0].map(i => win[i]) : this.CUBE;
+      anim = window.LizCubeAnim.mount(c, {
+        colors,
+        neon: theme === "neon",
+        // tema Particulas: cada giro solta faisca do cubo; quando ele se resolve, uma explosao de luz
+        onTurn: theme === "neon" ? solved => this._empty?.fx?.burst(solved ? 60 : 8) : undefined,
+      });
     } else {
       box.append(this.el("html:img", { src: this.logoUrl(k), draggable: "false" }));
       stack.append(box);
     }
-    this._empty = { stack, box, anim };
+    this._empty = { stack, box, anim, fx: this.startParticles(box) };
   },
 
   stopEmptyCube() {
@@ -4935,6 +4945,7 @@ Object.assign(LizBrowser, {
       return;
     }
     this._empty.anim?.stop();
+    this._empty.fx?.stop();
     this._empty.box.remove();
     this._empty = null;
   },
@@ -4947,7 +4958,7 @@ Object.assign(LizBrowser, {
     let dark = window.matchMedia("(prefers-color-scheme: dark)");
     let apply = () => {
       let t = Services.prefs.getStringPref("liz.ui.retro", "");
-      if (["xp", "2000", "98"].includes(t)) {
+      if (["xp", "2000", "98", "blocos", "neon"].includes(t)) {
         root.setAttribute("liz-retro", t);
       } else {
         root.removeAttribute("liz-retro");
@@ -4963,7 +4974,12 @@ Object.assign(LizBrowser, {
       }
     };
     apply();
-    let obs = () => apply();
+    // o cubo da aba vazia muda com o tema (cores do Windows, neon): remonta depois do atributo novo
+    let obs = () => {
+      apply();
+      this.stopEmptyCube?.();
+      this.updateEmptyCube?.();
+    };
     Services.prefs.addObserver("liz.ui.retro", obs);
     Services.prefs.addObserver("liz.ui.emptyBg", obs);
     dark.addEventListener("change", obs);
@@ -4971,5 +4987,121 @@ Object.assign(LizBrowser, {
       Services.prefs.removeObserver("liz.ui.retro", obs);
       Services.prefs.removeObserver("liz.ui.emptyBg", obs);
     }, { once: true });
+  },
+});
+
+// ------------------------------------------------------------------ tema Particulas: luzes coloridas na aba vazia que fogem do mouse
+// So existe enquanto a aba vazia esta na tela (para junto com o cubo); com "reduzir movimento" fica parado.
+Object.assign(LizBrowser, {
+  RETRO_CUBE: {
+    xp: [["#F35325", "#81BC06", "#05A6F0", "#FFBA08"], ["#FF6A45", "#9BD61E", "#3BBDFF", "#FFC933"]],
+    2000: [["#D7301F", "#2E9E36", "#1F4FC4", "#F2B705"], ["#F0533F", "#4CC255", "#4A78F0", "#FFCB2E"]],
+    98: [["#E8291C", "#2FA84F", "#1C5FD8", "#F7C600"], ["#FF4A3D", "#4FCF6D", "#4A86FF", "#FFD633"]],
+  },
+  startParticles(box) {
+    if (document.documentElement.getAttribute("liz-retro") !== "neon") {
+      return null;
+    }
+    let c = document.createElementNS("http://www.w3.org/1999/xhtml", "canvas");
+    c.className = "liz-particles";
+    box.prepend(c);
+    let x = c.getContext("2d");
+    let W = 0, H = 0, raf = 0, last = 0, mx = -1e4, my = -1e4;
+    let COLORS = ["#22d3ee", "#a855f7", "#f472b6", "#facc15", "#34d399", "#60a5fa"];
+    let ps = [];
+    let size = () => {
+      let r = box.getBoundingClientRect();
+      W = c.width = Math.max(1, Math.round(r.width));
+      H = c.height = Math.max(1, Math.round(r.height));
+    };
+    size();
+    let N = Math.min(70, Math.round((W * H) / 16000));
+    for (let i = 0; i < N; i++) {
+      ps.push({ x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - 0.5) * 0.2, vy: -0.15 - Math.random() * 0.35, r: 1 + Math.random() * 2.2, c: COLORS[i % COLORS.length], a: 0.35 + Math.random() * 0.6 });
+    }
+    // cada cor vira um "brilho" desenhado uma vez so; por quadro e so copiar (sem desfoque por particula)
+    let sprites = {};
+    for (let col of COLORS) {
+      let s = new OffscreenCanvas(24, 24), g = s.getContext("2d");
+      let rg = g.createRadialGradient(12, 12, 0, 12, 12, 12);
+      rg.addColorStop(0, "#fff");
+      rg.addColorStop(0.18, col);
+      rg.addColorStop(1, "transparent");
+      g.fillStyle = rg;
+      g.fillRect(0, 0, 24, 24);
+      sprites[col] = s;
+    }
+    let draw = () => {
+      x.clearRect(0, 0, W, H);
+      x.globalCompositeOperation = "lighter";
+      for (let p of ps) {
+        x.globalAlpha = p.a;
+        let d = p.r * 7;
+        x.drawImage(sprites[p.c], p.x - d / 2, p.y - d / 2, d, d);
+      }
+    };
+    let step = t => {
+      raf = 0;
+      // 30 quadros por segundo bastam para luzes lentas
+      if (t - last < 32) {
+        raf = window.requestAnimationFrame(step);
+        return;
+      }
+      let dt = Math.min(3, (t - (last || t)) / 16.7);
+      last = t;
+      for (let p of ps) {
+        let dx = p.x - mx, dy = p.y - my, d2 = dx * dx + dy * dy;
+        if (d2 < 140 * 140) {
+          // perto do mouse: as luzes giram e se afastam
+          let f = (1 - Math.sqrt(d2) / 140) * 0.9;
+          p.vx += (dx / 140 - dy / 280) * f * 0.12 * dt;
+          p.vy += (dy / 140 + dx / 280) * f * 0.12 * dt;
+        }
+        p.vx = p.vx * 0.97 + (Math.random() - 0.5) * 0.01;
+        p.vy = p.vy * 0.97 - 0.008 * dt;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        if (p.life !== undefined) {
+          p.life -= dt;
+          p.a = Math.max(0, Math.min(0.9, p.life / 60));
+        }
+        if (p.y < -8) { p.y = H + 8; p.x = Math.random() * W; }
+        if (p.x < -8) p.x = W + 8;
+        if (p.x > W + 8) p.x = -8;
+      }
+      draw();
+      raf = window.requestAnimationFrame(step);
+    };
+    let onMove = e => {
+      let r = c.getBoundingClientRect();
+      mx = e.clientX - r.left;
+      my = e.clientY - r.top;
+    };
+    let onLeave = () => { mx = my = -1e4; };
+    c.addEventListener("mousemove", onMove);
+    c.addEventListener("mouseleave", onLeave);
+    let ro = new ResizeObserver(() => { size(); draw(); });
+    ro.observe(box);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      draw();
+    } else {
+      raf = window.requestAnimationFrame(step);
+    }
+    return {
+      // faiscas saindo do centro (onde fica o cubo)
+      burst(n) {
+        for (let i = 0; i < n; i++) {
+          let a = Math.random() * 6.283, v = 1.2 + Math.random() * (n > 20 ? 4 : 2);
+          ps.push({ x: W / 2, y: H / 2, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: 1 + Math.random() * 2, c: COLORS[(Math.random() * COLORS.length) | 0], a: 0.9, life: 90 + Math.random() * 60 });
+        }
+      },
+      stop() {
+        if (raf) window.cancelAnimationFrame(raf);
+        raf = 0;
+        ro.disconnect();
+        c.remove();
+      },
+      get running() { return !!raf; },
+    };
   },
 });
