@@ -2239,3 +2239,42 @@ tab.tabbrowser-tab[liz-folder-empty] { display: none !important; }
 @media (prefers-reduced-motion: reduce) {
   :root[liz-winctl="hover"] #navigator-toolbox { transition: none; }
 }
+
+/* 1.4.6: contas (conteineres). Botao sempre a vista logo abaixo da barra de endereco da lateral */
+#liz-account-switch { display: none; --c: var(--liz-space-color); }
+:root[liz-urlbar-sidebar] #liz-account-switch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 2px 8px 6px;
+  padding: 6px 10px;
+  border: 1px solid color-mix(in srgb, var(--c) 35%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--c) 12%, transparent);
+  color: inherit;
+  font: inherit;
+  font-size: 12.5px;
+  text-align: start;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+:root[liz-urlbar-sidebar] #liz-account-switch:hover {
+  background: color-mix(in srgb, var(--c) 22%, transparent);
+}
+#liz-account-switch .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--c); flex: none; }
+#liz-account-switch .who { font-weight: 600; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#liz-account-switch .more { opacity: 0.65; font-size: 11.5px; white-space: nowrap; }
+:root[liz-compact]:not([liz-compact-show], [liz-compact-hold]) #liz-account-switch { pointer-events: none; }
+/* cores das contas (as mesmas do Firefox) */
+#liz-account-switch[color="blue"], .liz-account-item[data-identity-color="blue"], .tabbrowser-tab[liz-acc="blue"] { --c: #37adff; }
+#liz-account-switch[color="turquoise"], .liz-account-item[data-identity-color="turquoise"], .tabbrowser-tab[liz-acc="turquoise"] { --c: #00c79a; }
+#liz-account-switch[color="green"], .liz-account-item[data-identity-color="green"], .tabbrowser-tab[liz-acc="green"] { --c: #51cd00; }
+#liz-account-switch[color="yellow"], .liz-account-item[data-identity-color="yellow"], .tabbrowser-tab[liz-acc="yellow"] { --c: #ffcb00; }
+#liz-account-switch[color="orange"], .liz-account-item[data-identity-color="orange"], .tabbrowser-tab[liz-acc="orange"] { --c: #ff9f00; }
+#liz-account-switch[color="red"], .liz-account-item[data-identity-color="red"], .tabbrowser-tab[liz-acc="red"] { --c: #ff613d; }
+#liz-account-switch[color="pink"], .liz-account-item[data-identity-color="pink"], .tabbrowser-tab[liz-acc="pink"] { --c: #ff4bda; }
+#liz-account-switch[color="purple"], .liz-account-item[data-identity-color="purple"], .tabbrowser-tab[liz-acc="purple"] { --c: #af51f5; }
+#liz-account-switch[color="toolbar"], .liz-account-item[data-identity-color="toolbar"], .tabbrowser-tab[liz-acc="toolbar"] { --c: #8f8f9d; }
+.liz-account-item[data-identity-color="liz"] { --c: var(--liz-space-color); }
+.liz-account-item::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--c); margin-inline: 4px 10px; flex: none; }
+.liz-account-item.cur { font-weight: 600; }

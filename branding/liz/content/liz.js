@@ -2617,6 +2617,7 @@ var LizBrowser = {
       }
     });
     this.safe("startUnloaded", () => this.startUnloaded());
+    this.safe("accounts", () => this.initAccounts());
     this.safe("pinnedOnDemand", () => Services.prefs.setBoolPref("browser.sessionstore.restore_pinned_tabs_on_demand", true));
     this.safe("dropNewsSpace", () => this.dropNewsSpace());
     this.safe("folderKeeper", () => this.initFolderKeeper());
@@ -4671,3 +4672,157 @@ Object.assign(LizBrowser, {
 });
 
 LizBrowser.init().catch(e => console.error("Liz: falha ao iniciar", e));
+
+// ==================================================================== 1.4.6: contas (duas contas do mesmo site)
+// Cada conta e um conteiner do Firefox: guarda login e cookies separados. Um botao sempre a vista na barra
+// lateral mostra a conta da aba atual e abre o site com outra conta, ou cria uma conta nova. As abas de
+// outra conta ficam com uma faixa da cor dela.
+Object.assign(LizBrowser, {
+  ACCOUNT_COLORS: ["purple", "blue", "green", "orange", "pink", "turquoise", "yellow", "red"],
+
+  accountList() {
+    let list = [{ id: 0, name: "Conta principal", color: "" }];
+    try {
+      for (let ci of ContextualIdentityService.getPublicIdentities()) {
+        list.push({ id: ci.userContextId, name: ci.name || ContextualIdentityService.getUserContextLabel(ci.userContextId), color: ci.color });
+      }
+    } catch (e) {}
+    return list;
+  },
+
+  initAccounts() {
+    Services.prefs.setBoolPref("privacy.userContext.enabled", true);
+    Services.prefs.setBoolPref("privacy.userContext.ui.enabled", true);
+    let nav = document.getElementById("nav-bar");
+    if (!nav || document.getElementById("liz-account-switch")) {
+      return;
+    }
+    let btn = this.el("html:button", { id: "liz-account-switch", title: "Conta usada neste site. Clique para abrir com outra conta" },
+      this.el("html:span", { class: "dot" }),
+      this.el("html:span", { class: "who" }),
+      this.el("html:span", { class: "more", text: "Trocar conta" }));
+    btn.addEventListener("click", () => this.openAccountsMenu(btn));
+    nav.after(btn);
+    let update = () => this.updateAccountButton();
+    gBrowser.tabContainer.addEventListener("TabSelect", update);
+    // faixa da cor da conta nas abas
+    let mark = tab => {
+      let id = tab.userContextId || 0;
+      let c = id ? this.accountList().find(a => a.id === id)?.color : "";
+      if (c) {
+        tab.setAttribute("liz-acc", c);
+      } else {
+        tab.removeAttribute("liz-acc");
+      }
+    };
+    gBrowser.tabs.forEach(mark);
+    for (let ev of ["TabOpen", "SSTabRestored"]) {
+      gBrowser.tabContainer.addEventListener(ev, e => mark(e.target));
+    }
+    let obs = () => {
+      gBrowser.tabs.forEach(mark);
+      update();
+    };
+    for (let topic of ["contextual-identity-created", "contextual-identity-updated", "contextual-identity-deleted"]) {
+      Services.obs.addObserver(obs, topic);
+    }
+    window.addEventListener("unload", () => {
+      for (let topic of ["contextual-identity-created", "contextual-identity-updated", "contextual-identity-deleted"]) {
+        Services.obs.removeObserver(obs, topic);
+      }
+    }, { once: true });
+    update();
+  },
+
+  updateAccountButton() {
+    let btn = document.getElementById("liz-account-switch");
+    if (!btn) {
+      return;
+    }
+    // o botao fica logo abaixo da barra de endereco; se ela mudou de lugar, ele vai junto
+    let nav = document.getElementById("nav-bar");
+    if (nav && btn.previousElementSibling !== nav) {
+      nav.after(btn);
+    }
+    let id = gBrowser.selectedTab?.userContextId || 0;
+    let acc = this.accountList().find(a => a.id === id) || this.accountList()[0];
+    btn.querySelector(".who").textContent = acc.name;
+    btn.setAttribute("color", acc.color || "liz");
+  },
+
+  openAccountInTab(id, url = null) {
+    let cur = gBrowser.selectedTab;
+    let spec = url || cur.linkedBrowser.currentURI.spec;
+    if (!url && (spec === "about:blank" || cur.hasAttribute("pending"))) {
+      // aba descarregada: o endereco dela fica na sessao
+      try {
+        let st = JSON.parse(SessionStore.getTabState(cur));
+        spec = st.entries?.[(st.index || st.entries.length) - 1]?.url || spec;
+      } catch (e) {}
+    }
+    if (!/^(https?|about:newtab|about:home)/.test(spec)) {
+      spec = BROWSER_NEW_TAB_URL;
+    }
+    let tab = gBrowser.addTab(spec, {
+      userContextId: id,
+      triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal(),
+    });
+    this.setSpace(tab, this.activeSpaceId);
+    gBrowser.selectedTab = tab;
+    return tab;
+  },
+
+  newAccount() {
+    let name = { value: "" };
+    if (!Services.prompt.prompt(window, "Nova conta", "Nome da conta (por exemplo: Segunda, Trabalho, Canal):", name, null, {}) || !name.value.trim()) {
+      return null;
+    }
+    let used = new Set(this.accountList().map(a => a.color));
+    let color = this.ACCOUNT_COLORS.find(c => !used.has(c)) || this.ACCOUNT_COLORS[0];
+    let ci = ContextualIdentityService.create(name.value.trim().slice(0, 40), "fingerprint", color);
+    return ci?.userContextId || null;
+  },
+
+  openAccountsMenu(anchor) {
+    let p = document.getElementById("liz-account-menu");
+    if (!p) {
+      p = this.el("menupopup", { id: "liz-account-menu" });
+      document.getElementById("mainPopupSet").append(p);
+    }
+    p.replaceChildren();
+    let cur = gBrowser.selectedTab?.userContextId || 0;
+    let host = "";
+    try {
+      let st = JSON.parse(SessionStore.getTabState(gBrowser.selectedTab));
+      let u = gBrowser.selectedBrowser.currentURI.spec;
+      if (u === "about:blank") {
+        u = st.entries?.[(st.index || st.entries.length) - 1]?.url || u;
+      }
+      host = /^https?:/.test(u) ? new URL(u).host.replace(/^www\./, "") : "";
+    } catch (e) {}
+    let head = this.menuItem(p, host ? "Abrir " + host + " com:" : "Abrir uma aba nova com:", () => {}, { disabled: true });
+    head.classList.add("liz-account-head");
+    for (let a of this.accountList()) {
+      this.menuItem(p, a.name + (a.id === cur ? "  (esta aba)" : ""), () => this.openAccountInTab(a.id), {
+        class: "liz-account-item" + (a.id === cur ? " cur" : ""), "data-identity-color": a.color || "liz",
+      });
+    }
+    this.sep(p);
+    this.menuItem(p, "Nova conta…", () => {
+      let id = this.newAccount();
+      if (id) {
+        this.openAccountInTab(id);
+      }
+    });
+    let s = this.activeSpace;
+    if (s) {
+      let fixed = s.container || 0;
+      let name = (this.accountList().find(a => a.id === cur) || {}).name || "Conta principal";
+      this.menuItem(p, fixed === cur ? "Este espaço já abre com " + name : "Abrir sempre com " + name + " neste espaço", () => this.setSpaceField(s.id, "container", cur), {
+        disabled: fixed === cur,
+      });
+    }
+    this.menuItem(p, "Gerenciar contas…", () => openPreferences("paneContainers"));
+    p.openPopup(anchor, "after_start", 0, 6, false, false);
+  },
+});
