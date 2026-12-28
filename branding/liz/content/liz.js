@@ -4907,6 +4907,7 @@ Object.assign(LizBrowser, {
     });
     gBrowser.tabContainer.addEventListener("TabAttrModified", later);
     gBrowser.tabContainer.addEventListener("TabClose", later);
+    gBrowser.tabContainer.addEventListener("TabOpen", later);
     gBrowser.addProgressListener({
       onLocationChange: later,
       onStateChange: later,
@@ -4947,12 +4948,50 @@ Object.assign(LizBrowser, {
       return;
     }
     if (this._empty?.stack === stack && this._empty.box.isConnected) {
+      this._empty.scene?.update(this.temaInfo());
       return;
     }
     this.stopEmptyCube();
     let k = Services.prefs.getStringPref("liz.ui.logo", "cube");
     let box = this.el("html:div", { id: "liz-empty-cube", "aria-hidden": "true" });
     let anim = null;
+    // temas novos (Vidro, Holo, Neon, Glitch, Y2K): a cena inteira vem do liz-temas.js
+    let tema = document.documentElement.getAttribute("liz-tema");
+    if (tema) {
+      if (!window.LizTemas) {
+        Services.scriptloader.loadSubScript("chrome://branding/content/liz-temas.js", window);
+      }
+      // um tema que nao vem no Liz (o Neon) pode morar no perfil: <perfil>/chrome/liz-neon.js
+      if (!window.LizTemas.THEMES.includes(tema)) {
+        try {
+          let d = Services.dirsvc.get("ProfD", Ci.nsIFile);
+          d.append("chrome");
+          let f = d.clone();
+          f.append("liz-neon.js");
+          if (f.exists()) {
+            Services.io.getProtocolHandler("resource").QueryInterface(Ci.nsIResProtocolHandler).setSubstitution("liz-perfil", Services.io.newFileURI(d));
+            Services.scriptloader.loadSubScript("resource://liz-perfil/liz-neon.js", window);
+          }
+        } catch (e) {
+          console.error("Liz: tema do perfil", e);
+        }
+      }
+      if (!window.LizTemas.THEMES.includes(tema)) {
+        tema = null;
+      }
+    }
+    if (tema) {
+      stack.append(box);
+      let logo = k === "cube" ? {} : k === "pride" ? { colors: this.PRIDE } : this.FLAGS[k] ? { colors: this.FLAGS[k].colors } : { img: this.logoUrl(k) };
+      let scene = null;
+      try {
+        scene = window.LizTemas.mount(box, { theme: tema, dark: document.documentElement.hasAttribute("liz-retro-dark"), info: this.temaInfo(), logo });
+      } catch (e) {
+        console.error("Liz: tema", tema, e);
+      }
+      this._empty = { stack, box, anim: scene, scene };
+      return;
+    }
     if (k === "cube" || k === "pride" || this.FLAGS[k]) {
       if (!window.LizCubeAnim) {
         Services.scriptloader.loadSubScript("chrome://branding/content/liz-cube.js", window);
@@ -4977,6 +5016,18 @@ Object.assign(LizBrowser, {
       stack.append(box);
     }
     this._empty = { stack, box, anim, fx: this.startParticles(box) || this.startBlocos(box) };
+  },
+
+  // o que a aba vazia dos temas novos mostra: espaco atual, numero dele e quantas abas ha nele
+  temaInfo() {
+    let list = this.safe("spaces", () => this.spaces) || [];
+    let sp = this.safe("activeSpace", () => this.activeSpace);
+    return {
+      space: sp?.name || "",
+      spaceN: Math.max(1, list.indexOf(sp) + 1),
+      tabs: gBrowser.visibleTabs.filter(t => !t.closing).length,
+      version: this.VERSION,
+    };
   },
 
   stopEmptyCube() {
@@ -5006,6 +5057,12 @@ Object.assign(LizBrowser, {
         root.setAttribute("liz-retro", t);
       } else {
         root.removeAttribute("liz-retro");
+      }
+      // 1.4.8: temas novos usam outro atributo, para nao herdar o relevo dos temas retro
+      if (["vidro", "holo", "glitch", "y2k", "neonliz"].includes(t)) {
+        root.setAttribute("liz-tema", t);
+      } else {
+        root.removeAttribute("liz-tema");
       }
       root.toggleAttribute("liz-retro-dark", dark.matches);
       let img = Services.prefs.getStringPref("liz.ui.emptyBg", "");

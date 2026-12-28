@@ -210,6 +210,11 @@ var LizCubeAnim = (() => {
             ce: mul(F, [(c - 1) * P, (r - 1) * P, H - P / 2]),
             n: mul(F, [0, 0, 1]),
             col: colors[idx],
+            // face e peca de origem (para os temas com textura) e os eixos da peca, que giram junto
+            f: st.length / 9 | 0,
+            i: r * 3 + c,
+            ax: mul(F, [1, 0, 0]),
+            ay: mul(F, [0, 1, 0]),
           });
         }
       }
@@ -223,10 +228,10 @@ var LizCubeAnim = (() => {
   const inLayer = (s, m) => Math.round(s.ce[m.ax] / P) === m.l;
   function turned(st, m, t) {
     const M = rot(m.ax, m.d * t);
-    return st.map(s => (inLayer(s, m) ? { q: s.q.map(p => mul(M, p)), ce: mul(M, s.ce), n: mul(M, s.n), col: s.col } : s));
+    return st.map(s => (inLayer(s, m) ? { ...s, q: s.q.map(p => mul(M, p)), ce: mul(M, s.ce), n: mul(M, s.n), ax: s.ax && mul(M, s.ax), ay: s.ay && mul(M, s.ay) } : s));
   }
   // depois de cada giro, arredonda centro e normal (sem acumular erro em 62 giros)
-  const snap = st => st.map(s => ({ ...s, ce: s.ce.map(v => Math.round(v * 2) / 2), n: s.n.map(Math.round) }));
+  const snap = st => st.map(s => ({ ...s, ce: s.ce.map(v => Math.round(v * 2) / 2), n: s.n.map(Math.round), ax: s.ax?.map(Math.round), ay: s.ay?.map(Math.round) }));
   const hexRgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
   const ease = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(2 - 2 * t, 3) / 2);
 
@@ -240,6 +245,35 @@ var LizCubeAnim = (() => {
       s.q.forEach(([x, y], i) => (i ? ctx.lineTo(o + x * k, o + y * k) : ctx.moveTo(o + x * k, o + y * k)));
       ctx.closePath();
     };
+    if (look && look.tex) {
+      // temas novos: cada peca e uma imagem (cromo, folha holografica, vidro), presa aos eixos da peca;
+      // a peca de lado escurece um pouco, como nas outras
+      const side = 18 * k;
+      for (const s of vis) {
+        const c = [s.ce[0] + s.n[0] * P / 2, s.ce[1] + s.n[1] * P / 2];
+        ctx.save();
+        ctx.transform(s.ax[0] * side, s.ax[1] * side, s.ay[0] * side, s.ay[1] * side, o + c[0] * k, o + c[1] * k);
+        ctx.beginPath();
+        if (look.path) look.path(ctx);
+        else ctx.roundRect(-0.5, -0.5, 1, 1, look.radius ?? 0.2);
+        ctx.clip();
+        const t = look.tex(s.f, s.i, look.now || 0);
+        if (Array.isArray(t)) ctx.drawImage(t[0], t[1], t[2], t[3], t[4], -0.5, -0.5, 1, 1);
+        else if (t) ctx.drawImage(t, -0.5, -0.5, 1, 1);
+        if (look.edge) {
+          ctx.strokeStyle = look.edge;
+          ctx.lineWidth = 0.09;
+          ctx.stroke();
+        }
+        const d = 0.42 * (1 - s.n[2]);
+        if (d > 0.01) {
+          ctx.fillStyle = `rgba(${look.shade || "0, 0, 0"}, ${d})`;
+          ctx.fillRect(-0.5, -0.5, 1, 1);
+        }
+        ctx.restore();
+      }
+      return;
+    }
     if (look && look.neon) {
       // neon: miolo de vidro translucido, borda acesa e halo que pulsa (desenho proprio, so canvas)
       const glow = look.glow ?? 1;
@@ -323,7 +357,12 @@ var LizCubeAnim = (() => {
       total = t + (opts.loop === false ? 0 : T_LOOP);
     };
     makePlan();
-    let stopped = false, t0 = null, done = 0, raf = 0;
+    let stopped = false, t0 = null, done = 0, raf = 0, timer = 0;
+    // temas com textura: no maximo "fps" quadros por segundo; entre um e outro a janela nao pede quadro nenhum
+    const next = () => {
+      if (!opts.fps) return void (raf = win.requestAnimationFrame(frame));
+      timer = win.setTimeout(() => (raf = win.requestAnimationFrame(frame)), 1000 / opts.fps - 8);
+    };
     const frame = now => {
       if (stopped || !canvas.isConnected && t0 !== null) {
         stopped = true;
@@ -334,7 +373,7 @@ var LizCubeAnim = (() => {
       let el = now - t0;
       if (el >= total) {
         if (opts.loop === false) {
-          draw(ctx, home, size);
+          draw(ctx, home, size, opts.tex ? { ...opts.look, tex: opts.tex, now } : null);
           stopped = true;
           opts.onDone?.();
           return;
@@ -351,22 +390,23 @@ var LizCubeAnim = (() => {
         opts.onTurn?.(done === plan.length);
       }
       const cur = plan[done];
-      const look = opts.neon ? { neon: true, glow: 0.65 + 0.35 * Math.sin(now / 520) } : null;
+      const look = opts.tex ? { ...opts.look, tex: opts.tex, now } : opts.neon ? { neon: true, glow: 0.65 + 0.35 * Math.sin(now / 520) } : null;
       if (cur && el > cur.at) {
         draw(ctx, turned(st, cur.m, cur.m.a * ease((el - cur.at) / cur.dur)), size, look);
       } else {
         draw(ctx, st, size, look);
       }
-      raf = win.requestAnimationFrame(frame);
+      next();
     };
     fit();
-    draw(ctx, home, size, opts.neon ? { neon: true } : null);
+    draw(ctx, home, size, opts.tex ? { ...opts.look, tex: opts.tex, now: 0 } : opts.neon ? { neon: true } : null);
     raf = win.requestAnimationFrame(frame);
     return {
       get duration() { return total; },
       stop() {
         stopped = true;
         win.cancelAnimationFrame(raf);
+        win.clearTimeout(timer);
       },
     };
   }

@@ -27,6 +27,27 @@ browser.jar:
   content/branding/liz-cube.js
   content/branding/liz-notes-print.png
   content/branding/liz-retro-xp.jpg
+  content/branding/liz-temas.js
+  content/branding/temas/beamD.jpg               (temas/beamD.jpg)
+  content/branding/temas/beamL.jpg               (temas/beamL.jpg)
+  content/branding/temas/blobD.png              (temas/blobD.png)
+  content/branding/temas/blobL.png              (temas/blobL.png)
+  content/branding/temas/cuboD.png              (temas/cuboD.png)
+  content/branding/temas/cuboG.png              (temas/cuboG.png)
+  content/branding/temas/foilP.jpg              (temas/foilP.jpg)
+  content/branding/temas/folb.jpg               (temas/folb.jpg)
+  content/branding/temas/fold.jpg               (temas/fold.jpg)
+  content/branding/temas/liqD.jpg               (temas/liqD.jpg)
+  content/branding/temas/liqL.jpg               (temas/liqL.jpg)
+  content/branding/temas/metD.jpg               (temas/metD.jpg)
+  content/branding/temas/metL.jpg               (temas/metL.jpg)
+  content/branding/temas/starC.png              (temas/starC.png)
+  content/branding/temas/starD.png              (temas/starD.png)
+  content/branding/temas/starG.png              (temas/starG.png)
+  content/branding/temas/fontes/archivo.woff2   (temas/fontes/archivo.woff2)
+  content/branding/temas/fontes/chakra-petch.woff2 (temas/fontes/chakra-petch.woff2)
+  content/branding/temas/fontes/michroma.woff2  (temas/fontes/michroma.woff2)
+  content/branding/temas/fontes/space-mono.woff2 (temas/fontes/space-mono.woff2)
   content/branding/liz-notes-tema-windows.webm
   content/branding/liz-notes-tema-blocos.webm
   content/branding/liz-notes-tema-particulas.webm

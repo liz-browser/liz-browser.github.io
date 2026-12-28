@@ -4,7 +4,7 @@
 """Secao "Tema retro" em Configuracoes > Aparencia (logo abaixo de "Cor do Liz").
 
 Usado pelo apply.py (codigo do Firefox) e pelo aplicar-previa.py (omni.ja do Liz instalado).
-Grava liz.ui.retro ("" = visual do Liz, "xp", "98", "blocos" ou "neon") e liz.ui.emptyBg (imagem propria da
+Grava liz.ui.retro ("" = visual do Liz, "xp", "98", "blocos", "neon", "vidro", "holo", "glitch" ou "y2k") e liz.ui.emptyBg (imagem propria da
 aba vazia, copiada para a pasta do perfil). O claro/escuro de cada tema segue o do Liz. Os temas sao
 desenho proprio em CSS (liz.css); a foto do XP e livre (CC0, branding/liz/content/liz-retro-xp.jpg).
 """
@@ -27,7 +27,18 @@ const LIZ_RETRO = [
   ["98", "Windows 98", lizRetroThumb("#008080", "#c0c0c0", "#000080", "#c0c0c0")],
   ["neon", "Partículas", lizRetroThumb("#05030f", "#0b0a1f", "#22d3ee", "#1b1640", "<circle cx='60' cy='30' r='1.6' fill='#22d3ee'/><circle cx='84' cy='22' r='1.2' fill='#f472b6'/><circle cx='100' cy='50' r='1.8' fill='#facc15'/><circle cx='70' cy='60' r='1.3' fill='#a855f7'/><circle cx='108' cy='30' r='1' fill='#34d399'/>")],
   ["blocos", "Blocos", lizRetroThumb("#1f4fb8", "#c0c0c0", "#0000a8", "#c0c0c0", "<rect x='46' y='44' width='64' height='10' fill='#c0c0c0'/><rect x='48' y='46' width='9' height='6' fill='#12a8ff'/><rect x='59' y='46' width='9' height='6' fill='#12a8ff'/><rect x='70' y='46' width='9' height='6' fill='#ffd400'/><rect x='81' y='46' width='9' height='6' fill='#ff4fa0'/><rect x='92' y='46' width='9' height='6' fill='#3cd070'/>")],
+  ["vidro", "Vidro", lizRetroThumb("#05060a", "#14161e", "#dfe6ff", "#2a2d38", "<path d='M54 18 Q60 38 96 40 Q60 42 54 64 Q48 42 14 40 Q48 38 54 18Z' transform='translate(18 0)' fill='#e8ecf8'/><path d='M30 70 Q70 20 120 30' stroke='#8fa6ff' stroke-width='1.5' fill='none' opacity='.6'/>")],
+  ["holo", "Holo", lizRetroThumb("#000", "#111", "#e4e4e2", "#2a2a2a", "<defs><linearGradient id='h' x1='0' x2='1' y1='0' y2='1'><stop offset='0' stop-color='#b9a2ff'/><stop offset='.4' stop-color='#7cc8ff'/><stop offset='.7' stop-color='#9ff2dc'/><stop offset='1' stop-color='#ff9fd8'/></linearGradient></defs><rect x='56' y='14' width='48' height='7' fill='#e4e4e2'/><g fill='url(#h)'><rect x='66' y='28' width='8' height='8' rx='1.5'/><rect x='76' y='28' width='8' height='8' rx='1.5'/><rect x='86' y='28' width='8' height='8' rx='1.5'/><rect x='66' y='38' width='8' height='8' rx='1.5'/><rect x='76' y='38' width='8' height='8' rx='1.5'/><rect x='86' y='38' width='8' height='8' rx='1.5'/><rect x='66' y='48' width='8' height='8' rx='1.5'/><rect x='76' y='48' width='8' height='8' rx='1.5'/><rect x='86' y='48' width='8' height='8' rx='1.5'/></g>")],
+  ["glitch", "Glitch", lizRetroThumb("#040406", "#0a0a12", "#eef0ff", "#2a2540", "<g opacity='.9'><rect x='38' y='14' width='22' height='2' fill='#49ff2e'/><rect x='42' y='24' width='16' height='2' fill='#22e9ff'/><rect x='36' y='50' width='20' height='2' fill='#ff35d8'/><rect x='100' y='20' width='16' height='2' fill='#3a49ff'/><rect x='104' y='44' width='12' height='2' fill='#b9ff4a'/><rect x='98' y='62' width='18' height='2' fill='#8a5cff'/></g><rect x='64' y='12' width='32' height='52' rx='4' fill='#151027' stroke='#cfd6ff' stroke-width='1.2'/><rect x='72' y='30' width='16' height='16' rx='2' fill='#b9a0ff'/>")],
+  ["y2k", "Y2K", lizRetroThumb("#0b0a22", "#1b1850", "#c9ccff", "#3a2f7a", "<defs><linearGradient id='y' x1='0' x2='1'><stop offset='0' stop-color='#53b9ff'/><stop offset='.5' stop-color='#8f63ff'/><stop offset='1' stop-color='#ff9ee0'/></linearGradient></defs><rect x='54' y='22' width='50' height='34' rx='5' fill='url(#y)' opacity='.85'/><rect x='58' y='20' width='44' height='32' rx='5' fill='#ffffff30' stroke='#fff' stroke-opacity='.6'/><circle cx='108' cy='14' r='7' fill='#05050f' stroke='#c7b8ff'/><path d='M46 60 L50 66 L46 72 L42 66Z' fill='#e8e4ff'/>")],
 ];
+// tema proprio do perfil: aparece so se existir <perfil>/chrome/liz-neon.js (nao vem no instalador)
+try {
+  const lizOwn = Services.dirsvc.get("ProfD", Ci.nsIFile);
+  lizOwn.append("chrome");
+  lizOwn.append("liz-neon.js");
+  if (lizOwn.exists()) LIZ_RETRO.push(["neonliz", "Neon", lizRetroThumb("#07030f", "#1d1330", "#e9d2ff", "#4a2a7a", "<rect x='50' y='10' width='60' height='58' rx='4' fill='#110a22' stroke='#c26bff' stroke-width='1.5'/><g fill='#a552ff'><rect x='68' y='26' width='7' height='7' rx='1'/><rect x='77' y='26' width='7' height='7' rx='1'/><rect x='86' y='26' width='7' height='7' rx='1'/><rect x='68' y='35' width='7' height='7' rx='1'/><rect x='77' y='35' width='7' height='7' rx='1'/><rect x='86' y='35' width='7' height='7' rx='1'/><rect x='68' y='44' width='7' height='7' rx='1'/><rect x='77' y='44' width='7' height='7' rx='1'/><rect x='86' y='44' width='7' height='7' rx='1'/></g>")]);
+} catch (e) {}
 Preferences.addAll([{ id: "liz.ui.retro", type: "string" }]);
 Preferences.addSetting({
   id: "liz-retro-chooser",
@@ -73,7 +84,7 @@ SettingGroupManager.registerGroups({
     iconSrc: "chrome://global/skin/icons/highlights.svg",
     controlAttrs: {
       label: "Tema",
-      description: "Visual do Windows XP, do Windows 98, de blocos coloridos ou de partículas de luz. Relevos e barras adaptados do 98.css e do XP.css (licença MIT) na barra lateral, nas abas, nos botões e na aba vazia. Cada um tem claro e escuro, que seguem o do Liz.",
+      description: "Visual do Windows XP, do Windows 98, de blocos coloridos, de partículas de luz, de vidro, holográfico, glitch ou Y2K. Relevos e barras adaptados do 98.css e do XP.css (licença MIT); fontes dos temas novos sob a licença OFL. Cada um tem claro e escuro, que seguem o do Liz.",
     },
     items: [
       {

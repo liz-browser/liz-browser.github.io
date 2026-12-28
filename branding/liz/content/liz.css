@@ -2735,3 +2735,279 @@ tab.tabbrowser-tab[liz-folder-empty] { display: none !important; }
   fill: var(--r-text) !important;
   color: var(--r-text);
 }
+/* ================================================================== 1.4.8: temas novos Vidro, Holo, Neon, Glitch e Y2K
+   :root[liz-tema="vidro" | "holo" | "neonliz" | "glitch" | "y2k"], claro ou escuro ([liz-retro-dark]).
+   A aba vazia de cada um e montada pelo liz-temas.js; texturas proprias em temas/, fontes OFL (THIRD-PARTY-temas.txt). */
+@font-face { font-family: "Liz Archivo"; src: url("chrome://branding/content/temas/fontes/archivo.woff2"); font-weight: 100 900; font-stretch: 62% 125%; }
+@font-face { font-family: "Liz Michroma"; src: url("chrome://branding/content/temas/fontes/michroma.woff2"); }
+@font-face { font-family: "Liz Space Mono"; src: url("chrome://branding/content/temas/fontes/space-mono.woff2"); }
+@font-face { font-family: "Liz Chakra Petch"; src: url("chrome://branding/content/temas/fontes/chakra-petch.woff2"); font-weight: 500; }
+
+/* ---- barra lateral, abas, campos e menus: as cores de cada tema */
+:root[liz-tema] {
+  --lt-bg: #000; --lt-tx: #fff; --lt-mu: #aaa; --lt-in: #ffffff10; --lt-bd: #ffffff40; --lt-r: 10px;
+  --lt-act: #ffffff20; --lt-act-tx: var(--lt-tx); --lt-pop: #111; --lt-head: inherit;
+}
+:root[liz-tema="vidro"][liz-retro-dark] {
+  --lt-bg: linear-gradient(90deg, #000b, #0006), #000 url("chrome://branding/content/temas/liqD.jpg") 0 50% / 1600px auto;
+  --lt-tx: #f1f4ff; --lt-mu: #939cb5; --lt-in: #ffffff0b; --lt-bd: #dfe6ff45; --lt-r: 9px; --lt-pop: #0c0e14;
+  --lt-act: linear-gradient(180deg, #ffffff2e, #ffffff08); --lt-act-sh: inset 0 0 0 1px #fff, 0 0 16px #a9bfffa0, inset 0 0 12px #ffffff40;
+  --lt-head: 11.5px "Liz Michroma";
+}
+:root[liz-tema="vidro"]:not([liz-retro-dark]) {
+  --lt-bg: linear-gradient(#ffffff80, #ffffff80), #f2f3f6 url("chrome://branding/content/temas/liqL.jpg") 0 50% / 1600px auto;
+  --lt-tx: #16181f; --lt-mu: #696e7d; --lt-in: #ffffff99; --lt-bd: #1b1d2640; --lt-r: 9px; --lt-pop: #f6f7fa;
+  --lt-act: linear-gradient(180deg, #3a3d49, #0d0e13); --lt-act-tx: #fff; --lt-act-sh: 0 5px 16px #0004, inset 0 1px #ffffff90;
+  --lt-head: 11.5px "Liz Michroma";
+}
+:root[liz-tema="holo"][liz-retro-dark] {
+  --lt-bg: #000; --lt-tx: #e4e4e2; --lt-mu: #8e8e8c; --lt-in: #141414; --lt-bd: #2e2e2e; --lt-r: 8px; --lt-pop: #0a0a0a;
+  --lt-act: url("chrome://branding/content/temas/folb.jpg") 0 45% / 160%; --lt-act-tx: #000; --lt-head: 900 20px "Liz Archivo";
+}
+:root[liz-tema="holo"]:not([liz-retro-dark]) {
+  --lt-bg: #dededb; --lt-tx: #0b0b0b; --lt-mu: #62625f; --lt-in: #efefec; --lt-bd: #c6c6c2; --lt-r: 8px; --lt-pop: #f0f0ed;
+  --lt-act: url("chrome://branding/content/temas/folb.jpg") 0 45% / 160%; --lt-act-tx: #000; --lt-head: 900 20px "Liz Archivo";
+}
+:root[liz-tema="glitch"][liz-retro-dark] {
+  --lt-bg: #050507; --lt-tx: #eef0ff; --lt-mu: #9c9fc0; --lt-in: #ffffff0d; --lt-bd: #b9c4ff4a; --lt-r: 7px; --lt-pop: #0a0a12;
+  --lt-side: linear-gradient(#0a0a12ee, #0a0a12f2) padding-box, url("chrome://branding/content/temas/folb.jpg") 0 0 / 420px 1000px border-box;
+  --lt-act: url("chrome://branding/content/temas/fold.jpg") 0 40% / 140%; --lt-act-tx: #0d0b16; --lt-head: 700 13px "Liz Archivo";
+}
+:root[liz-tema="glitch"]:not([liz-retro-dark]) {
+  --lt-bg: #fafafc; --lt-tx: #17141f; --lt-mu: #585468; --lt-in: #ffffff8c; --lt-bd: #17141f73; --lt-r: 7px; --lt-pop: #fbfbfd;
+  --lt-side: url("chrome://branding/content/temas/foilP.jpg") 50% 50% / cover;
+  --lt-act: #17141f; --lt-act-tx: #fff; --lt-act-sh: -5px 0 #22e9ff, 5px 0 #ff35d8; --lt-head: 700 13px "Liz Archivo";
+}
+:root[liz-tema="y2k"][liz-retro-dark] {
+  --lt-bg: radial-gradient(520px 420px at 0 0, #3a2a86 0, transparent 75%), radial-gradient(420px 500px at 5% 100%, #1b2470, transparent 70%), #05050f;
+  --lt-tx: #eef0ff; --lt-mu: #a9acd6; --lt-in: linear-gradient(160deg, #ffffff1c, #ffffff08); --lt-bd: #aeb0ff4d; --lt-r: 14px; --lt-pop: #0b0a22;
+  --lt-act: linear-gradient(100deg, #53b9ff66, #8f63ff88 45%, #ff9ee077 75%, #ffe9a855); --lt-act-sh: inset 0 0 0 1px #ffffffa0, 0 0 18px #7a5cff66;
+  --lt-head: 11px "Liz Michroma";
+}
+:root[liz-tema="y2k"]:not([liz-retro-dark]) {
+  --lt-bg: radial-gradient(520px 420px at 0 0, #d6c8ff, transparent 75%), radial-gradient(420px 500px at 5% 100%, #bfe0ff, transparent 70%), #e9ebfa;
+  --lt-tx: #241f55; --lt-mu: #6b68a0; --lt-in: linear-gradient(160deg, #ffffffd9, #ffffff66); --lt-bd: #ffffff; --lt-r: 14px; --lt-pop: #f4f3fd;
+  --lt-act: linear-gradient(100deg, #a9ddff, #c9b5ff 45%, #ffc9ee 75%, #fff3c4); --lt-act-sh: inset 0 0 0 1px #fff, 0 0 14px #9a86ff55;
+  --lt-head: 11px "Liz Michroma";
+}
+:root[liz-tema="neonliz"][liz-retro-dark] {
+  --lt-bg: #050308; --lt-tx: #fff; --lt-mu: #b6a6cf; --lt-in: #0000005c; --lt-bd: #8f7ab059; --lt-r: 2px; --lt-pop: #0b0714;
+  --lt-side: linear-gradient(175deg, #0000 35%, #8f3df5b8), url("chrome://branding/content/temas/metD.jpg");
+  --lt-act: linear-gradient(90deg, #7b1ff0, #b65cff); --lt-act-tx: #fff; --lt-head: 600 12px "Liz Michroma";
+}
+:root[liz-tema="neonliz"]:not([liz-retro-dark]) {
+  --lt-bg: #d9d3ea; --lt-tx: #2a1150; --lt-mu: #76629a; --lt-in: #ffffff8c; --lt-bd: #b79be8; --lt-r: 2px; --lt-pop: #f5f2fc;
+  --lt-side: linear-gradient(175deg, #0000 35%, #b07cffc0), url("chrome://branding/content/temas/metL.jpg");
+  --lt-act: linear-gradient(90deg, #7b1ff0, #b65cff); --lt-act-tx: #fff; --lt-head: 600 12px "Liz Michroma";
+}
+:root[liz-tema] { --liz-space-color: var(--lt-tx) !important; --liz-radius: var(--lt-r) !important; --liz-muted: var(--lt-mu) !important; }
+:root[liz-tema] .liz-foot-btn { color: var(--lt-tx) !important; fill: var(--lt-tx) !important; --toolbarbutton-icon-fill: var(--lt-tx) !important; }
+:root[liz-tema] .liz-foot-btn :is(image, img, .toolbarbutton-icon, .button-icon) { -moz-context-properties: fill, fill-opacity; fill: var(--lt-tx) !important; }
+:root[liz-tema] #tabbrowser-tabs[orient="vertical"] .liz-space-name { color: var(--lt-tx) !important; font: var(--lt-head) !important; }
+:root[liz-tema="holo"] #tabbrowser-tabs[orient="vertical"] .liz-space-name { text-transform: uppercase; font-stretch: 125% !important; letter-spacing: -0.3px; }
+:root[liz-tema="glitch"] #vertical-tabs,
+:root[liz-tema="neonliz"][liz] :is(#sidebar-main, sidebar-main) #vertical-tabs { background: transparent !important; }
+:root[liz-tema] body,
+:root[liz-tema] #navigator-toolbox,
+:root[liz-tema] #vertical-tabs {
+  background: var(--lt-bg) !important;
+  color: var(--lt-tx) !important;
+}
+:root[liz-tema] :is(#navigator-toolbox, #vertical-tabs, #sidebar-main, sidebar-main, #liz-space-footer) {
+  --toolbarbutton-icon-fill: var(--lt-tx);
+  --toolbarbutton-icon-fill-attention: var(--lt-tx);
+  --toolbar-color: var(--lt-tx);
+  --tab-icon-overlay-fill: var(--lt-tx);
+  --toolbar-field-background-color: transparent;
+  --toolbar-field-focus-background-color: var(--lt-pop);
+  --toolbar-field-color: var(--lt-tx);
+  --toolbar-field-focus-color: var(--lt-tx);
+  color: var(--lt-tx);
+}
+:root[liz-tema] #vertical-tabs :is(toolbarbutton, .tab-close-button, .tab-icon-image) { fill: var(--lt-tx); }
+:root[liz-tema] #urlbar {
+  --toolbar-field-color: var(--lt-tx) !important;
+  --toolbar-field-focus-color: var(--lt-tx) !important;
+  --toolbar-field-background-color: transparent !important;
+  --toolbar-field-focus-background-color: var(--lt-pop) !important;
+  --urlbar-box-bgcolor: var(--lt-in) !important;
+  --urlbar-box-text-color: var(--lt-tx) !important;
+  color: var(--lt-tx) !important;
+}
+:root[liz-tema] #urlbar[focused] .urlbar-background { background: var(--lt-pop) !important; }
+:root[liz-tema="glitch"] :is(#sidebar-main, sidebar-main),
+:root[liz-tema="neonliz"] :is(#sidebar-main, sidebar-main) { background: var(--lt-side) !important; }
+:root[liz-tema="glitch"] :is(#sidebar-main, sidebar-main) { border: 2px solid #fff; border-radius: 16px; box-shadow: 0 0 0 1px #9aa2c4, 0 0 22px #a9c9ff55; }
+:root[liz-tema="glitch"][liz-retro-dark] :is(#sidebar-main, sidebar-main) { border-color: transparent; box-shadow: 0 0 22px #7b5cff40; }
+:root[liz-tema="neonliz"] :is(#sidebar-main, sidebar-main) { clip-path: polygon(22px 0, calc(100% - 22px) 0, 100% 22px, 100% calc(100% - 26px), calc(100% - 26px) 100%, 18px 100%, 0 calc(100% - 18px), 0 22px); }
+:root[liz-tema] #urlbar .urlbar-background,
+:root[liz-tema] #liz-account-switch {
+  background: var(--lt-in) !important;
+  border: 1px solid var(--lt-bd) !important;
+  border-radius: var(--lt-r) !important;
+  box-shadow: none !important;
+}
+:root[liz-tema][liz] #tabbrowser-tabs[orient] #pinned-tabs-container .tabbrowser-tab > .tab-stack > .tab-background {
+  background: var(--lt-in) !important;
+  border: 1px solid var(--lt-bd) !important;
+  border-radius: var(--lt-r) !important;
+  box-shadow: none !important;
+}
+:root[liz-tema][liz] #tabbrowser-tabs[orient] .tabbrowser-tab > .tab-stack > .tab-background { border-radius: var(--lt-r) !important; }
+:root[liz-tema][liz] #tabbrowser-tabs[orient] .tabbrowser-tab:not([selected]):hover > .tab-stack > .tab-background { background: var(--lt-in) !important; }
+:root[liz-tema][liz] #tabbrowser-tabs[orient] .tabbrowser-tab:is([selected], [multiselected]) > .tab-stack > .tab-background {
+  background: var(--lt-act) !important;
+  box-shadow: var(--lt-act-sh, none) !important;
+  outline: none !important;
+}
+:root[liz-tema][liz] #tabbrowser-tabs[orient] .tabbrowser-tab :is(.tab-label, .tab-close-button) { color: var(--lt-tx) !important; }
+:root[liz-tema][liz] #tabbrowser-tabs[orient] .tabbrowser-tab[selected]:not([pinned]) :is(.tab-label, .tab-close-button) { color: var(--lt-act-tx) !important; fill: var(--lt-act-tx) !important; }
+:root[liz-tema][liz] #tabbrowser-tabs[orient] .tabbrowser-tab[selected]:not([pinned]) .tab-icon-image { fill: var(--lt-act-tx) !important; }
+:root[liz-tema="holo"] #tabbrowser-tabs .tabbrowser-tab[selected] .tab-label { font-weight: 800; }
+:root[liz-tema] #liz-space-header { font: var(--lt-head) !important; color: var(--lt-tx) !important; }
+:root[liz-tema="holo"] #liz-space-header { text-transform: uppercase; font-stretch: 125% !important; letter-spacing: -0.3px; }
+:root[liz-tema="glitch"] #liz-space-header { border-block: 1.4px solid var(--lt-tx); border-radius: 0 !important; }
+:root[liz-tema="neonliz"][liz-retro-dark] #liz-space-header { text-shadow: 0 0 12px #b45cff; }
+:root[liz-tema] #tabbrowser-tabbox { border: 0 !important; box-shadow: none !important; }
+:root[liz-tema="y2k"] #tabbrowser-tabbox { box-shadow: 0 0 0 1px #aeb0ff55 !important; }
+:root[liz-tema] :is(menupopup, panel) {
+  --panel-background: var(--lt-pop);
+  --panel-color: var(--lt-tx);
+  --panel-border-color: var(--lt-bd);
+  --panel-border-radius: var(--lt-r);
+}
+
+/* ---- aba vazia: um palco do tamanho do desenho (1145 x 882) que cabe inteiro na aba */
+#liz-empty-cube.lt-box { display: block; overflow: hidden; contain: strict; }
+#liz-empty-cube.lt-box .lt-stage {
+  position: absolute; left: 50%; top: 50%; width: 1145px; height: 882px;
+  transform: translate(-50%, -50%) scale(var(--lt-k, 1));
+}
+.lt-stage > * { position: absolute; }
+.lt-stage svg.lt-svg { left: 0; top: 0; overflow: visible; }
+.lt-arc, .lt-big, .lt-big2, .lt-lg { font-family: "Liz Archivo", sans-serif; }
+.lt-mic, .lt-wt { font-family: "Liz Michroma", sans-serif; }
+.lt-cha { font-family: "Liz Chakra Petch", sans-serif; }
+.lt-wide { font-stretch: 118%; }
+.lt-cube { width: 0; height: 0; z-index: 2; }
+.lt-cube > canvas, .lt-cube > img { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); }
+.lt-box [class^="lt-"] { transform-box: fill-box; }
+@keyframes lt-drift { to { transform: scale(1.08) translate(-1.5%, 1%); } }
+@keyframes lt-breathe { 50% { transform: translate(-50%, -50%) scale(1.04) rotate(1.5deg); } }
+@keyframes lt-flip { 25% { transform: scaleX(0); } 50% { transform: scaleX(-1); } 75% { transform: scaleX(0); } }
+@keyframes lt-shw { from { transform: translateX(-300px); } to { transform: translateX(1145px); } }
+@keyframes lt-shw2 { from { transform: translateX(300px); } to { transform: translateX(-1145px); } }
+@keyframes lt-ray { 0% { transform: translate(205px, 680px); opacity: 0; } 50% { opacity: 1; } 100% { transform: translate(452px, 505px); opacity: 0; } }
+@keyframes lt-grow { from { transform: scaleX(0.133); } to { transform: scaleX(1); } }
+@keyframes lt-orbit { 0%, 100% { transform: translate(-63%, -33%); } 25% { transform: translate(-33%, -63%); } 50% { transform: translate(-3%, -33%); } 75% { transform: translate(-33%, -3%); } }
+@keyframes lt-twinkle { 50% { transform: scale(0.72); opacity: 0.75; } }
+@keyframes lt-float { 50% { transform: translateY(8px); } }
+@keyframes lt-wobble { 0%, 100% { transform: rotate(-5deg) translateY(-6px); } 50% { transform: rotate(5deg) translateY(7px); } }
+@keyframes lt-pan { to { transform: translate(-6%, 3%) scale(1.05); } }
+@keyframes lt-blink { 0%, 55% { opacity: 1; } 56%, 100% { opacity: 0.18; } }
+@keyframes lt-squash { 50% { transform: scaleX(0.84); } }
+@keyframes lt-sheen { from { transform: translateX(-70%); } to { transform: translateX(70%); } }
+@keyframes lt-run { to { stroke-dashoffset: -100; } }
+@keyframes lt-glow { 50% { opacity: 0.7; } }
+@keyframes lt-turn { 0%, 35% { transform: rotate(0); } 60%, 100% { transform: rotate(90deg); } }
+@keyframes lt-dim { 50% { opacity: 0.25; } }
+
+/* Vidro: vidro liquido ao fundo, estrela de cromo no meio e o cubo pequeno na moldura do canto */
+#liz-empty-cube.lt-vidro { background: #f2f3f6; }
+#liz-empty-cube.lt-vidro[lt-dark] { background: #000; }
+.lt-vidro .lt-lq { position: absolute; inset: -4%; background: url("chrome://branding/content/temas/liqL.jpg") 50% 50% / cover; animation: lt-drift 24s ease-in-out infinite alternate; }
+.lt-vidro[lt-dark] .lt-lq { background-image: url("chrome://branding/content/temas/liqD.jpg"); }
+.lt-vidro .lt-st { height: 860px; left: 50%; top: 50%; transform: translate(-50%, -50%); animation: lt-breathe 8s ease-in-out infinite; }
+.lt-vidro .lt-flip { transform-origin: center; animation: lt-flip 8s ease-in-out infinite; }
+.lt-vidro .lt-dot { left: -2.6px; top: -2.6px; width: 5.2px; height: 5.2px; border-radius: 50%; animation: lt-ray 2s linear infinite; }
+.lt-vidro .lt-bar { left: 60px; top: 850px; width: 150px; height: 2px; transform-origin: 0 0; animation: lt-grow 4s cubic-bezier(.4, 0, .6, 1) infinite alternate; }
+
+/* Holo: titulo grande com brilho de holografia passando, cubo de uma folha so e figurinhas embaixo */
+#liz-empty-cube.lt-holo { background: #f0f0ed; }
+#liz-empty-cube.lt-holo[lt-dark] { background: #000; }
+.lt-holo .lt-big, .lt-holo .lt-big2 {
+  left: 0; right: 0; text-align: center; font-weight: 900; font-stretch: 125%;
+  --lt-ink: #0b0b0b;
+  --lt-ink: #0b0b0b; color: var(--lt-ink);
+}
+/* o brilho e uma faixa que anda por cima (uma copia do texto com as cores), so com transform */
+.lt-holo .lt-sh { position: absolute; left: 0; top: 0; bottom: 0; width: 300px; overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 35%, #000 65%, transparent); animation: lt-shw 8s linear infinite; }
+.lt-holo .lt-sh > span { position: absolute; left: 0; top: 0; width: 1145px; text-align: center; background: linear-gradient(90deg, #b9a2ff, #7cc8ff 30%, #9ff2dc 50%, #fff3b0 70%, #ff9fd8); background-clip: text; color: transparent; animation: lt-shw2 8s linear infinite; }
+.lt-holo[lt-dark] :is(.lt-big, .lt-big2) { --lt-ink: #e4e4e2; }
+.lt-holo .lt-big { top: 246px; font-size: 56px; line-height: 50px; letter-spacing: -2px; }
+.lt-holo .lt-big2 { top: 300px; font-size: 25.5px; line-height: 26px; letter-spacing: -0.5px; }
+.lt-holo .lt-stk { left: 0; right: 0; bottom: 30px; display: flex; justify-content: center; align-items: center; gap: 14px; zoom: 0.7; }
+.lt-holo .lt-stk b { position: relative; width: 46px; height: 46px; overflow: hidden; }
+.lt-holo .lt-stk b > i { position: absolute; left: 0; top: 0; width: 300%; height: 300%; background: url("chrome://branding/content/temas/folb.jpg") 50% 50% / cover; animation: lt-orbit 8s linear infinite; }
+.lt-holo .lt-k3 > i, .lt-holo .lt-k5 > i, .lt-holo .lt-k7 > i { width: 300px; height: 300px; }
+.lt-holo .lt-k0, .lt-holo .lt-k2 { border-radius: 50%; }
+.lt-holo .lt-k1 { clip-path: polygon(60% 0, 100% 90%, 0 75%); }
+.lt-holo .lt-k3 { width: 96px !important; height: 28px !important; transform: rotate(4deg); }
+.lt-holo .lt-k4 { transform: rotate(14deg); border-radius: 6px; }
+.lt-holo .lt-k5 { height: 36px !important; transform: rotate(-4deg); }
+.lt-holo .lt-k6 { clip-path: polygon(50% 0, 59% 12%, 71% 5%, 75% 19%, 90% 17%, 88% 32%, 100% 38%, 92% 50%, 100% 62%, 88% 68%, 90% 83%, 75% 81%, 71% 95%, 59% 88%, 50% 100%, 41% 88%, 29% 95%, 25% 81%, 10% 83%, 12% 68%, 0 62%, 8% 50%, 0 38%, 12% 32%, 10% 17%, 25% 19%, 29% 5%, 41% 12%); }
+.lt-holo .lt-k7 { height: 32px !important; transform: rotate(7deg); }
+.lt-holo .lt-k8 { clip-path: polygon(50% 5%, 100% 50%, 50% 95%, 0 50%); }
+
+/* Neon: tres placas de metal em volta da janela, luz correndo nas bordas, cubo no meio */
+#liz-empty-cube.lt-neonliz { background: radial-gradient(55% 60% at 52% 55%, #f3ecff, #f7f5fc 70%); }
+#liz-empty-cube.lt-neonliz[lt-dark] { background: radial-gradient(50% 55% at 52% 58%, #1a0733, #070310 62%, #030106); }
+@keyframes lt-starp { 0%, 50%, 100% { transform: scale(1); } 25% { transform: scale(1.2); } 75% { transform: scale(0.8); } }
+.lt-neonliz .lt-runs path { animation: lt-run 8s linear infinite; }
+.lt-neonliz .lt-an { animation: lt-glow 4s ease-in-out infinite; }
+.lt-neonliz .lt-br { transform-origin: center; animation: lt-turn 2s ease-in-out infinite; }
+.lt-neonliz .lt-pulse { transform-origin: center; animation: lt-starp 2.667s ease-in-out infinite; }
+.lt-neonliz .lt-cglow { left: 469px; top: 276px; width: 220px; height: 220px; border-radius: 50%; background: radial-gradient(closest-side, #a03bffaa, #a03bff33 60%, transparent); }
+.lt-neonliz .lt-dmw { left: 776px; top: 742px; width: 136px; height: 22px; overflow: hidden; mask-size: 100% 100%; }
+.lt-neonliz .lt-dmw > i { position: absolute; inset: 0 -100%; background: linear-gradient(90deg, transparent 42%, #e2a6ff 50%, transparent 58%); animation: lt-sheen 4s linear infinite; }
+.lt-neonliz:not([lt-dark]) .lt-dmw > i { background: linear-gradient(90deg, transparent 42%, #5a1fc0 50%, transparent 58%); }
+/* Glitch: faixas de cor e grade (canvas a 12 quadros), cartoes holograficos e o cubo com aberracao de cor */
+#liz-empty-cube.lt-glitch { background: #fbfbfd; }
+#liz-empty-cube.lt-glitch[lt-dark] { background: #040406; }
+.lt-glitch .lt-bars { left: -420px; top: 0; width: 1985px; height: 882px; }
+.lt-glitch .lt-card { border-radius: 20px; overflow: hidden; background: url("chrome://branding/content/temas/foilP.jpg") 50% 50% / cover; border: 2px solid #fff; box-shadow: 0 0 0 1px #a8aecb, 0 18px 50px #0007; }
+.lt-glitch[lt-dark] .lt-card { background: linear-gradient(150deg, #0d0d18e6, #151027e0 55%, #0a1220e6) padding-box, url("chrome://branding/content/temas/folb.jpg") 0 0 / 900px 900px border-box; border: 3px solid transparent; box-shadow: 0 18px 50px #000c, 0 0 26px #8a7bff50; }
+.lt-glitch .lt-card > svg { position: absolute; left: -2px; top: -2px; }
+.lt-glitch .lt-sheen { position: absolute; inset: 0 -100%; pointer-events: none; background: linear-gradient(115deg, transparent 38%, #7cc8ff24 45%, #d9b8ff3a 50%, #9ff2dc24 55%, transparent 62%); animation: lt-sheen 8s linear infinite; }
+.lt-glitch .lt-back .lt-sheen { animation-delay: -1s; }
+.lt-glitch .lt-lg { left: 28px; top: 26px; font-weight: 900; font-size: 34px; font-stretch: 125%; color: #111; text-shadow: -1.5px 0 #22e9ffaa, 1.5px 0 #ff35d8aa; }
+.lt-glitch[lt-dark] .lt-lg { color: #fff; }
+
+.lt-glitch .lt-stage[lt-burst] .lt-cube { filter: drop-shadow(-8px 0 #22e9ff99) drop-shadow(8px 0 #ff35d899); }
+.lt-glitch .lt-stage[lt-burst] .lt-lg { transform: translateX(4px) skewX(6deg); text-shadow: -6px 0 #22e9ff, 6px 0 #ff35d8; }
+.lt-glitch .lt-tw { transform-origin: center; animation: lt-twinkle 4s ease-in-out infinite; }
+
+/* Y2K: janela de vidro com feixe colorido, bolha cromada, estrela, aramados e pixels (sem desfoque ao vivo) */
+#liz-empty-cube.lt-y2k { background: radial-gradient(52% 52% at 30% 60%, #d6c8ff99, transparent), radial-gradient(44% 48% at 88% 8%, #c9d6ff, transparent), #eff0fb; }
+#liz-empty-cube.lt-y2k[lt-dark] { background: radial-gradient(52% 52% at 30% 60%, #3a22a855, transparent), radial-gradient(44% 48% at 88% 8%, #4c2bb466, transparent), #020208; }
+.lt-y2k { color: #241f55; }
+.lt-y2k[lt-dark] { color: #eef0ff; }
+.lt-y2k .lt-sphere { transform-origin: center; animation: lt-squash 8s ease-in-out infinite; }
+.lt-y2k .lt-torus { transform-origin: center; animation: lt-twinkle 8s ease-in-out infinite; }
+.lt-y2k .lt-beam { left: 282px; top: 226px; width: 470px; height: 430px; overflow: hidden; clip-path: path("M0 78Q0 52 26 47L438 1Q470 -2 470 28V372Q470 398 444 402L32 429Q0 431 0 400Z"); }
+.lt-y2k .lt-beam > i { position: absolute; inset: -8%; background: url("chrome://branding/content/temas/beamL.jpg") 50% 50% / cover; animation: lt-pan 10s ease-in-out infinite alternate; }
+.lt-y2k[lt-dark] .lt-beam > i { background-image: url("chrome://branding/content/temas/beamD.jpg"); }
+.lt-y2k .lt-blob { width: 430px; left: 733px; top: -22px; animation: lt-float 8s ease-in-out infinite; }
+.lt-y2k .lt-st { width: 300px; left: 14px; top: 578px; animation: lt-wobble 8s ease-in-out infinite; }
+.lt-y2k .lt-glow { left: 14px; top: 578px; width: 300px; height: 300px; border-radius: 50%; background: radial-gradient(closest-side, #6a4dff55, transparent); }
+.lt-y2k .lt-win { left: 337px; top: 276px; width: 470px; height: 330px; border-radius: 20px; border: 1px solid #fff; background: linear-gradient(140deg, #ffffffc8, #e4dcff99 50%, #ffffff88); box-shadow: 0 20px 60px #6a5bd044, inset 0 1px #fff; }
+.lt-y2k[lt-dark] .lt-win { border-color: #ffffff80; background: linear-gradient(140deg, #ffffff2e, #30268a66 45%, #0a0a22b0); box-shadow: 0 20px 70px #0008, inset 0 1px #ffffff66; }
+.lt-y2k .lt-dots { position: absolute; left: 18px; top: 16px; right: 18px; display: flex; gap: 7px; align-items: center; }
+.lt-y2k .lt-dots s { width: 10px; height: 10px; border-radius: 9px; background: currentColor; }
+.lt-y2k .lt-dots s.o { background: none; border: 1.5px solid; }
+.lt-y2k .lt-dots em { margin-left: auto; font: 11px "Liz Space Mono", monospace; }
+.lt-y2k .lt-wt { position: absolute; left: 18px; top: 52px; font-size: 13px; line-height: 1.35; }
+.lt-y2k .lt-wl { position: absolute; left: 18px; right: 18px; bottom: 52px; height: 1px; background: currentColor; opacity: 0.4; }
+.lt-y2k .lt-ws { position: absolute; left: 18px; bottom: 14px; width: 70px; height: 24px; }
+.lt-y2k .lt-pan { left: 22px; top: 424px; width: 230px; height: 114px; border-radius: 14px; border: 1px solid #fff; background: #ffffffa8; }
+.lt-y2k[lt-dark] .lt-pan { border-color: #b9bcff70; background: #0a0a2499; }
+.lt-y2k .lt-pan em { position: absolute; left: 14px; top: 12px; font: 11px "Liz Space Mono", monospace; }
+.lt-y2k .lt-px { animation: lt-blink 2.67s steps(1) infinite; }
+.lt-y2k .lt-tw { transform-origin: center; animation: lt-twinkle 5s ease-in-out infinite; }
+.lt-y2k .lt-fl { background: radial-gradient(circle, #fff 0 3%, rgba(var(--f), 0.8) 7%, rgba(var(--f), 0.22) 22%, transparent 60%); animation: lt-twinkle 4s ease-in-out infinite; }
+.lt-y2k .lt-fl::before, .lt-y2k .lt-fl::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(var(--f), 0.9) 45%, #fff, rgba(var(--f), 0.9) 55%, transparent) center / 100% 1.5px no-repeat, linear-gradient(transparent, rgba(var(--f), 0.9) 45%, #fff, rgba(var(--f), 0.9) 55%, transparent) center / 1.5px 100% no-repeat; }
+.lt-y2k .lt-fl::after { transform: rotate(45deg) scale(0.55); opacity: 0.6; }
+
+@media (prefers-reduced-motion: reduce) {
+  #liz-empty-cube.lt-box * { animation: none !important; }
+}
