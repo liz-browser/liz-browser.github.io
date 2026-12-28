@@ -6,7 +6,8 @@
 // So giram as camadas de fora (R, U e F), 90 ou 180 graus por vez; durante o giro as pecas afinam e a
 // face vizinha entra. A sequencia sai do logo resolvido e volta a ele, entao o loop nao tem corte.
 // Desenhado num <canvas> de fundo transparente, nitido em qualquer tamanho.
-// Uso: LizCubeAnim.mount(canvas, { colors, algs: LizCubeAnim.FULL, loop: true, onDone })
+// Sem "algs", cada volta e uma resolucao sorteada do CFOP completo (41 F2L, 57 OLL e 21 PLL).
+// Uso: LizCubeAnim.mount(canvas, { colors, algs, loop: true, onDone })
 "use strict";
 var LizCubeAnim = (() => {
   const P = 21, H = 31.5, BOX = 92;
@@ -22,7 +23,162 @@ var LizCubeAnim = (() => {
   ];
   // versao curta para a abertura depois de atualizar (uns 4 s): Sune e o Sune ao contrario (termina no logo)
   const SHORT = ["R U R' U R U2 R'", "R U2 R' U' R U' R'"];
-  const MOVES = { R: [0, 1, 1], U: [1, -1, -1], F: [2, 1, 1] };
+  // CFOP completo (scripts/local/cfop-algs.js confere cada um na simulacao e acha o caso que ele resolve):
+  // 41 casos de F2L, 57 de OLL e 21 de PLL, so com giros das camadas de fora
+  const F2L = [
+    "U R U' R'",
+    "U' F' U F",
+    "F' U' F",
+    "R U R'",
+    "U' R U R' U2 R U' R'",
+    "U F' U' F U2 F' U F",
+    "U' R U2 R' U2 R U' R'",
+    "U F' U2 F U2 F' U F",
+    "U' R U' R' U F' U' F",
+    "F' U F U' R U R'",
+    "U' R U2 R' U F' U' F",
+    "R' U2 R2 U R2 U R",
+    "U' R U' R' U R U R'",
+    "U' F' U2 F U' F' U F",
+    "R U2 R' U' R U R'",
+    "F' U2 F U F' U' F",
+    "R U' R' U2 R U R'",
+    "F' L' U2 L F",
+    "U R U2 R' U R U' R'",
+    "U2 R2 U2 R' U' R U' R2",
+    "U F' U' F U' R U R'",
+    "U' R' F R F' R U R'",
+    "R U' R' F R' F' R",
+    "R U' R' U R U' R'",
+    "F' U F U' F' U F",
+    "R U R' U' R U R'",
+    "R U' R' U' R U R' U' R U2 R'",
+    "R U R' U' R U R' U' R U R'",
+    "U' R U' R' U2 R U' R'",
+    "F' U F U2 F' U F",
+    "U' R U R' U F' U' F",
+    "R2 U2 F R2 F' U2 R' U R'",
+    "R U' R' U R U2 R' U R U' R'",
+    "R U' R' U F' U F",
+    "F' U F U2 R U R'",
+    "R U' R' U2 F' U' F",
+    "U F' U F U' F' U' F",
+    "F U R U' R' F' R U' R'",
+    "F' U' F U F' U' F",
+    "R U R' U' R U' R' U2 F' U' F",
+    "R U' R' F R U R' U' F' R U' R'",
+  ];
+  const OLL = [
+    "R U2 R2 F R F' U2 R' F R F'",
+    "L F L' U2 R U2 R' U2 L F' L'",
+    "B U L U' L' B' U' F R U R' U' F'",
+    "B U L U' L' B' U F R U R' U' F'",
+    "R' F2 L F L' F R",
+    "L F2 R' F' R F' L'",
+    "L F R' F R F2 L'",
+    "R' F' L F' L' F2 R",
+    "R U R' U' R' F R2 U R' U' F'",
+    "R U R' U R' F R F' R U2 R'",
+    "L F R' F R' D R D' R F2 L'",
+    "R' L R' F' R F' R' F2 R F' R L'",
+    "F U R U' R2 F' R U R U' R'",
+    "R' F R U R' F' R F U' F'",
+    "R' F' R L' U' L U R' F R",
+    "L F L' R U R' U' L F' L'",
+    "R U R' U R' F R F' U2 R' F R F'",
+    "L F R' F R F2 L2 B' R B' R' B2 L",
+    "L' R B R B R' B' R' L R' F R F'",
+    "L F R' F' R2 L2 B R B' R' B' R' L",
+    "R U2 R' U' R U R' U' R U' R'",
+    "R U2 R2 U' R2 U' R2 U2 R",
+    "R2 D' R U2 R' D R U2 R",
+    "L F R' F' L' F R F'",
+    "F' L F R' F' L' F R",
+    "R U2 R' U' R U' R'",
+    "R U R' U R U2 R'",
+    "L F R' F' R L' U R U' R'",
+    "R U R' U' R U' R' F' U' F R U R'",
+    "F R' F R2 U' R' U' R U R' F2",
+    "R' U' F U R U' R' F' R",
+    "L U F' U' L' U L F L'",
+    "R U R' U' R' F R F'",
+    "R U R2 U' R' F R U R U' F'",
+    "R U2 R2 F R F' R U2 R'",
+    "L' U' L U' L' U L U L F' L' F",
+    "F R' F' R U R U' R'",
+    "R U R' U R U' R' U' R' F R F'",
+    "L F' L' U' L U F U' L'",
+    "R' F R U R' U' F' U R",
+    "R U R' U R U2 R' F R U R' U' F'",
+    "R' U' R U' R' U2 R F R U R' U' F'",
+    "F' U' L' U L F",
+    "F U R U' R' F'",
+    "F R U R' U' F'",
+    "R' U' R' F R F' U R",
+    "R' U' R' F R F' R' F R F' U R",
+    "F R U R' U' R U R' U' F'",
+    "L F' L2 B L2 F L2 B' L",
+    "L' B L2 F' L2 B' L2 F L'",
+    "F U R U' R' U R U' R' F'",
+    "R U R' U R U' B U' B' R'",
+    "R' F2 L F L' F' L F L' F R",
+    "L F2 R' F' R F R' F' R F' L'",
+    "R' F R U R U' R2 F' R2 U' R' U R U R'",
+    "F R U R' U' R F' L F R' F' L'",
+    "R U R' U' R' L F R F' L'",
+  ];
+  const PLL = [
+    "R' F R' B2 R F' R' B2 R2",
+    "R2 B2 R F R' B2 R F' R",
+    "R B' R' F R B R' F' R B R' F R B' R' F'",
+    "R' U' F' R U R' U' R' F R2 U' R' U' R U R' U R",
+    "R2 U R' U R' U' R U' R2 U' D R' U R D'",
+    "R' U' R U D' R2 U R' U R U' R U' R2 D",
+    "R2 U' R U' R U R' U R2 U D' R U' R' D",
+    "R U R' U' D R2 U' R U' R' U R' U R2 D'",
+    "R2 L2 D R2 L2 U2 R2 L2 D R2 L2",
+    "R' U L' U2 R U' R' U2 R L",
+    "R U R' F' R U R' U' R' F R2 U' R'",
+    "R U R' U' R' F R2 U' R' U' R U R' F'",
+    "L U' R U2 L' U R' L U' R U2 L' U R'",
+    "R' U L' U2 R U' L R' U L' U2 R U' L",
+    "R U' R' U' R U R D R' U' R D' R' U2 R'",
+    "R2 F R U R U' R' F' R U2 R' U2 R",
+    "R U' R U R U R U' R' U' R2",
+    "R2 U R U R' U' R' U' R' U R'",
+    "R' U R' U' B' R' B2 U' B' U B' R B R",
+    "F R U' R' U' R U R' F' R U R' U' R' F R F'",
+    "R' L F R2 L2 B R2 L2 F R' L D2 R2 L2",
+  ];
+  const pick = (list, not) => {
+    let a;
+    do a = list[Math.floor(Math.random() * list.length)]; while (list.length > 1 && a === not);
+    return a;
+  };
+  const invert = s => s.split(" ").reverse().map(w => (w.includes("2") ? w : w.includes("'") ? w[0] : w + "'"));
+  // junta giros seguidos da mesma face (R R vira R2, R R' some)
+  const merge = ws => {
+    const out = [];
+    const q = w => (w.includes("2") ? 2 : w.includes("'") ? 3 : 1);
+    for (const w of ws) {
+      const last = out[out.length - 1];
+      if (last && last[0] === w[0]) {
+        const k = (q(last) + q(w)) % 4;
+        out.pop();
+        if (k) out.push(w[0] + (k === 2 ? "2" : k === 3 ? "'" : ""));
+      } else out.push(w);
+    }
+    return out;
+  };
+  // uma resolucao sorteada: embaralha no caso (o inverso das tres formulas, rapido) e resolve com F2L, OLL e PLL
+  let lastRound = [];
+  function round() {
+    const [f, o, p] = [pick(F2L, lastRound[0]), pick(OLL, lastRound[1]), pick(PLL, lastRound[2])];
+    lastRound = [f, o, p];
+    return { scramble: merge(invert([f, o, p].join(" "))).join(" "), solve: [f, o, p] };
+  }
+  // eixo, camada e sentido de cada face (o sentido horario de cada face e o sinal da sua normal)
+  const MOVES = { R: [0, 1, 1], L: [0, -1, -1], U: [1, -1, -1], D: [1, 1, 1], F: [2, 1, 1], B: [2, -1, -1] };
 
   // canto arredondado de cada quadradinho (mesma forma do logo: 18 de lado, raio 4)
   const corner = [];
@@ -92,12 +248,12 @@ var LizCubeAnim = (() => {
   }
 
   // tempos do GIF: 30 ms por quadro, 7 quadros por giro de 90 graus e 10 por giro de 180, pausa entre algoritmos
-  const T_QUARTER = 210, T_HALF = 300, T_HOLD = 30, T_ALG = 180, T_START = 480, T_LOOP = 900;
+  const T_QUARTER = 210, T_HALF = 300, T_HOLD = 30, T_ALG = 180, T_START = 480, T_LOOP = 900, T_FAST = 95, T_FAST_HALF = 130;
 
   function mount(canvas, opts = {}) {
     const win = canvas.ownerDocument.defaultView;
     const colors = opts.colors || CUBE;
-    const algs = (opts.algs || FULL).map(a => a.split(" ").map(parse));
+    const random = !opts.algs;
     const ctx = canvas.getContext("2d");
     let size = 0;
     // o canvas fica do tamanho do logo no layout, mas desenha numa area maior (margem negativa), para o giro nao ser cortado
@@ -114,18 +270,37 @@ var LizCubeAnim = (() => {
     };
     const home = build(colors);
     let st = home;
-    // linha do tempo: cada giro com seu inicio e duracao
-    const plan = [];
-    let t = T_START;
-    for (const alg of algs) {
-      for (const m of alg) {
-        const dur = m.a > 2 ? T_HALF : T_QUARTER;
-        plan.push({ m, at: t, dur });
-        t += dur + T_HOLD;
+    // linha do tempo: cada giro com seu inicio e duracao. No modo sorteado, cada volta e uma resolucao nova:
+    // embaralha depressa e resolve com uma F2L, uma OLL e uma PLL, voltando ao logo.
+    let plan = [], total = 0;
+    const makePlan = () => {
+      plan = [];
+      let t = T_START;
+      const add = (alg, fast) => {
+        for (const w of alg.split(" ").filter(Boolean)) {
+          const m = parse(w);
+          const dur = fast ? (m.a > 2 ? T_FAST_HALF : T_FAST) : m.a > 2 ? T_HALF : T_QUARTER;
+          plan.push({ m, at: t, dur });
+          t += dur + (fast ? 0 : T_HOLD);
+        }
+      };
+      if (random) {
+        const r = round();
+        add(r.scramble, true);
+        t += T_ALG * 3;
+        for (const a of r.solve) {
+          add(a, false);
+          t += T_ALG * 2;
+        }
+      } else {
+        for (const a of opts.algs) {
+          add(a, false);
+          t += T_ALG;
+        }
       }
-      t += T_ALG;
-    }
-    const total = t + (opts.loop === false ? 0 : T_LOOP);
+      total = t + (opts.loop === false ? 0 : T_LOOP);
+    };
+    makePlan();
     let stopped = false, t0 = null, done = 0, raf = 0;
     const frame = now => {
       if (stopped || !canvas.isConnected && t0 !== null) {
@@ -146,6 +321,7 @@ var LizCubeAnim = (() => {
         el = 0;
         st = home;
         done = 0;
+        if (random) makePlan();
       }
       while (done < plan.length && el >= plan[done].at + plan[done].dur) {
         st = snap(turned(st, plan[done].m, plan[done].m.a));
@@ -163,7 +339,7 @@ var LizCubeAnim = (() => {
     draw(ctx, home, size);
     raf = win.requestAnimationFrame(frame);
     return {
-      duration: total,
+      get duration() { return total; },
       stop() {
         stopped = true;
         win.cancelAnimationFrame(raf);
@@ -177,5 +353,5 @@ var LizCubeAnim = (() => {
     for (const alg of algs) for (const w of alg.split(" ")) { const m = parse(w); st = snap(turned(st, m, m.a)); }
     return st.every((s, i) => s.ce.every((v, j) => Math.abs(v - home[i].ce[j]) < 1e-6) && s.n.every((v, j) => v === Math.round(home[i].n[j])));
   }
-  return { mount, solves, FULL, SHORT, CUBE, count: algs => algs.reduce((n, a) => n + a.split(" ").length, 0) };
+  return { mount, solves, round, F2L, OLL, PLL, FULL, SHORT, CUBE, _sim: { build, parse, turned, snap, P }, count: algs => algs.reduce((n, a) => n + a.split(" ").length, 0) };
 })();

@@ -953,9 +953,10 @@ cd ../b/firefox
   let ay = -35, ax = -24, drag = null, turnDrag = null;
   const AXS = ["x", "y", "z"];
   const plan = () => {
-   // sozinho, faz os algoritmos reais do logo animado (Sune, OLL 45, T-perm, Anti-Sune, Y-perm, OLL 33):
+   // sozinho, faz uma resolucao sorteada do CFOP completo (41 F2L, 57 OLL e 21 PLL), igual ao logo animado:
    // só camadas de fora, e termina no logo resolvido
-   return mvs((window.LizCubeAnim ? LizCubeAnim.FULL : ["R U R' U' R' F R2 U' R' U' R U R' F'", "R U R' U' R' F R2 U' R' U' R U R' F'"]).join(" "));
+   if (window.LizCubeAnim && LizCubeAnim.round) { const r = LizCubeAnim.round(); return [...mvs(r.scramble).map(m => ({...m, fast: true})), ...mvs(r.solve.join(" "))]; }
+   return mvs(["R U R' U' R' F R2 U' R' U' R U R' F'", "R U R' U' R' F R2 U' R' U' R U R' F'"].join(" "));
   };
   const solved = () => mstate.every((m, j) => Math.abs(m.m41 - base[j].m41) < .01 && Math.abs(m.m42 - base[j].m42) < .01 && Math.abs(m.m43 - base[j].m43) < .01 && Math.abs(m.m11 - 1) < .01 && Math.abs(m.m22 - 1) < .01 && Math.abs(m.m33 - 1) < .01);
   const status = () => { if (mstat) mstat.textContent = !user ? "Esquerdo gira a camada, direito gira o cubo" : solved() ? "Resolvido! Isso é o Liz." : hist.length + " movimentos"; };
@@ -1021,7 +1022,7 @@ cd ../b/firefox
     } else {
      if (!mv && now > hold && !reduce) {
       if (!mq.length && !user) mq = plan();
-      if (mq.length) { mv = mq.shift(); mv.from = 0; mv.to = 90 * mv.d; mt0 = now; if (!user) mdur = 420; }
+      if (mq.length) { mv = mq.shift(); mv.from = 0; mv.to = 90 * mv.d; mt0 = now; if (!user) mdur = mv.fast ? 140 : 420; }
      }
      if (mv) {
       const t = Math.min(1, (now - mt0) / mdur), deg = mv.from + (mv.to - mv.from) * ease(t), R = rot(mv.a, deg);

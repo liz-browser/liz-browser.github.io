@@ -390,7 +390,7 @@ function tick() {
 
 // ================= pagina (1.4.5: no estilo "What's new") =================
 // 1.4.5: logo animado novo (cubo magico de verdade, liz-cube.js), igual em todo o Liz e no site
-LizCubeAnim.mount($('#brand-cube'), { algs: reduced ? [] : LizCubeAnim.FULL });
+LizCubeAnim.mount($('#brand-cube'), reduced ? { algs: [] } : {});
 // cubo decorativo no rodape, como o do Liz
 CUBE.forEach((c, k) => { const i = document.createElement('i'); i.style.left = (k % 3) * 35 + '%'; i.style.top = Math.floor(k / 3) * 35 + '%'; i.style.opacity = .35 + (k % 4) * .18; $('#deco').append(i); });
 // cartoes com video (como na pagina de boas-vindas do Zen): clicar troca o video da direita
