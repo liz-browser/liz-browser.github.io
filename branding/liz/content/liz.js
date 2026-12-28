@@ -4616,7 +4616,10 @@ Object.assign(LizBrowser, {
         let cur = Services.prefs.getStringPref("liz.ui.logo", "cube");
         return [h1("Ícone do navegador"), sub("Aparece na barra lateral e, no Windows, na barra de tarefas e na área de trabalho."),
           this.el("html:div", { class: "choices icons" }, ...this.LOGO_CHOICES.map(([k, label]) =>
-            this.introChoice(cur === k, () => this.setLogo(k), this.el("html:img", { src: this.logoUrl(k), draggable: "false" }), this.el("html:b", { text: label + (k === "cube" ? " (padrão)" : "") }))))];
+            this.introChoice(cur === k, () => this.setLogo(k), this.el("html:img", { src: this.logoUrl(k), draggable: "false" }), this.el("html:b", { text: label + (k === "cube" ? " (padrão)" : "") })))),
+          this.el("html:h3", { class: "liz-intro-sub", text: "Bandeiras" }),
+          this.el("html:div", { class: "choices icons flags" }, ...Object.entries(this.FLAGS).map(([k, f]) =>
+            this.introChoice(cur === k, () => this.setLogo(k), this.el("html:img", { src: this.logoUrl(k), draggable: "false" }), this.el("html:b", { text: f.name }))))];
       },
     ];
     let go = d => () => {

@@ -14,12 +14,21 @@ for d, _, fs in os.walk(LOGINS):
     for f in fs:
         rel = os.path.relpath(os.path.join(d, f), LOGINS).replace(os.sep, "/")
         add["chrome/browser/content/browser/aboutlogins/" + rel] = open(os.path.join(d, f), "rb").read()
+# secao Bandeiras em Configuracoes > Aparencia > Mais icones
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+import liz_flags_pane
+PATCH = {
+    "chrome/browser/content/browser/preferences/config/browser-icon.mjs": liz_flags_pane.patch_browser_icon,
+    "chrome/browser/content/browser/preferences/preferences.js": liz_flags_pane.patch_preferences,
+}
 tmp = APP + ".new"
 zi = zipfile.ZipFile(APP)
 zo = zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED)
 for info in zi.infolist():
     if info.filename in rep:
         zo.writestr(info.filename, open(rep[info.filename], "rb").read(), zipfile.ZIP_DEFLATED)
+    elif info.filename in PATCH:
+        zo.writestr(info.filename, PATCH[info.filename](zi.read(info.filename).decode("utf-8")).encode("utf-8"), zipfile.ZIP_DEFLATED)
     elif info.filename in add:
         orig = zi.read(info.filename).split(MARK)[0]
         zo.writestr(info.filename, orig + MARK + add[info.filename], zipfile.ZIP_DEFLATED)

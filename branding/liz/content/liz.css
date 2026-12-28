@@ -2181,3 +2181,10 @@ tab.tabbrowser-tab[liz-folder-empty] { display: none !important; }
 :root[liz] #tabbrowser-tabs[orient="vertical"] #tabbrowser-arrowscrollbox > .tabbrowser-tab[liz-space-pin] {
   order: 0;
 }
+
+/* introducao: cubos das bandeiras, menores, abaixo dos icones normais */
+#liz-intro .liz-intro-sub { margin: 18px 0 10px; font-size: 14px; font-weight: 600; opacity: .75; }
+#liz-intro .choices.icons.flags { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; }
+#liz-intro .choices.icons.flags .liz-ch { padding: 10px 4px 8px; gap: 6px; }
+#liz-intro .choices.icons.flags img { width: 34px; height: 34px; image-rendering: auto; }
+#liz-intro .choices.icons.flags b { font-size: 11.5px; font-weight: 500; }

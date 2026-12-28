@@ -127,6 +127,8 @@ def apply_icons(src, l10n_base):
                 f"    iconResourceId: {res},",
                 f'    preview: "chrome://browser/content/icons/{target}.ico",',
                 f'    l10nId: "liz-browser-icon-{key}",',
+                # bandeiras: fora de "Normais"; aparecem na secao Bandeiras (liz_flags_pane.py)
+                *(["    gated: true,"] if target.startswith("liz-flag-") else []),
                 "  }),",
             ]
         block = nl.join(["// liz-icons: so os icones do Liz (gerados por scripts/make-icons.py)",
@@ -144,6 +146,16 @@ def apply_icons(src, l10n_base):
         'groupIds: ["browserIconBasic", "browserIconBonus"],',
         'groupIds: ["browserIconBasic"],',
     )
+
+    # secao "Bandeiras" logo abaixo de "Normais" em Mais icones
+    sys.path.insert(0, os.path.join(ROOT, "scripts"))
+    import liz_flags_pane
+    for rel, fn in (("config/browser-icon.mjs", liz_flags_pane.patch_browser_icon), ("preferences.js", liz_flags_pane.patch_preferences)):
+        p = os.path.join(src, "browser", "components", "preferences", *rel.split("/"))
+        new = fn(read(p))
+        if new != read(p):
+            write(p, new)
+            print(f"   alterado: {p}")
 
     ftls = [(os.path.join(src, "browser", "locales", "en-US", "browser", "preferences", "browserIcon.ftl"), 4, "Cube")]
     if l10n_base:
