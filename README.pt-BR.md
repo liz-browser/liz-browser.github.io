@@ -121,3 +121,14 @@ O Liz não mexe no código C++ ou Rust do Firefox. Ele entra como uma marca do F
 ## Licença
 
 Código sob a [Mozilla Public License 2.0](LICENSE). O Liz não tem ligação com a Mozilla e não usa o nome nem o logo do Firefox. Partes inspiradas em outros navegadores MPL-2.0 estão creditadas nos arquivos onde aparecem. Assinatura de código no Windows: [política](CODE_SIGNING_POLICY.md).
+
+<br>
+
+<div align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/liz-cube-anim-dark.gif">
+  <img src="docs/assets/liz-cube-anim-light.gif" width="72" alt="O logo do Liz: um cubo 3×3 roxo se resolvendo">
+</picture>
+<br>
+<sub>Feito com carinho para quem vive com abas demais · <a href="https://liz-browser.github.io/">liz-browser.github.io</a></sub>
+</div>
