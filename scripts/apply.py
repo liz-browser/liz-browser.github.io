@@ -276,7 +276,8 @@ def apply_labs_name(src, l10n_base):
         if not os.path.exists(path):
             continue
         text = read(path)
-        new = re.sub(r"(?m)^-firefoxlabs-brand-name = .*$", "-firefoxlabs-brand-name = Liz Labs", text)
+        # o valor pode ter varias linhas (polones: casos e maiusculas); troca a mensagem inteira
+        new = re.sub(r"(?m)^-firefoxlabs-brand-name =.*(?:\n[ \t]+.*)*", "-firefoxlabs-brand-name = Liz Labs", text)
         if new != text:
             write(path, new)
 
