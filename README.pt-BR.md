@@ -9,9 +9,9 @@
 
 [English](README.md) · **Português**
 
-<a href="https://github.com/liz-browser/liz-browser.github.io/releases/latest"><img src="docs/assets/readme/btn-windows-pt.png" width="230" alt="Baixar para Windows"></a>
-<a href="https://github.com/liz-browser/liz-browser.github.io/releases/latest"><img src="docs/assets/readme/btn-linux-pt.png" width="230" alt="Baixar para Linux"></a>
-<a href="https://liz-browser.github.io/#android"><img src="docs/assets/readme/btn-android-pt.png" width="230" alt="Prévia para Android"></a>
+<a href="https://github.com/liz-browser/liz-browser.github.io/releases/latest"><img src="docs/assets/readme/btn-windows-pt.png" width="200" alt="Baixar para Windows"></a>
+<a href="https://github.com/liz-browser/liz-browser.github.io/releases/latest"><img src="docs/assets/readme/btn-linux-pt.png" width="200" alt="Baixar para Linux"></a>
+<a href="https://liz-browser.github.io/#android"><img src="docs/assets/readme/btn-android-pt.png" width="200" alt="Prévia para Android"></a>
 
 <a href="https://github.com/liz-browser/liz-browser.github.io/releases/latest"><img alt="Versão mais recente" src="https://img.shields.io/github/v/release/liz-browser/liz-browser.github.io?label=vers%C3%A3o&color=8f56da"></a>
 <img alt="Motor" src="https://img.shields.io/badge/motor-Gecko%20161-8f56da">
