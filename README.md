@@ -62,6 +62,14 @@ Right-click and choose Translate page. Translation runs on your own computer, so
 
 <br><br>
 
+### Themes
+
+Settings › Appearance › Theme has Windows XP, 2000 and 98 looks (light and dark), Blocos, with a bar of colored blocks that fills while a page loads, and Partículas, with lights that move away from the mouse and a neon cube on the empty tab. You can also pick your own picture for the empty tab.
+
+<img src="docs/assets/readme/shot-temas.png" width="100%" alt="The Windows XP, Windows 98, Blocos and Partículas themes">
+
+<br><br>
+
 ### Vertical or horizontal
 
 Pick the layout you like during setup or later in Settings. Compact mode hides the sidebar until you point at the edge.
