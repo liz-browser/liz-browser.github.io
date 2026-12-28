@@ -14,7 +14,7 @@ var LizTemas = (() => {
   const NS = "http://www.w3.org/1999/xhtml";
   const A = "chrome://branding/content/temas/";
   const W = 1145, H = 882;
-  const THEMES = ["vidro", "holo", "glitch", "y2k"];
+  const THEMES = ["vidro", "holo", "neonliz", "glitch", "y2k"];
   // Glitch: as faixas passam das bordas do desenho, para encher janelas mais largas
   const PADX = 420;
 
@@ -185,6 +185,76 @@ var LizTemas = (() => {
           (L ? "" : fl(262, 742, 95, "150,180,255", 0) + fl(372, 802, 46, "255,130,220", -1.3) + fl(620, 62, 70, "190,170,255", -2.6)) +
           svg([[590, 120], [330, 60], [822, 840], [420, 846], [1108, 440]].map(([x, y], i) => `<g class="lt-tw" style="animation-delay:${-i * 1.1}s">${star4(x, y, 10, 0.8, L ? "#6a63c9" : "#cfd2ff")}</g>`).join("")),
         cube: { x: 572, y: 441, base: 159, kind: "y2k", filter: "drop-shadow(0 5px 7px #2a12a088)" },
+      };
+    },
+    // Neon: placas de metal finas com a borda acesa, a janela do lado e o cubo no meio
+    neonliz(L, t) {
+      const h = L ? "#6a24d8" : "#fff", tx = L ? "#4a14ad" : "#fff", gl = L ? "#b98aff" : "#a24bff";
+      // desenho em 1170x1149, encaixado no palco pelo grupo de fora
+      const G0 = "translate(59.4 -58.7) scale(.86)";
+      const PA = "M266 150L288 128H470L486 144H700V178H420Q340 178 340 258V806H318L296 784V640L282 626V470L266 454Z";
+      const PB = "M262 900L280 882H606L622 898H710L728 916V1034L710 1052H470L456 1038H340L326 1052H280L262 1034Z";
+      const PC = "M770 132L790 112H904L926 134V560L912 574V730L926 744V1030L904 1052H772L750 1030V886L784 852V300L770 286Z";
+      const J = "M700 178H420Q340 178 340 258V806";
+      const P = (d, v, s = "ln-s") => `<path d="${d}" fill="url(#ln-m)"/><path d="${d}" fill="url(#${v})"/><path d="${d}" fill="none" stroke="url(#${s})" stroke-width="1.7"/>`;
+      const rnd = seeded(7);
+      let dm = "";
+      for (let y = 640; y < 790; ) {
+        const k = rnd() > 0.6 ? 2.6 : 1.2;
+        dm += `<rect x="832" y="${y.toFixed(1)}" width="${rnd() > 0.3 ? 28 : 16}" height="${k}"/>`;
+        y += k + 2.2 + rnd() * 2.5;
+      }
+      const grad = (id, y1, y2, st) => `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${y1}" y2="${y2}">${st.map(([o, c, a = 1]) => `<stop offset="${o}" stop-color="${c}" stop-opacity="${a}"/>`).join("")}</linearGradient>`;
+      const bl = (id, s) => `<filter id="${id}" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="${s}"/></filter>`;
+      const luz = (d, w, c, f, o = 1) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" opacity="${o}" filter="url(#${f})"/>`;
+      const cb = (x, y, s, c, o = [1, 0.65, 0.85, 0.6, 1, 0.75, 0.8, 1, 0.55]) => o.map((v, i) => `<rect x="${x + (i % 3) * s * 1.23}" y="${y + Math.floor(i / 3) * s * 1.23}" width="${s}" height="${s}" rx="${s * 0.18}" fill="${c}" opacity="${v}"/>`).join("");
+      const glow = id => `<filter id="${id}" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="2.2" result="a"/><feFlood flood-color="${gl}"/><feComposite in2="a" operator="in" result="a"/><feGaussianBlur in="SourceGraphic" stdDeviation="8" result="b"/><feFlood flood-color="${gl}" flood-opacity="${L ? 0.6 : 1}"/><feComposite in2="b" operator="in" result="b"/><feMerge><feMergeNode in="b"/>${L ? "" : `<feMergeNode in="b"/>`}<feMergeNode in="a"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`;
+      const defs =
+        `<defs><pattern id="ln-m" width="1000" height="1180" patternUnits="userSpaceOnUse"><image href="${A}met${L ? "L" : "D"}.jpg" width="1000" height="1180" preserveAspectRatio="none"/></pattern>` +
+        (L
+          ? grad("ln-v1", 120, 740, [[0, "#fff", 0.25], [0.35, "#efe6ff", 0.3], [1, "#b893f5", 0.75]]) + grad("ln-v2", 866, 1053, [[0, "#e2d3ff", 0.55], [0.55, "#c49dff", 0.72], [1, "#9a4dfa", 0.85]]) + grad("ln-v3", 112, 1052, [[0, "#fff", 0.25], [0.4, "#ddccfb", 0.5], [0.75, "#c5a3fa", 0.65], [1, "#9a4dfa", 0.85]])
+          : grad("ln-v1", 120, 740, [[0, "#77737e", 0.55], [0.2, "#4a4950", 0.35], [0.5, "#4b3272", 0.6], [1, "#25183f", 0.82]]) + grad("ln-v2", 866, 1053, [[0, "#3a2360", 0.82], [0.55, "#5b3393", 0.82], [0.82, "#6f3cae", 0.86], [1, "#9a3fe0", 0.95]]) + grad("ln-v3", 112, 1052, [[0, "#615e69", 0.5], [0.18, "#453b52", 0.65], [0.42, "#2c2040", 0.8], [0.72, "#271740", 0.88], [0.88, "#43246f", 0.88], [1, "#8636cc", 0.95]])) +
+        grad("ln-s", 112, 1053, L ? [[0, "#fff"], [0.5, "#b99be8"], [1, "#8a3df0"]] : [[0, "#fff"], [0.3, "#d9d6df"], [0.55, "#8d8299"], [0.8, "#a98fc4"], [1, "#d77bff"]]) +
+        grad("ln-s2", 866, 1053, L ? [[0, "#fff"], [0.4, "#a77fe6"], [1, "#8a3df0"]] : [[0, "#fff"], [0.35, "#b9a3d6"], [1, "#e07fff"]]) +
+        grad("ln-w", 178, 980, L ? [[0, "#ffffff"], [0.6, "#ece3ff"], [1, "#c9b1f7"]] : [[0, "#2a2458"], [0.35, "#191338"], [0.7, "#0d0820"], [1, "#160a30"]]) +
+        grad("ln-jl", 178, 806, [[0, "#ff8cf0", 0.5], [0.14, "#ff9cf3"], [0.6, "#ffb8f6"], [1, "#e79cff"]]) +
+        `<linearGradient id="ln-mg" x1="0" x2="1" y1="0" y2="0"><stop offset=".22" stop-color="#fff"/><stop offset=".42" stop-color="#888"/><stop offset=".75" stop-color="#000"/></linearGradient><mask id="ln-mk" maskUnits="userSpaceOnUse" x="260" y="120" width="440" height="700"><rect x="260" y="120" width="440" height="700" fill="url(#ln-mg)"/></mask>` +
+        `<radialGradient id="ln-hz"><stop offset="0" stop-color="${gl}" stop-opacity=".55"/><stop offset=".5" stop-color="${gl}" stop-opacity=".17"/><stop offset="1" stop-color="${gl}" stop-opacity="0"/></radialGradient><clipPath id="ln-ka"><path d="${PA}"/></clipPath>` +
+        bl("ln-b1", 1.1) + bl("ln-b3", 3) + bl("ln-b8", 9) + bl("ln-G", 60) + glow("ln-g") + `</defs>`;
+      const col = (x, a, b, f) => `<text x="${x}" y="998">${esc(a)}</text><text x="${x}" y="1011"${f ? ` data-ltf="${esc(f)}"` : ""}>${esc(b)}</text>`;
+      const fixo =
+        defs +
+        `<g transform="${G0}">` +
+        `<path d="M250 380H940V1050H250Z" fill="#6a22d8" opacity="${L ? 0.22 : 0.2}" filter="url(#ln-G)"/><ellipse cx="510" cy="1050" rx="330" ry="60" opacity=".6" fill="url(#ln-hz)"/>` +
+        P(PA, "ln-v1") +
+        `<g clip-path="url(#ln-ka)">${luz(J, 26, "#5a22f0", "ln-b8", L ? 0.45 : 0.9)}<g mask="url(#ln-mk)">${luz(J, 46, "#6a2cff", "ln-b8", L ? 0.4 : 0.9)}${luz(J, 29, "#a845ff", "ln-b3")}${luz(J, 17, "url(#ln-jl)", "ln-b3")}${luz(J, 9, "#fff3ff", "ln-b1", 0.95)}</g></g>` +
+        `<path d="M340 258Q340 178 420 178H800V980H340Z" fill="url(#ln-w)" stroke="${L ? "#c9b0f7" : "#8f62d8"}" stroke-width="1"/>` +
+        P(PC, "ln-v3") + P(PB, "ln-v2", "ln-s2") +
+        `<g opacity="${L ? 0.5 : 0.7}">${[[848, 196, 70, 85], [848, 440, 45, 120], [400, 940, 170, 70], [848, 990, 60, 60]].map(([x, y, a, b]) => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="url(#ln-hz)"/>`).join("")}</g>` +
+        `<g fill="#050208" stroke="${L ? "#8a5bd8" : "#e9e4f0"}" stroke-width="1.3">${[654, 669, 684].map(x => `<circle cx="${x}" cy="161" r="4.5"/>`).join("")}</g>` +
+        `<g fill="${L ? "#5a1fc0" : "#e2a6ff"}" opacity=".6">${dm}</g>` +
+        `<g class="lt-arc" font-weight="600" font-size="12" letter-spacing="-.1" word-spacing="2" fill="${tx}" filter="url(#ln-g)"><text x="292" y="944" font-size="36" letter-spacing="0" style="font-stretch:108%">LIZ</text>` +
+        col(293, t.space, "", "{S}") + col(413, t.tabs, "", `{T} ${t.tabs === "ABAS" ? "ABERTAS" : t.tabs === "TABS" ? "OPEN" : "ABIERTAS"}`) + col(533, t.tab, t.ready) +
+        `<text transform="translate(844 300) rotate(90)" font-weight="400" letter-spacing="3.5">LIZ BROWSER / ${esc(t.tab)}</text></g>` +
+        `<path d="M292 966H698" stroke="${h}" stroke-width="1" opacity=".35"/>` +
+        `<g filter="url(#ln-g)">${cb(828.8, 176.8, 11, h)}</g>` +
+        `</g>`;
+      // pecas que mexem: cada uma no seu <svg> ou como imagem pronta, para a placa de video so mover
+      const pc = (cls, cx, cy, s, inner, extra = "") =>
+        `<img class="ln-pc ${cls}" style="left:${cx - s / 2}px;top:${cy - s / 2}px;width:${s}px;height:${s}px" src="data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${s * 2}" height="${s * 2}" viewBox="${cx - s / 2} ${cy - s / 2} ${s} ${s}"><defs>${extra}</defs><g transform="${G0}">${inner}</g></svg>`)}"/>`;
+      const star = "M0 -26Q1.5 -6 5 -5Q6 -1.5 26 0Q6 1.5 5 5Q1.5 6 0 26Q-1.5 6 -5 5Q-6 1.5 -26 0Q-6 -1.5 -5 -5Q-1.5 -6 0 -26Z";
+      const run = [PA, PB, PC].map(d => `<path pathLength="100" d="${d}" stroke="#c26bff" stroke-width="7" stroke-dasharray="13 37" opacity=".3"/><path pathLength="100" d="${d}" stroke="#c26bff" stroke-width="3.5" stroke-dasharray="13 37"/><path pathLength="100" d="${d}" stroke="${h}" stroke-width="1.6" stroke-dasharray="9 41" stroke-dashoffset="-2"/>`).join("");
+      const mask = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="28" height="150" viewBox="832 640 28 150" preserveAspectRatio="none">${dm}</svg>`)}`;
+      return {
+        html:
+          `<i class="lt-cglow" style="left:434px;top:287px"></i>` +
+          svg(fixo) +
+          `<svg xmlns="http://www.w3.org/2000/svg" class="lt-svg lt-an" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs><clipPath id="ln-ka2"><path d="${PA}"/></clipPath>${bl("ln-b3b", 3)}</defs><g transform="${G0}"><g clip-path="url(#ln-ka2)">${luz(J, 15, "#a24bff", "ln-b3b", 0.95)}</g></g></svg>` +
+          `<svg xmlns="http://www.w3.org/2000/svg" class="lt-svg lt-runs" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" fill="none" stroke-linecap="round"><g transform="${G0}">${run}</g></svg>` +
+          pc("lt-pulse", 788.7, 796.1, 80, `<g transform="translate(848 994)"><path d="${star}" fill="${L ? "#efe4ff" : "#0c0616"}" stroke="${h}" stroke-width="1.4" filter="url(#ln-g2)"/></g>`, glow("ln-g2")) +
+          pc("lt-br", 788.7, 109.9, 96, `<g transform="translate(848 196)" stroke="${h}" fill="none" stroke-width="2.5" stroke-linecap="square" filter="url(#ln-g3)"><path d="M-34 -20V-34H-20M34 -20V-34H20M-34 20V34H-20M34 20V34H20"/></g>`, glow("ln-g3")) +
+          `<div class="lt-dmw" style="mask-image:url('${mask}')"><i></i></div>`,
+        cube: { x: 544, y: 397, base: 150, kind: "neon" },
       };
     },
   };

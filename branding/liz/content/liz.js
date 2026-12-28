@@ -4961,21 +4961,6 @@ Object.assign(LizBrowser, {
       if (!window.LizTemas) {
         Services.scriptloader.loadSubScript("chrome://branding/content/liz-temas.js", window);
       }
-      // um tema que nao vem no Liz (o Neon) pode morar no perfil: <perfil>/chrome/liz-neon.js
-      if (!window.LizTemas.THEMES.includes(tema)) {
-        try {
-          let d = Services.dirsvc.get("ProfD", Ci.nsIFile);
-          d.append("chrome");
-          let f = d.clone();
-          f.append("liz-neon.js");
-          if (f.exists()) {
-            Services.io.getProtocolHandler("resource").QueryInterface(Ci.nsIResProtocolHandler).setSubstitution("liz-perfil", Services.io.newFileURI(d));
-            Services.scriptloader.loadSubScript("resource://liz-perfil/liz-neon.js", window);
-          }
-        } catch (e) {
-          console.error("Liz: tema do perfil", e);
-        }
-      }
       if (!window.LizTemas.THEMES.includes(tema)) {
         tema = null;
       }

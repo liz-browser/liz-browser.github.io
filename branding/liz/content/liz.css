@@ -26,6 +26,11 @@
   --tab-hover-background-color: light-dark(rgba(124, 58, 237, 0.08), rgba(192, 132, 252, 0.12));
 }
 
+/* o fundo atras das abas e da pagina (a fresta em volta do site) segue a Cor do Liz, em vez do degrade roxo e laranja do Firefox */
+:root[liz]:not([lwtheme]) {
+  --toolbox-background-image: linear-gradient(96deg, color-mix(in srgb, var(--liz-space-color) 20%, transparent) 40%, color-mix(in srgb, var(--liz-space-color) 34%, transparent));
+}
+
 :root {
   --liz-space-color: #a855f7;
   --liz-logo: none;
@@ -2957,10 +2962,12 @@ tab.tabbrowser-tab[liz-folder-empty] { display: none !important; }
 .lt-neonliz .lt-an { animation: lt-glow 4s ease-in-out infinite; }
 .lt-neonliz .lt-br { transform-origin: center; animation: lt-turn 2s ease-in-out infinite; }
 .lt-neonliz .lt-pulse { transform-origin: center; animation: lt-starp 2.667s ease-in-out infinite; }
-.lt-neonliz .lt-cglow { left: 469px; top: 276px; width: 220px; height: 220px; border-radius: 50%; background: radial-gradient(closest-side, #a03bffaa, #a03bff33 60%, transparent); }
-.lt-neonliz .lt-dmw { left: 776px; top: 742px; width: 136px; height: 22px; overflow: hidden; mask-size: 100% 100%; }
-.lt-neonliz .lt-dmw > i { position: absolute; inset: 0 -100%; background: linear-gradient(90deg, transparent 42%, #e2a6ff 50%, transparent 58%); animation: lt-sheen 4s linear infinite; }
-.lt-neonliz:not([lt-dark]) .lt-dmw > i { background: linear-gradient(90deg, transparent 42%, #5a1fc0 50%, transparent 58%); }
+.lt-neonliz .ln-pc { position: absolute; overflow: visible; }
+.lt-neonliz .lt-cglow { width: 220px; height: 220px; border-radius: 50%; background: radial-gradient(closest-side, #a03bffaa, #a03bff33 60%, transparent); }
+.lt-neonliz .lt-dmw { left: 774.9px; top: 491.7px; width: 24.1px; height: 129px; overflow: hidden; mask-size: 100% 100%; }
+.lt-neonliz .lt-dmw > i { position: absolute; inset: -100% 0; background: linear-gradient(180deg, transparent 42%, #f0c8ff 50%, transparent 58%); animation: lt-sweepv 4s linear infinite; }
+.lt-neonliz:not([lt-dark]) .lt-dmw > i { background: linear-gradient(180deg, transparent 42%, #5a1fc0 50%, transparent 58%); }
+@keyframes lt-sweepv { from { transform: translateY(-70%); } to { transform: translateY(70%); } }
 /* Glitch: faixas de cor e grade (canvas a 12 quadros), cartoes holograficos e o cubo com aberracao de cor */
 #liz-empty-cube.lt-glitch { background: #fbfbfd; }
 #liz-empty-cube.lt-glitch[lt-dark] { background: #040406; }

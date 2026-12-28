@@ -5,19 +5,25 @@
 const RELEASES = [
   {
     v: '1.4.8', date: 'dezembro de 2026',
-    summary: 'Novidades em vídeo: cada novidade mostra onde fica, como ligar e o que muda. E os temas novos, para quem vem da 1.4.6.',
-    // os mesmos videos da 1.4.7: quem pula direto da 1.4.6 tambem ve os temas em movimento
+    summary: 'Cinco temas novos e leves: Vidro, Holo, Neon, Glitch e Y2K, no claro e no escuro. E novidades em vídeo.',
+    // o video dos temas novos (gravado no Liz de teste) e, para quem vem da 1.4.6, os da 1.4.7
     show: [
+      ['temas-novos', 'Vidro, Holo, Neon, Glitch e Y2K', 'Em Configurações › Aparência › Tema. Cada um tem a aba vazia animada e o cubo de verdade, no claro e no escuro, e para quando um site abre.'],
       ['tema-windows', 'Temas do Windows', 'Em Configurações › Aparência › Tema: Windows XP e Windows 98, no claro e no escuro. O XP traz a colina verde na aba vazia.'],
       ['tema-blocos', 'Blocos', 'Na aba vazia, uma janelinha retrô de carregando: bloquinhos coloridos caem e a barra pega cada um até 100%.'],
       ['tema-particulas', 'Partículas', 'Luzes que fogem do mouse e um cubo neon que solta faíscas a cada giro. Param quando um site abre.'],
       ['espaco-recolhido', 'Espaço recolhido', 'Clique no nome do espaço: só a aba aberta fica à vista, mesmo dentro de uma pasta, como no Zen.'],
     ],
     new: [
+      'Temas <b>Vidro</b>, <b>Holo</b>, <b>Neon</b>, <b>Glitch</b> e <b>Y2K</b> em Configurações › Aparência › Tema, cada um no claro e no escuro, com a barra lateral, as abas e os menus nas cores do tema',
+      'O tema <b>Neon</b> mostra na aba vazia o nome do espaço e quantas abas estão abertas',
       'Página de novidades com <b>vídeos gravados no próprio Liz</b> para cada novidade, no lugar das imagens paradas',
       'Tema <b>Blocos</b> renovado: na aba vazia, uma janelinha retrô de carregando com bloquinhos coloridos caindo até a barra chegar em 100%',
     ],
     better: [
+      'Os temas novos são leves: a animação só roda na aba vazia e para quando um site abre, a janela é minimizada ou se troca de aba',
+      'A borda em volta da página segue a <b>Cor do Liz</b> e as cores do tema, no lugar do degradê roxo e laranja que vinha do Firefox',
+      'A seção <b>Liz Labs</b> das Configurações tem o nome do Liz em todos os idiomas',
       'O topo da página de novidades fica alinhado com o resto em telas largas',
       'Uma versão sem cartões não mostra mais um quadro vazio',
       'O tema <b>Windows 2000</b> saiu, por ser quase igual ao 98. Quem usava passa sozinho para o 98',
