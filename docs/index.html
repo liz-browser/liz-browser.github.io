@@ -940,7 +940,7 @@ cd ../b/firefox
   }
  }
  const L = LOGO.flat();
- const icons = [["Cubo","logo-cubo.svg"],["Cubo LGBTQIAPN+","logo-pride.svg"],["Sapinho","icone-frog.svg"],["Gatinho","icone-cat.svg"],["Cachorrinho","icone-dog.svg"]];
+ const icons = [["Cubo","logo-cubo.svg"],["Cubo LGBTQIAPN+","logo-pride.svg"],["Sapinho","icone-frog.svg"],["Gatinho","icone-cat.svg"],["Cachorrinho","icone-dog.svg"], ...[["Progresso", "bandeira-progress.svg"], ["Lésbica", "bandeira-lesbian.svg"], ["Gay", "bandeira-gay.svg"], ["Bissexual", "bandeira-bi.svg"], ["Trans", "bandeira-trans.svg"], ["Pansexual", "bandeira-pan.svg"], ["Não binária", "bandeira-enby.svg"], ["Assexual", "bandeira-ace.svg"], ["Arromântica", "bandeira-aro.svg"], ["Intersexo", "bandeira-intersex.svg"], ["Gênero fluido", "bandeira-fluid.svg"], ["Agênero", "bandeira-agender.svg"], ["Gênero queer", "bandeira-genderqueer.svg"], ["Polissexual", "bandeira-poly.svg"], ["Demissexual", "bandeira-demi.svg"]]];
  document.getElementById("icons").innerHTML = icons.map(([n, f]) => '<figure><div class="g"><img src="assets/' + f + '" width="44" height="44" alt=""></div><figcaption>' + n + "</figcaption></figure>").join("");
  // ===== final cube: plays by itself until you grab it; drag a piece to turn its layer, drag the empty space to spin =====
  {

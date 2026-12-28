@@ -153,7 +153,7 @@
   display: none !important;
 }
 
-/* ------------------------------------------------------------------ cabecalho do espaco ("EspaÃ§o" com seta e "...") */
+/* ------------------------------------------------------------------ cabecalho do espaco ("Espaço" com seta e "...") */
 .liz-space-header {
   display: flex;
   align-items: center;
@@ -363,7 +363,7 @@ tab-group[liz-other-space] {
   background: #f59e0b;
 }
 
-/* ------------------------------------------------------------------ "âˆ’" pÃ´r aba em repouso */
+/* ------------------------------------------------------------------ "−" pôr aba em repouso */
 .liz-unload-button {
   display: none;
   width: 20px;
@@ -638,7 +638,7 @@ tab-group[liz-other-space] {
 }
 
 /* ================================================================== 1.2: barra lateral no estilo do Zen */
-/* linha do topo: â‹¯ | modo compacto | ... | voltar avancar recarregar */
+/* linha do topo: ⋯ | modo compacto | ... | voltar avancar recarregar */
 :root[liz-urlbar-sidebar] #vertical-tabs > #nav-bar {
   position: relative;
 }
@@ -663,7 +663,7 @@ tab-group[liz-other-space] {
 :root[liz-urlbar-sidebar] #vertical-tabs > #nav-bar #back-button {
   margin-inline-start: auto !important;
 }
-/* recolhida: tudo em coluna, com o botao de expandir logo abaixo do â‹¯ */
+/* recolhida: tudo em coluna, com o botao de expandir logo abaixo do ⋯ */
 :root[liz-urlbar-sidebar] sidebar-main:not([expanded]) #vertical-tabs > #nav-bar > #PanelUI-button {
   position: static;
   order: -2;
@@ -1189,7 +1189,7 @@ tab-group[liz-other-space] {
   text-align: center;
 }
 
-/* ================================================================== 1.2.5: rodape como no Zen (Biblioteca Ã  esquerda, "+" Ã  direita) */
+/* ================================================================== 1.2.5: rodape como no Zen (Biblioteca à esquerda, "+" à direita) */
 .liz-space-footer {
   justify-content: space-between !important;
   align-items: center;
@@ -1403,7 +1403,7 @@ tab.tabbrowser-tab[liz-glance] {
   flex: 0 1 auto;
 }
 .liz-pal-u::before {
-  content: "â€” ";
+  content: "— ";
   opacity: 0.6;
 }
 .liz-pal-kind {
