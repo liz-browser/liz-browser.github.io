@@ -2036,10 +2036,10 @@ tab.tabbrowser-tab[liz-folder-empty] { display: none !important; }
 #tabbrowser-tabs[expanded] .liz-space-header .liz-chev {
   display: none;
 }
-#tabbrowser-tabs[expanded] .liz-space-header:is(:hover, [menu-open], [collapsed]) .liz-chev {
+#tabbrowser-tabs[expanded] .liz-space-header:is([haspinned]:is(:hover, [menu-open]), [collapsed]) .liz-chev {
   display: inline-flex;
 }
-#tabbrowser-tabs[expanded] .liz-space-header:is(:hover, [menu-open], [collapsed]) #liz-space-icon {
+#tabbrowser-tabs[expanded] .liz-space-header:is([haspinned]:is(:hover, [menu-open]), [collapsed]) #liz-space-icon {
   display: none;
 }
 #tabbrowser-tabs[expanded] .liz-space-header #liz-space-more {
@@ -2278,3 +2278,15 @@ tab.tabbrowser-tab[liz-folder-empty] { display: none !important; }
 .liz-account-item[data-identity-color="liz"] { --c: var(--liz-space-color); }
 .liz-account-item::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--c); margin-inline: 4px 10px; flex: none; }
 .liz-account-item.cur { font-weight: 600; }
+
+/* 1.4.6: clicar no cabecalho do espaco recolhe as pastas e as abas fixas do espaco, como no Zen */
+#tabbrowser-tabs[expanded] .liz-space-header { cursor: pointer; }
+:root[liz-space-folded] #tabbrowser-tabs .tabbrowser-tab[liz-space-pin]:not([selected]) {
+  display: none !important;
+}
+:root:not([liz-space-folded]) #tabbrowser-tabs .tabbrowser-tab[liz-space-pin] {
+  animation: liz-fold-in 0.22s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root:not([liz-space-folded]) #tabbrowser-tabs .tabbrowser-tab[liz-space-pin] { animation: none; }
+}

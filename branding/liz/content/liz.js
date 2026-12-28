@@ -20,7 +20,7 @@
 /* global gBrowser, gBrowserInit, SessionStore, Services, PrivateBrowsingUtils, openPreferences, MozXULElement */
 
 var LizBrowser = {
-  VERSION: "1.4.5",
+  VERSION: "1.4.6",
   NOTES_URL: "chrome://branding/content/liz-notes.html",
   UPDATES_FOLDER: "Liz Browser Updates",
   // [titulo, endereco, cor do icone provisorio] (o icone de verdade aparece quando a aba carrega)
@@ -786,12 +786,26 @@ var LizBrowser = {
       this.el("html:button", { id: "liz-space-more", class: "liz-btn", title: "Opções do espaço", onclick: e => this.toggleMenu("liz-space-menu", () => this.openSpaceMenu(e.currentTarget)) },
         this.el("html:img", { src: this.pxIcon("dots", "#d8b4fe") }))
     );
+    // como no Zen: clicar no cabecalho do espaco recolhe (ou abre) as pastas e as abas fixas do espaco
+    header.addEventListener("click", e => {
+      if (e.button !== 0 || e.detail > 1 || e.target.closest("#liz-space-more, #liz-space-chev, input")) {
+        return;
+      }
+      this.toggleAllFolders();
+    });
     header.addEventListener("contextmenu", e => {
       e.preventDefault();
       e.stopPropagation();
       this.openSpaceMenu(e.currentTarget, e);
     });
     tabsEl.insertBefore(header, scroll);
+    let refold = () => {
+      clearTimeout(this._refold);
+      this._refold = setTimeout(() => this.applyFold(), 150);
+    };
+    for (let ev of ["TabOpen", "TabClose", "TabGrouped", "TabUngrouped", "TabSelect", "TabAttrModified"]) {
+      gBrowser.tabContainer.addEventListener(ev, refold);
+    }
 
     // trocador de espacos no rodape (como os icones do Zen)
     let footer = this.el("html:div", { id: "liz-space-footer", class: "liz-space-footer" });
@@ -1997,7 +2011,10 @@ var LizBrowser = {
     document.documentElement.toggleAttribute("liz-space-folded", folded);
     document.getElementById("liz-space-header")?.toggleAttribute("collapsed", folded);
     let chev = document.getElementById("liz-space-chev");
-    chev?.setAttribute("title", folded ? "Mostrar as pastas do espaço" : "Esconder as pastas do espaço");
+    chev?.setAttribute("title", folded ? "Mostrar as pastas e abas fixas do espaço" : "Recolher as pastas e abas fixas do espaço");
+    // a setinha so aparece ao passar o mouse se houver pasta ou aba fixa no espaco (como no Zen)
+    let has = gBrowser.visibleTabs.some(t => !t.pinned && (t.group || t.hasAttribute("liz-space-pin")));
+    document.getElementById("liz-space-header")?.toggleAttribute("haspinned", has);
   },
 
   renderSpaceUI() {
