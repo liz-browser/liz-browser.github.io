@@ -122,7 +122,42 @@
     main.wrap .show { margin-top: 0; aspect-ratio: auto; padding: 7% 0 7% 7%; }
     main.wrap .show :is(img, video) { border-radius: 14px 0 0 14px; }
     h1 { font-size: clamp(44px, 4.6vw, 70px); }
-  }</style>
+  }
+  /* ================= 1.4.6: no formato da pagina de boas-vindas do Zen ================= */
+  /* titulo grande, cartoes das novidades a esquerda e o video de cada uma a direita; tudo entra em sequencia */
+  main { padding: 40px 0 40px; }
+  .hero { max-width: 640px; }
+  .hero h1 { font-size: clamp(44px, 5.6vw, 76px); }
+  .hero .lede { color: var(--muted); max-width: 560px; margin-top: 12px; }
+  .tour { display: grid; grid-template-columns: minmax(260px, 380px) 1fr; gap: 40px; align-items: start; margin-top: 34px; }
+  .tour + .tour { margin-top: 0; }
+  .feats { display: flex; flex-direction: column; gap: 6px; }
+  .feat { appearance: none; border: 0; text-align: left; font: inherit; color: inherit; cursor: pointer; padding: 16px 20px; border-radius: 16px; background: transparent;
+    transition: background .3s var(--ease), transform .3s var(--ease); }
+  .feat:hover { background: color-mix(in srgb, var(--fg) 4%, transparent); }
+  .feat.on { background: color-mix(in srgb, var(--fg) 8%, transparent); }
+  .feat b { display: block; font-size: 23px; font-weight: 700; letter-spacing: -.3px; line-height: 1.25; }
+  .feat span { display: block; margin-top: 4px; color: var(--muted); font-size: 15px; line-height: 1.5; }
+  .feat.on span { color: var(--fg); }
+  .stage { position: relative; border-radius: 26px; overflow: hidden; aspect-ratio: 16 / 10.4; padding: 5.5%;
+    background: radial-gradient(60% 80% at 15% 20%, #c084fc 0%, transparent 60%), radial-gradient(55% 70% at 85% 25%, #ec4899 0%, transparent 60%),
+      radial-gradient(70% 90% at 50% 110%, #4f46e5 0%, transparent 65%), linear-gradient(135deg, #3b0764, #1e1033);
+    box-shadow: 0 30px 80px rgba(10, 0, 30, .35); }
+  .stage::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .18;
+    background-image: radial-gradient(rgba(255,255,255,.6) 1px, transparent 1px); background-size: 4px 4px; mix-blend-mode: overlay; }
+  .stage video { position: absolute; inset: 5.5%; width: 89%; height: 89%; object-fit: contain; border-radius: 12px; z-index: 1;
+    opacity: 0; transform: scale(.97); transition: opacity .5s var(--ease), transform .7s var(--ease); }
+  .stage video.on { opacity: 1; transform: none; }
+  h2.sec { margin: 90px 0 6px; font-size: clamp(30px, 3.6vw, 44px); font-weight: 720; letter-spacing: -1px; }
+  p.sec { margin: 0; color: var(--muted); max-width: 560px; }
+  .changes { margin-top: 26px; }
+  .changes .items { columns: 2 340px; column-gap: 40px; max-width: none; }
+  .changes .items li { break-inside: avoid; }
+  /* entrada em sequencia, como no Zen */
+  .rise { opacity: 0; transform: translateY(18px); }
+  .rise.in { opacity: 1; transform: none; transition: opacity .7s var(--ease), transform .8s var(--ease); transition-delay: var(--d, 0s); }
+  @media (max-width: 900px) { .tour { grid-template-columns: 1fr; } .stage { order: -1; } }
+  @media (min-width: 1100px) { main.wrap { display: block; min-height: 0; width: min(1240px, 100% - 72px); padding-block: 30px 40px; } }</style>
 </head>
 <body>
 <div id="splash" hidden>
@@ -146,24 +181,34 @@
     </nav>
   </div>
   <main class="wrap">
-   <div class="txt">
-    <h1>Novidades do Liz <span class="v" id="ver"></span>!</h1>
-    <div class="date" id="date"></div>
-    <p class="lede" id="lede"></p>
-    <ul class="items" id="items"></ul>
-    <div class="actions">
-      <a class="btn light" id="full" href="https://liz-browser.github.io/patchnotes.html" target="_blank">Ler todas as novidades
-        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
-      <button class="btn dark" id="older-btn">
-        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"/><path d="M8 4.5V8l2.5 1.5"/></svg>Versões anteriores</button>
-      <span class="icons">
-        <a href="https://github.com/liz-browser/liz-browser.github.io" target="_blank" title="Liz no GitHub"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></a>
-        <a href="https://liz-browser.github.io/" target="_blank" title="Site do Liz"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="6.3"/><path d="M1.8 8h12.4M8 1.7c2 2 2 10.6 0 12.6M8 1.7c-2 2-2 10.6 0 12.6"/></svg></a>
-      </span>
+    <div class="hero">
+      <h1 class="rise">Novidades do Liz <span class="v" id="ver"></span>!</h1>
+      <p class="lede rise" id="lede"></p>
     </div>
-    <div class="older" id="older"></div>
-   </div>
-    <div class="show" id="show"><video autoplay loop muted playsinline poster="chrome://branding/content/liz-notes-print.png" src="chrome://branding/content/liz-notes-demo.webm" aria-label="O que mudou no Liz, em movimento"></video></div>
+    <div class="tour" id="tour-new">
+      <div class="feats" id="feats-new"></div>
+      <div class="stage rise" id="stage-new"></div>
+    </div>
+
+    <h2 class="sec rise" id="changes-title">Tudo o que mudou</h2>
+    <p class="sec date rise" id="date"></p>
+    <div class="changes rise">
+      <ul class="items" id="items"></ul>
+      <div class="actions">
+        <a class="btn light" id="full" href="https://liz-browser.github.io/patchnotes.html" target="_blank">Ler todas as novidades
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+        <button class="btn dark" id="older-btn">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"/><path d="M8 4.5V8l2.5 1.5"/></svg>Versões anteriores</button>
+      </div>
+      <div class="older" id="older"></div>
+    </div>
+
+    <h2 class="sec rise">Para começar</h2>
+    <p class="sec rise">O Liz é feito para você se organizar sem esforço. Estes são os recursos que mais ajudam no dia a dia.</p>
+    <div class="tour" id="tour-guide">
+      <div class="feats" id="feats-guide"></div>
+      <div class="stage rise" id="stage-guide"></div>
+    </div>
   </main>
   <footer class="band">
     <div class="wrap">

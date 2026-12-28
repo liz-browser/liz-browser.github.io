@@ -4,6 +4,29 @@
 // ================= conteudo =================
 const RELEASES = [
   {
+    v: '1.4.6', date: 'dezembro de 2026',
+    summary: 'Cubos com as bandeiras da comunidade, barra de favoritos como a do Zen e uma página de senhas com a cara do Liz.',
+    // cartoes com video, como na pagina de boas-vindas do Zen (videos gravados no proprio Liz: scripts/local/gravar-tour.js)
+    show: [
+      ['bandeiras', 'Cubos das bandeiras', '15 cubos novos com as bandeiras da comunidade LGBTQIAPN+, em Configurações › Aparência › Mais ícones e na introdução.'],
+      ['favoritos', 'Favoritos como no Zen', 'A barra de favoritos fica escondida no topo e desce junto com os botões da janela quando o mouse chega lá.'],
+      ['senhas', 'Senhas com a cara do Liz', 'A página de senhas ganhou cartões arredondados, busca em pílula e o roxo do Liz.'],
+      ['introducao', 'Ícone na primeira abertura', 'A introdução mostra todos os ícones e bandeiras, e a escolha vale também para a barra de tarefas.'],
+    ],
+    new: [
+      '<b>Cubos das bandeiras</b>: Progresso, Lésbica, Gay, Bissexual, Trans, Pansexual, Não binária, Assexual, Arromântica, Intersexo, Gênero fluido, Agênero, Gênero queer, Polissexual e Demissexual',
+      'As bandeiras ficam em <b>Configurações › Aparência › Mais ícones</b>, numa seção própria abaixo de "Normais", e na introdução',
+      '<b>Barra de favoritos como no Zen</b>: escondida no topo, desce com minimizar, restaurar e fechar ao passar o mouse',
+      'Página de <b>senhas</b> com o visual do Liz',
+    ],
+    better: [
+      'Com a barra de favoritos ligada, os botões da janela <b>não cobrem mais os favoritos</b>, e a faixa do topo fica na cor do tema',
+      'A opção de trocar o ícone em Configurações › Aparência não some mais depois de reinstalar o Liz',
+      'Página de novidades no formato da página de boas-vindas do Zen, com um vídeo para cada novidade',
+    ],
+    fix: [],
+  },
+  {
     v: '1.4.5', date: 'dezembro de 2026',
     summary: 'Barra lateral do Zen com abas fixas por espaço, tudo descarregado ao abrir, tradução de páginas e o novo cubo animado.',
     new: [
@@ -215,6 +238,14 @@ const SPOT = [
   { v: '1.3.3', demo: 'horiz', title: 'Abas horizontais numa fileira', text: 'Todos os botões da barra de abas lado a lado, como nos outros navegadores.' },
 ];
 
+// secao "Para comecar": os recursos que a pagina de boas-vindas do Zen apresenta, no Liz
+const GUIDE = [
+  ['espacos', 'Espaços', 'Separe as abas de cada parte da sua vida em espaços com cor própria e troque entre eles com Ctrl+Alt+← →.'],
+  ['compacto', 'Modo compacto', 'A barra lateral some e a página ocupa a tela toda. Ela volta quando o mouse chega na borda. Ctrl+Alt+C.'],
+  ['espiada', 'Espiada', 'Alt+clique num link abre a página num cartão por cima da atual, sem perder o que você estava lendo.'],
+  ['dividida', 'Tela dividida', 'Duas abas lado a lado para comparar ou trabalhar nas duas. Menu do Liz › Tela dividida com a próxima aba.'],
+];
+
 const FEATURES = [
   ['spaces', 'Espaços', 'Alt+1…9 ou Ctrl+Alt+← → para trocar; solte uma aba no quadradinho para mudá-la de espaço.'],
   ['star', 'Essenciais', 'Sites em blocos no topo, iguais em todos os espaços.'],
@@ -359,31 +390,64 @@ function tick() {
 LizCubeAnim.mount($('#brand-cube'), { algs: reduced ? [] : LizCubeAnim.FULL });
 // cubo decorativo no rodape, como o do Liz
 CUBE.forEach((c, k) => { const i = document.createElement('i'); i.style.left = (k % 3) * 35 + '%'; i.style.top = Math.floor(k / 3) * 35 + '%'; i.style.opacity = .35 + (k % 4) * .18; $('#deco').append(i); });
+// cartoes com video (como na pagina de boas-vindas do Zen): clicar troca o video da direita
+function tour(feats, stage, list) {
+  feats.textContent = ''; stage.textContent = '';
+  const cards = [], vids = [];
+  const pick = (k) => {
+    cards.forEach((c, j) => c.classList.toggle('on', j === k));
+    vids.forEach((v, j) => {
+      v.classList.toggle('on', j === k);
+      if (j === k) { v.currentTime = 0; v.play().catch(() => {}); } else v.pause();
+    });
+  };
+  list.forEach(([key, title, text], k) => {
+    const c = h(`<button class="feat rise"><b></b><span></span></button>`);
+    c.querySelector('b').textContent = title; c.querySelector('span').textContent = text;
+    c.addEventListener('click', () => pick(k));
+    feats.append(c); cards.push(c);
+    const v = document.createElement('video');
+    v.muted = true; v.loop = true; v.playsInline = true; v.preload = k ? 'metadata' : 'auto';
+    v.src = `chrome://branding/content/liz-notes-${key}.webm`;
+    v.setAttribute('aria-label', title);
+    stage.append(v); vids.push(v);
+  });
+  pick(0);
+}
 function showRelease(r) {
-  $('#ver').textContent = r.v;
-  $('#date').textContent = r.date;
-  $('#lede').textContent = r.summary;
+  $('#ver').textContent = CUR.v;
+  $('#lede').textContent = CUR.summary;
+  $('#changes-title').textContent = r === CUR ? 'Tudo o que mudou' : 'O que mudou na ' + r.v;
+  $('#date').textContent = r.v + ' · ' + r.date;
   const list = [...r.new, ...r.better, ...r.fix];
   $('#items').replaceChildren(frag(list.map((t) => `<li>${t}</li>`).join('')));
   $('#full').href = 'https://liz-browser.github.io/patchnotes.html#v' + r.v;
   $('#older').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.textContent === r.v));
-  document.title = 'Novidades do Liz Browser ' + r.v;
+  document.title = 'Novidades do Liz Browser ' + CUR.v;
 }
 RELEASES.forEach((r) => {
   const b = h(`<button>${r.v}</button>`);
-  b.addEventListener('click', () => { showRelease(r); scrollTo({ top: 0, behavior: 'smooth' }); });
+  b.addEventListener('click', () => { showRelease(r); $('#changes-title').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
   $('#older').append(b);
 });
 $('#older-btn').addEventListener('click', () => $('#older').classList.toggle('open'));
-const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .08 });
-
+// entrada em sequencia: o que esta na tela aparece um depois do outro; o resto, ao rolar ate ele
+const io = new IntersectionObserver((es) => {
+  let k = 0;
+  es.forEach((e) => { if (e.isIntersecting) { e.target.style.setProperty('--d', (k++ * .09) + 's'); e.target.classList.add('in'); io.unobserve(e.target); } });
+}, { threshold: .06 });
 // ================= abertura (so quando acabou de atualizar) =================
 const splash = $('#splash');
 let started = false;
 function startPage() {
   if (started) return; started = true;
   showRelease(CUR);
-  io.observe($('#show'));
+  if (CUR.show) tour($('#feats-new'), $('#stage-new'), CUR.show); else $('#tour-new').hidden = true;
+  tour($('#feats-guide'), $('#stage-guide'), GUIDE);
+  // o video entra primeiro, depois o titulo, o texto e os cartoes, como no Zen
+  const first = [$('#stage-new'), ...document.querySelectorAll('.hero .rise'), ...$('#feats-new').children];
+  first.forEach((el, k) => { el.style.setProperty('--d', (k === 0 ? 0 : .25 + k * .12) + 's'); requestAnimationFrame(() => el.classList.add('in')); });
+  document.querySelectorAll('.rise:not(.in)').forEach((el) => { if (!first.includes(el)) io.observe(el); });
 }
 let splashAnim = null;
 function playSplash() {

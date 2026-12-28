@@ -26,5 +26,12 @@ browser.jar:
   content/branding/liz-notes.js
   content/branding/liz-cube.js
   content/branding/liz-notes-print.png
-  content/branding/liz-notes-demo.webm
+  content/branding/liz-notes-bandeiras.webm
+  content/branding/liz-notes-favoritos.webm
+  content/branding/liz-notes-senhas.webm
+  content/branding/liz-notes-introducao.webm
+  content/branding/liz-notes-espacos.webm
+  content/branding/liz-notes-compacto.webm
+  content/branding/liz-notes-espiada.webm
+  content/branding/liz-notes-dividida.webm
   content/branding/LizSync.sys.mjs
