@@ -2636,6 +2636,7 @@ var LizBrowser = {
     this.safe("startUnloaded", () => this.startUnloaded());
     this.safe("accounts", () => this.initAccounts());
     this.safe("emptyCube", () => this.initEmptyCube());
+    this.safe("retro", () => this.initRetro());
     this.safe("pinnedOnDemand", () => Services.prefs.setBoolPref("browser.sessionstore.restore_pinned_tabs_on_demand", true));
     this.safe("dropNewsSpace", () => this.dropNewsSpace());
     this.safe("folderKeeper", () => this.initFolderKeeper());
@@ -4936,5 +4937,39 @@ Object.assign(LizBrowser, {
     this._empty.anim?.stop();
     this._empty.box.remove();
     this._empty = null;
+  },
+});
+
+// ------------------------------------------------------------------ tema retro (Windows XP, 2000 e 98) e imagem da aba vazia
+Object.assign(LizBrowser, {
+  initRetro() {
+    let root = document.documentElement;
+    let dark = window.matchMedia("(prefers-color-scheme: dark)");
+    let apply = () => {
+      let t = Services.prefs.getStringPref("liz.ui.retro", "");
+      if (["xp", "2000", "98"].includes(t)) {
+        root.setAttribute("liz-retro", t);
+      } else {
+        root.removeAttribute("liz-retro");
+      }
+      root.toggleAttribute("liz-retro-dark", dark.matches);
+      let img = Services.prefs.getStringPref("liz.ui.emptyBg", "");
+      if (/^file:/.test(img)) {
+        root.style.setProperty("--liz-empty-bg", `url("${img.replace(/"/g, "%22")}")`);
+        root.setAttribute("liz-empty-img", "");
+      } else {
+        root.style.removeProperty("--liz-empty-bg");
+        root.removeAttribute("liz-empty-img");
+      }
+    };
+    apply();
+    let obs = () => apply();
+    Services.prefs.addObserver("liz.ui.retro", obs);
+    Services.prefs.addObserver("liz.ui.emptyBg", obs);
+    dark.addEventListener("change", obs);
+    window.addEventListener("unload", () => {
+      Services.prefs.removeObserver("liz.ui.retro", obs);
+      Services.prefs.removeObserver("liz.ui.emptyBg", obs);
+    }, { once: true });
   },
 });

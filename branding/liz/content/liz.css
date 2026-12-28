@@ -2319,3 +2319,248 @@ tab.tabbrowser-tab[liz-folder-empty] { display: none !important; }
 }
 #liz-empty-cube > canvas { width: 120px; height: 120px; opacity: 0.9; }
 #liz-empty-cube > img { width: 96px; height: 96px; opacity: 0.85; image-rendering: pixelated; }
+
+/* ================================================================== temas retro: Windows XP, 2000 e 98 (desenho proprio, so CSS) */
+/* :root[liz-retro="xp" | "2000" | "98"] */
+:root[liz-retro] {
+  --r-face: #D4D0C8;
+  --r-hi: #FFFFFF;
+  --r-lo: #808080;
+  --r-dk: #404040;
+  --r-text: #000;
+  --r-sel: #0A246A;
+  --r-title: linear-gradient(90deg, #0A246A, #A6CAF0);
+  --r-desk: #3A6EA5;
+  --r-font: Tahoma, "Segoe UI", sans-serif;
+  --liz-space-color: #0A246A !important;
+  --liz-radius: 0px !important;
+  font-family: var(--r-font) !important;
+}
+:root[liz-retro="98"] {
+  --r-face: #C0C0C0;
+  --r-dk: #000;
+  --r-sel: #000080;
+  --r-title: linear-gradient(90deg, #000080, #1084D0);
+  --r-desk: #008080;
+  --r-font: "Microsoft Sans Serif", "MS Sans Serif", Tahoma, sans-serif;
+  --liz-space-color: #000080 !important;
+}
+:root[liz-retro="xp"] {
+  --r-face: #ECE9D8;
+  --r-sel: #316AC5;
+  --r-title: linear-gradient(180deg, #0997FF 0%, #0053EE 9%, #0050EE 40%, #0066FF 86%, #005BFF 93%, #003DD7 100%);
+  --r-font: Tahoma, "Segoe UI", sans-serif;
+  --liz-space-color: #316AC5 !important;
+  --liz-radius: 6px !important;
+}
+
+/* fundo da janela: a "area de trabalho" */
+:root[liz-retro] body,
+:root[liz-retro] #vertical-tabs,
+:root[liz-retro] #navigator-toolbox {
+  background: var(--r-face) !important;
+  color: var(--r-text) !important;
+}
+:root[liz-retro="xp"] body,
+:root[liz-retro="xp"] #vertical-tabs,
+:root[liz-retro="xp"] #navigator-toolbox {
+  /* painel de tarefas do Explorer do XP */
+  background: linear-gradient(180deg, #7BA2E7, #6375D6) !important;
+  color: #fff !important;
+}
+:root[liz-retro] #vertical-tabs,
+:root[liz-retro] #navigator-toolbox {
+  --toolbarbutton-icon-fill: var(--r-text);
+  --toolbar-color: var(--r-text);
+  --toolbar-field-color: #000;
+}
+:root[liz-retro="xp"] #vertical-tabs,
+:root[liz-retro="xp"] #navigator-toolbox {
+  --toolbarbutton-icon-fill: #fff;
+  --toolbar-color: #fff;
+}
+
+/* a pagina vira uma janela */
+:root[liz-retro] #tabbrowser-tabbox {
+  border-radius: 0 !important;
+  border: 2px solid !important;
+  border-color: var(--r-hi) var(--r-dk) var(--r-dk) var(--r-hi) !important;
+  box-shadow: inset -1px -1px 0 var(--r-lo), inset 1px 1px 0 var(--r-face) !important;
+}
+:root[liz-retro="xp"] #tabbrowser-tabbox {
+  border: 3px solid #0831D9 !important;
+  border-radius: 8px 8px 0 0 !important;
+  box-shadow: 0 0 0 1px #001EA0, 4px 6px 14px #0006 !important;
+}
+
+/* cabecalho do espaco = barra de titulo */
+:root[liz-retro] #liz-space-header {
+  background: var(--r-title) !important;
+  color: #fff !important;
+  font-weight: 700 !important;
+  border-radius: 0 !important;
+  margin-inline: 4px !important;
+  min-height: 24px;
+}
+:root[liz-retro="xp"] #liz-space-header {
+  border-radius: 7px 7px 0 0 !important;
+  font-family: "Trebuchet MS", Tahoma, sans-serif !important;
+  text-shadow: 1px 1px 0 #0A1A7A;
+}
+:root[liz-retro] #liz-space-header * { color: #fff !important; }
+
+/* abas = botoes com relevo */
+:root[liz-retro] #tabbrowser-tabs .tabbrowser-tab .tab-background {
+  border-radius: 0 !important;
+  background: var(--r-face) !important;
+  border: 0 !important;
+  box-shadow: inset -1px -1px 0 var(--r-dk), inset 1px 1px 0 var(--r-hi), inset -2px -2px 0 var(--r-lo) !important;
+  outline: none !important;
+}
+:root[liz-retro] #tabbrowser-tabs .tabbrowser-tab[selected] .tab-background {
+  background: repeating-conic-gradient(var(--r-hi) 0 25%, var(--r-face) 0 50%) 0 0 / 2px 2px !important;
+  box-shadow: inset 1px 1px 0 var(--r-dk), inset -1px -1px 0 var(--r-hi), inset 2px 2px 0 var(--r-lo) !important;
+}
+:root[liz-retro] #tabbrowser-tabs .tab-label,
+:root[liz-retro] #tabbrowser-tabs .tab-group-label,
+:root[liz-retro] #tabbrowser-tabs .tab-close-button {
+  color: var(--r-text) !important;
+  font-family: var(--r-font) !important;
+}
+:root[liz-retro] #tabbrowser-tabs .tabbrowser-tab[selected] .tab-label { font-weight: 700 !important; }
+/* XP: abas como os botoes da barra de tarefas */
+:root[liz-retro="xp"] #tabbrowser-tabs .tabbrowser-tab .tab-background {
+  border-radius: 3px !important;
+  background: linear-gradient(180deg, #5C8DF4, #3C81F3 10%, #3C81F3 90%, #2B68D8) !important;
+  box-shadow: inset 0 0 0 1px #1E4FB8, inset 1px 1px 0 #8FB3F8 !important;
+}
+:root[liz-retro="xp"] #tabbrowser-tabs .tabbrowser-tab[selected] .tab-background {
+  background: linear-gradient(180deg, #1A43A8, #1E52B7 12%, #1E52B7) !important;
+  box-shadow: inset 0 0 0 1px #10307A, inset 1px 1px 2px #0A246A !important;
+}
+:root[liz-retro="xp"] #tabbrowser-tabs .tab-label,
+:root[liz-retro="xp"] #tabbrowser-tabs .tab-group-label,
+:root[liz-retro="xp"] #tabbrowser-tabs .tab-close-button { color: #fff !important; }
+
+/* Essenciais */
+:root[liz-retro] #pinned-tabs-container .tabbrowser-tab .tab-background {
+  background: var(--r-face) !important;
+}
+:root[liz-retro="xp"] #pinned-tabs-container .tabbrowser-tab .tab-background {
+  background: linear-gradient(180deg, #fff, #D6DFF7) !important;
+  box-shadow: inset 0 0 0 1px #fff, 0 0 0 1px #5A7EDC !important;
+}
+
+/* barra de endereco = campo de texto afundado */
+:root[liz-retro] #urlbar-background {
+  border-radius: 0 !important;
+  background: #fff !important;
+  border: 0 !important;
+  box-shadow: inset 1px 1px 0 var(--r-lo), inset -1px -1px 0 var(--r-hi), inset 2px 2px 0 var(--r-dk), inset -2px -2px 0 var(--r-face) !important;
+  outline: none !important;
+}
+:root[liz-retro="xp"] #urlbar-background { box-shadow: inset 0 0 0 1px #7F9DB9 !important; }
+:root[liz-retro] #urlbar-input { color: #000 !important; font-family: var(--r-font) !important; }
+
+/* botao de conta e rodape */
+:root[liz-retro] #liz-account-switch {
+  border-radius: 0 !important;
+  background: var(--r-face) !important;
+  color: var(--r-text) !important;
+  border: 0 !important;
+  box-shadow: inset -1px -1px 0 var(--r-dk), inset 1px 1px 0 var(--r-hi), inset -2px -2px 0 var(--r-lo) !important;
+}
+:root[liz-retro] #liz-account-switch * { color: var(--r-text) !important; }
+:root[liz-retro="xp"] #liz-account-switch {
+  border-radius: 3px !important;
+  background: linear-gradient(180deg, #fff, #ECE9D8) !important;
+  box-shadow: inset 0 0 0 1px #003C74 !important;
+}
+
+/* barra de favoritos */
+:root[liz-retro] #PersonalToolbar { background: var(--r-face) !important; color: var(--r-text) !important; }
+
+/* menus */
+:root[liz-retro] menupopup, :root[liz-retro] panel {
+  --panel-background: var(--r-face);
+  --panel-color: var(--r-text);
+  --panel-border-color: var(--r-dk);
+  --panel-border-radius: 0px;
+  --panel-shadow: 2px 2px 0 #0006;
+  font-family: var(--r-font);
+}
+:root[liz-retro="xp"] menupopup { --panel-background: #fff; --panel-border-color: #ACA899; }
+:root[liz-retro] menupopup > menuitem[_moz-menuactive],
+:root[liz-retro] menupopup > menu[_moz-menuactive] {
+  background-color: var(--r-sel) !important;
+  color: #fff !important;
+  border-radius: 0 !important;
+}
+
+/* aba vazia: a area de trabalho de cada um, com o cubo */
+:root[liz-retro] #liz-empty-cube { background: var(--r-desk); }
+:root[liz-retro="xp"] #liz-empty-cube {
+  /* ceu e morro proprios, no clima do XP (nao e a foto original) */
+  background:
+    radial-gradient(140% 60% at 30% 108%, #4C9A2A 0 48%, transparent 48.4%),
+    radial-gradient(120% 50% at 85% 112%, #3D8A22 0 50%, transparent 50.4%),
+    radial-gradient(60px 22px at 22% 22%, #ffffffcc, transparent 70%),
+    radial-gradient(120px 30px at 70% 16%, #ffffffaa, transparent 70%),
+    linear-gradient(180deg, #2F6FD6, #6FA8EC 55%, #B8D6F6 80%);
+}
+
+/* reforcos: campo de endereco, icones e textos da barra lateral */
+:root[liz-retro] #urlbar { --toolbar-field-background-color: #fff; --toolbar-field-focus-background-color: #fff; --toolbar-field-color: #000; --toolbar-field-focus-color: #000; color: #000 !important; }
+:root[liz-retro] #urlbar #urlbar-background, :root[liz-retro] #urlbar > .urlbar-background {
+  border-radius: 0 !important; background: #fff !important; border: 0 !important; outline: none !important;
+  box-shadow: inset 1px 1px 0 var(--r-lo), inset -1px -1px 0 var(--r-hi), inset 2px 2px 0 var(--r-dk), inset -2px -2px 0 var(--r-face) !important;
+}
+:root[liz-retro="xp"] #urlbar #urlbar-background, :root[liz-retro="xp"] #urlbar > .urlbar-background { box-shadow: inset 0 0 0 1px #7F9DB9 !important; border-radius: 2px !important; }
+:root[liz-retro] #urlbar :is(.urlbar-input, #urlbar-input)::placeholder { color: #6d6d6d !important; opacity: 1 !important; }
+:root[liz-retro] #urlbar .urlbar-icon, :root[liz-retro] #urlbar image { fill: #000 !important; }
+:root[liz-retro] #vertical-tabs :is(toolbarbutton, .liz-btn, #liz-clear-button, .tabs-newtab-button, .toolbarbutton-text) { color: var(--r-text) !important; fill: var(--r-text) !important; opacity: 1 !important; }
+:root[liz-retro] #vertical-tabs toolbarbutton :is(.toolbarbutton-icon, image) { fill: var(--r-text) !important; color: var(--r-text) !important; opacity: 1 !important; }
+:root[liz-retro="xp"] #vertical-tabs :is(toolbarbutton, .liz-btn, #liz-clear-button, .tabs-newtab-button, .toolbarbutton-text),
+:root[liz-retro="xp"] #vertical-tabs toolbarbutton :is(.toolbarbutton-icon, image) { color: #fff !important; fill: #fff !important; }
+:root[liz-retro] #vertical-tabs toolbarbutton[disabled] :is(.toolbarbutton-icon, image) { opacity: .45 !important; }
+:root[liz-retro] #tabbrowser-tabs .tab-group-label { font-weight: 700 !important; }
+:root[liz-retro] #vertical-tabs toolbarbutton:not([disabled]):hover > :is(.toolbarbutton-icon, .toolbarbutton-badge-stack) { background: var(--r-face) !important; border-radius: 0 !important; box-shadow: inset -1px -1px 0 var(--r-dk), inset 1px 1px 0 var(--r-hi) !important; }
+
+/* ------------------------------------------------------------------ modo escuro dos temas retro */
+:root[liz-retro][liz-retro-dark] {
+  --r-face: #2E2C29; --r-hi: #5E5A54; --r-lo: #1B1A18; --r-dk: #0B0A09; --r-text: #E6E2DA;
+  --r-sel: #3A5A8C; --r-title: linear-gradient(90deg, #0A1A3A, #4A6A90); --r-desk: #1D3552;
+}
+:root[liz-retro="98"][liz-retro-dark] {
+  --r-face: #2B2B2B; --r-hi: #5A5A5A; --r-lo: #1A1A1A; --r-dk: #000; --r-text: #E0E0E0;
+  --r-sel: #1A3A8A; --r-title: linear-gradient(90deg, #000040, #0A4A8A); --r-desk: #004040;
+}
+:root[liz-retro="xp"][liz-retro-dark] { --r-face: #23263A; --r-sel: #2B4C9A; --r-title: linear-gradient(180deg, #2A4E9E 0%, #12317F 9%, #0F2C78 40%, #163C96 86%, #12317F 93%, #0A1E5A 100%); }
+:root[liz-retro="xp"][liz-retro-dark] body,
+:root[liz-retro="xp"][liz-retro-dark] #vertical-tabs,
+:root[liz-retro="xp"][liz-retro-dark] #navigator-toolbox { background: linear-gradient(180deg, #1E2A55, #141A3A) !important; }
+:root[liz-retro="xp"][liz-retro-dark] #tabbrowser-tabs .tabbrowser-tab .tab-background { background: linear-gradient(180deg, #2E4A86, #24417F 10%, #24417F 90%, #1B3266) !important; box-shadow: inset 0 0 0 1px #0E1F48, inset 1px 1px 0 #4A68A8 !important; }
+:root[liz-retro="xp"][liz-retro-dark] #tabbrowser-tabs .tabbrowser-tab[selected] .tab-background { background: linear-gradient(180deg, #0B1A44, #102560 12%, #102560) !important; }
+:root[liz-retro="xp"][liz-retro-dark] #pinned-tabs-container .tabbrowser-tab .tab-background { background: linear-gradient(180deg, #34385A, #23263A) !important; box-shadow: inset 0 0 0 1px #4A4F7A, 0 0 0 1px #10142C !important; }
+:root[liz-retro="xp"][liz-retro-dark] #liz-account-switch { background: linear-gradient(180deg, #34385A, #23263A) !important; box-shadow: inset 0 0 0 1px #0A1E5A !important; }
+:root[liz-retro="xp"][liz-retro-dark] #liz-account-switch * { color: #E6E2DA !important; }
+:root[liz-retro="xp"][liz-retro-dark] #tabbrowser-tabbox { border-color: #0F2C78 !important; }
+:root[liz-retro][liz-retro-dark] #urlbar { --toolbar-field-background-color: #141414; --toolbar-field-focus-background-color: #141414; --toolbar-field-color: #E6E2DA; --toolbar-field-focus-color: #E6E2DA; color: #E6E2DA !important; }
+:root[liz-retro][liz-retro-dark] #urlbar #urlbar-background, :root[liz-retro][liz-retro-dark] #urlbar > .urlbar-background { background: #141414 !important; }
+:root[liz-retro][liz-retro-dark] #urlbar-input { color: #E6E2DA !important; }
+:root[liz-retro][liz-retro-dark] #urlbar .urlbar-icon, :root[liz-retro][liz-retro-dark] #urlbar image { fill: #E6E2DA !important; }
+:root[liz-retro="xp"][liz-retro-dark] menupopup { --panel-background: #23263A; --panel-color: #E6E2DA; --panel-border-color: #10142C; }
+:root[liz-retro="xp"][liz-retro-dark] #liz-empty-cube {
+  background:
+    radial-gradient(140% 60% at 30% 108%, #1F3D16 0 48%, transparent 48.4%),
+    radial-gradient(120% 50% at 85% 112%, #18310F 0 50%, transparent 50.4%),
+    radial-gradient(1.4px 1.4px at 20% 20%, #fff 50%, transparent), radial-gradient(1px 1px at 64% 12%, #fffb 50%, transparent),
+    radial-gradient(1.2px 1.2px at 82% 32%, #fff9 50%, transparent), radial-gradient(1px 1px at 40% 38%, #fff8 50%, transparent),
+    linear-gradient(180deg, #0A1230, #1B2F6A 60%, #34508C 82%);
+}
+/* XP: foto livre (CC0, goodfreephotos.com, morro verde em Wisconsin); vem depois do desenho e fica no lugar dele */
+:root[liz-retro="xp"] #liz-empty-cube { background: url("chrome://branding/content/liz-retro-xp.jpg") 50% 60% / cover no-repeat; }
+:root[liz-retro="xp"][liz-retro-dark] #liz-empty-cube { background: linear-gradient(#0A1230cc, #0A1230aa), url("chrome://branding/content/liz-retro-xp.jpg") 50% 60% / cover no-repeat; }
+
+/* imagem propria da aba vazia (Configuracoes > Aparencia > Tema), vale com ou sem tema */
+:root[liz-empty-img] #liz-empty-cube { background: var(--liz-empty-bg) 50% 50% / cover no-repeat !important; }

@@ -154,7 +154,9 @@ def apply_icons(src, l10n_base):
     # secao "Bandeiras" logo abaixo de "Normais" em Mais icones
     sys.path.insert(0, os.path.join(ROOT, "scripts"))
     import liz_flags_pane
-    for rel, fn in (("config/browser-icon.mjs", liz_flags_pane.patch_browser_icon), ("preferences.js", liz_flags_pane.patch_preferences)):
+    import liz_retro_pane
+    for rel, fn in (("config/browser-icon.mjs", liz_flags_pane.patch_browser_icon), ("preferences.js", liz_flags_pane.patch_preferences),
+                    ("config/appearance.mjs", liz_retro_pane.patch_appearance), ("preferences.js", liz_retro_pane.patch_preferences)):
         p = os.path.join(src, "browser", "components", "preferences", *rel.split("/"))
         new = fn(read(p))
         if new != read(p):
