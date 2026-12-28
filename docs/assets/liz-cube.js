@@ -353,5 +353,5 @@ var LizCubeAnim = (() => {
     for (const alg of algs) for (const w of alg.split(" ")) { const m = parse(w); st = snap(turned(st, m, m.a)); }
     return st.every((s, i) => s.ce.every((v, j) => Math.abs(v - home[i].ce[j]) < 1e-6) && s.n.every((v, j) => v === Math.round(home[i].n[j])));
   }
-  return { mount, solves, round, F2L, OLL, PLL, FULL, SHORT, CUBE, _sim: { build, parse, turned, snap, P }, count: algs => algs.reduce((n, a) => n + a.split(" ").length, 0) };
+  return { mount, solves, round, F2L, OLL, PLL, FULL, SHORT, CUBE, _sim: { build, parse, turned, snap, draw, ease, P, BOX }, count: algs => algs.reduce((n, a) => n + a.split(" ").length, 0) };
 })();
