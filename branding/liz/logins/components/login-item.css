@@ -1,0 +1,43 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+/* Liz: pagina de senhas (about:logins). Entra no fim do CSS original do Firefox. */
+.container {
+  padding: 28px 36px !important;
+}
+.header {
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--liz-line);
+  margin-bottom: 8px;
+}
+.title {
+  font-size: 1.6em !important;
+  font-weight: 600 !important;
+}
+.login-item-favicon {
+  width: 32px !important;
+  height: 32px !important;
+  padding: 6px;
+  border-radius: 10px;
+  background: var(--liz-accent-soft);
+}
+.field-label {
+  color: var(--liz-muted);
+  font-size: 0.85em;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.copy-button,
+.copied-button,
+button {
+  border-radius: 999px !important;
+}
+.save-changes-button {
+  background: var(--liz-accent) !important;
+  border-color: transparent !important;
+  color: #fff !important;
+}
+:host([data-editing]) .detail-cell input:read-write:not([type="checkbox"]),
+:host([data-editing]) input[type="password"]:read-only {
+  border-radius: 10px !important;
+}

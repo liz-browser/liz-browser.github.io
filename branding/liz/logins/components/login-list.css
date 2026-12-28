@@ -1,0 +1,43 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+/* Liz: pagina de senhas (about:logins). Entra no fim do CSS original do Firefox. */
+:host {
+  background: transparent !important;
+  border-inline-end: none !important;
+}
+.meta {
+  padding-inline: 18px !important;
+}
+#login-sort {
+  border-radius: 999px !important;
+  padding-inline: 12px 28px !important;
+  border: 1px solid var(--liz-line) !important;
+  background-color: transparent !important;
+}
+.count { color: var(--liz-muted); }
+ol {
+  padding: 4px 8px 12px !important;
+}
+.login-list-item,
+.login-list-header {
+  border-inline-start: none !important;
+  border-radius: 12px;
+  margin-block: 2px;
+  padding-inline: 12px !important;
+}
+.login-list-item.selected,
+.login-list-item.keyboard-selected {
+  background: var(--liz-accent-soft) !important;
+  border-inline-start: none !important;
+  box-shadow: inset 3px 0 0 var(--liz-accent);
+}
+.favicon {
+  border-radius: 6px;
+}
+.username { color: var(--liz-muted); }.listHeader,
+.meta,
+.container > :first-child {
+  background: transparent !important;
+  border-bottom-color: var(--liz-line) !important;
+}

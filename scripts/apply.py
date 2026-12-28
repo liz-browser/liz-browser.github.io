@@ -284,6 +284,18 @@ def main():
             shutil.copyfile(os.path.join(base, f), target)
             n += 1
     print(f"   {n} imagens do Firefox trocadas pelo cubo do Liz (overlay/)")
+    # pagina de senhas (about:logins): o CSS do Liz entra no fim do CSS original
+    logins = os.path.join(ROOT, "branding", "liz", "logins")
+    mark = "\n/* liz-logins */\n"
+    for base, _, files in os.walk(logins):
+        for f in files:
+            rel = os.path.relpath(os.path.join(base, f), logins)
+            target = os.path.join(src, "browser", "components", "aboutlogins", "content", rel)
+            if not os.path.exists(target):
+                print(f"   aviso: aboutlogins/{rel} nao existe mais no Firefox (ignorado)")
+                continue
+            write(target, read(target).split(mark)[0] + mark + read(os.path.join(base, f)))
+    print("   pagina de senhas com o visual do Liz")
     # create_rc.py pergunta ao git a data do milestone.txt; num repositorio sem commits (fetch-source.py
     # --git-init) o git falha e o liz.exe nao recompila. Sem a data, o Firefox ja usa um valor padrao.
     edit_once(

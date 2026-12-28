@@ -812,6 +812,17 @@ var LizBrowser = {
   },
   // O icone do Liz (barra lateral) e o icone do Windows (barra de tarefas, area de trabalho e menu Iniciar)
   // andam juntos: escolher em um lugar muda o outro. "cube" e o icone padrao do liz.exe.
+  // O Firefox desliga de vez a escolha de icone (Configuracoes > Aparencia) quando some o
+  // atalho do menu Iniciar, por exemplo numa reinstalacao. O Liz religa a cada abertura, para
+  // a opcao estar sempre la; se o atalho faltar de verdade, o proprio Firefox recria ou avisa.
+  keepIconPicker() {
+    const P = "browser.shell.customIcon.enabled";
+    if (this.isWindows && Services.prefs.prefHasUserValue(P) && !Services.prefs.getBoolPref(P, true)) {
+      Services.prefs.clearUserPref(P);
+      Services.prefs.clearUserPref("browser.shell.customIcon.perUserStartMenuShortcutCreated");
+    }
+  },
+
   setLogo(key) {
     Services.prefs.setStringPref("liz.ui.logo", key);
     if (!this.isWindows) {
@@ -2504,6 +2515,7 @@ var LizBrowser = {
     this.safe("dragImage", () => this.initFolderDragImage());
     this.safe("zenFeatures", () => this.initZenFeatures());
     this.safe("spacePins", () => this.initSpacePins());
+    this.safe("iconPicker", () => this.keepIconPicker());
     this.safe("translateMenu", () => this.initTranslateMenu());
     this.safe("adblockOffer", () => setTimeout(() => this.offerAdblock(), 20000));
     this.safe("notesRename", () => { this.renameOldNotesFolders(); setTimeout(() => this.safe("notesRename2", () => this.renameOldNotesFolders()), 4000); });

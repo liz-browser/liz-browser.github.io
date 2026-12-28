@@ -1,0 +1,39 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+/* Liz: pagina de senhas (about:logins). Entra no fim do CSS original do Firefox. */
+:root {
+  --liz-accent: #a855f7;
+  --liz-accent-soft: color-mix(in srgb, var(--liz-accent) 16%, transparent);
+  --liz-bg: light-dark(#f5f2f9, #121016);
+  --liz-panel: light-dark(#ffffff, #1b1820);
+  --liz-line: light-dark(rgba(70, 30, 130, 0.12), rgba(255, 255, 255, 0.07));
+  --liz-muted: light-dark(#6b6478, #a39cad);
+  --focus-outline-color: var(--liz-accent);
+  accent-color: var(--liz-accent);
+}
+body {
+  background: var(--liz-bg);
+  --sidebar-width: 340px;
+}
+header {
+  background: transparent;
+  padding-block: 14px 10px;
+  padding-inline-end: 18px;
+}
+login-list {
+  margin: 12px 0 12px 12px;
+  border: 1px solid var(--liz-line);
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--liz-panel);
+}
+login-item,
+login-intro {
+  margin: 0 14px 14px;
+  border: 1px solid var(--liz-line);
+  border-radius: 18px;
+  background: var(--liz-panel);
+  overflow: auto;
+}
+.fxaccounts-extra-text { color: var(--liz-muted); }
