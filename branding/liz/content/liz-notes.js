@@ -6,6 +6,13 @@ const RELEASES = [
   {
     v: '1.4.7', date: 'dezembro de 2026',
     summary: 'Temas novos: Windows XP, 2000 e 98, Blocos e Partículas com o cubo neon, e o espaço recolhido igual ao do Zen.',
+    // cartoes com imagem (o nome terminado em .jpg vira imagem no lugar do video)
+    show: [
+      ['tema-xp.jpg', 'Windows XP', 'Colina verde na aba vazia e o cubo nas cores do Windows. Tem também o 2000, no claro e no escuro.'],
+      ['tema-98.jpg', 'Windows 98', 'Botões com relevo e a área de trabalho verde-azulada, aqui no modo escuro.'],
+      ['tema-blocos.jpg', 'Blocos', 'Uma barra de bloquinhos coloridos enche enquanto a página carrega.'],
+      ['tema-particulas.jpg', 'Partículas', 'Luzes que fogem do mouse e um cubo neon que solta faíscas a cada giro. Param quando um site abre.'],
+    ],
     new: [
       '<b>Temas</b> em Configurações › Aparência › Tema: <b>Windows XP</b>, <b>Windows 2000</b> e <b>Windows 98</b>, cada um no claro e no escuro',
       'No tema XP, a aba vazia mostra uma <b>paisagem de colina verde</b> (foto em domínio público). Nos temas do Windows, o cubo usa vermelho, verde, azul e amarelo',
@@ -425,9 +432,10 @@ function tour(feats, stage, list) {
     c.querySelector('b').textContent = title; c.querySelector('span').textContent = text;
     c.addEventListener('click', () => pick(k));
     feats.append(c); cards.push(c);
-    const v = document.createElement('video');
-    v.muted = true; v.loop = true; v.playsInline = true; v.preload = k ? 'metadata' : 'auto';
-    v.src = `chrome://branding/content/liz-notes-${key}.webm`;
+    const img = /\.(jpg|png)$/.test(key);
+    const v = document.createElement(img ? 'img' : 'video');
+    if (img) { v.play = () => Promise.resolve(); v.pause = () => {}; v.src = `chrome://branding/content/liz-notes-${key}`; }
+    else { v.muted = true; v.loop = true; v.playsInline = true; v.preload = k ? 'metadata' : 'auto'; v.src = `chrome://branding/content/liz-notes-${key}.webm`; }
     v.setAttribute('aria-label', title);
     stage.append(v); vids.push(v);
   });

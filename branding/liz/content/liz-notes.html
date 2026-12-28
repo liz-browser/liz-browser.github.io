@@ -145,9 +145,10 @@
     box-shadow: 0 30px 80px rgba(10, 0, 30, .35); }
   .stage::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .18;
     background-image: radial-gradient(rgba(255,255,255,.6) 1px, transparent 1px); background-size: 4px 4px; mix-blend-mode: overlay; }
-  .stage video { position: absolute; inset: 5.5%; width: 89%; height: 89%; object-fit: contain; border-radius: 12px; z-index: 1;
+  .stage :is(video, img) { position: absolute; inset: 5.5%; width: 89%; height: 89%; object-fit: contain; border-radius: 12px; z-index: 1;
     opacity: 0; transform: scale(.97); transition: opacity .5s var(--ease), transform .7s var(--ease); }
-  .stage video.on { opacity: 1; transform: none; }
+  .stage video.on, .stage img.on { opacity: 1; transform: none; }
+.tour[hidden] { display: none; }
   h2.sec { margin: 90px 0 6px; font-size: clamp(30px, 3.6vw, 44px); font-weight: 720; letter-spacing: -1px; }
   p.sec { margin: 0; color: var(--muted); max-width: 560px; }
   .changes { margin-top: 26px; }

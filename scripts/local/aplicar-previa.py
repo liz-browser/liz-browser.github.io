@@ -4,7 +4,7 @@
 import shutil, zipfile, os, sys
 APP = sys.argv[1] if len(sys.argv) > 1 else os.path.expandvars(r"%LOCALAPPDATA%\Programs\Liz Browser Gecko\browser\omni.ja")
 BASE = os.path.join(os.path.dirname(__file__), "..", "..", "branding", "liz", "content")
-rep = {"chrome/browser/content/branding/" + n: os.path.join(BASE, n) for n in ["liz.js", "liz.css", "liz-notes.js", "liz-notes.html", "liz-notes-print.png", "liz-cube.js", "liz-retro-xp.jpg"] + [n for n in os.listdir(BASE) if n.startswith("liz-notes-") and n.endswith(".webm")]}
+rep = {"chrome/browser/content/branding/" + n: os.path.join(BASE, n) for n in ["liz.js", "liz.css", "liz-notes.js", "liz-notes.html", "liz-notes-print.png", "liz-cube.js", "liz-retro-xp.jpg"] + [n for n in os.listdir(BASE) if n.startswith("liz-notes-") and n.endswith((".webm", ".jpg"))]}
 rep["defaults/preferences/firefox-branding.js"] = os.path.join(BASE, "..", "pref", "firefox-branding.js")
 # pagina de senhas: o CSS do Liz (branding/liz/logins) entra no fim do CSS original do Firefox
 LOGINS = os.path.join(BASE, "..", "logins")
