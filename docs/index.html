@@ -307,7 +307,24 @@ h3{font-size:20px;font-weight:600}
 .vid9{height:7em;border-radius:.6em;background:#000;display:grid;place-items:center;margin-bottom:.8em}
 .vid9 i{border:.8em solid transparent;border-left:1.2em solid #fff;margin-left:.8em}
 .s9 .ln.l{background:#cfe3ff26}
-.reveal{opacity:0;transform:translateY(26px);transition:opacity .7s,transform .7s}
+/* videos gravados no Liz: novidades da versao e vantagens (so carregam e tocam quando aparecem na tela) */
+.vt{display:grid;grid-template-columns:minmax(240px,360px) 1fr;gap:clamp(20px,4vw,48px);align-items:start;margin-top:34px}
+.vt .vf{display:flex;flex-direction:column;gap:6px}
+.vt .vf button{all:unset;cursor:pointer;display:block;padding:14px 16px;border-radius:16px;transition:background .25s,transform .25s}
+.vt .vf button b{display:block;font-size:18px;margin-bottom:2px}
+.vt .vf button span{display:block;color:var(--mute);font-size:15px;line-height:1.45}
+.vt .vf button:hover{background:#efe7ff}
+.vt .vf button.on{background:var(--card);box-shadow:0 10px 30px #5b21b61f;transform:translateX(4px)}
+.vt .vf button.on b{color:var(--l5)}
+.vt .vf button:focus-visible{outline:2px solid var(--l3);outline-offset:2px}
+.vt .vs{position:relative;border-radius:26px;overflow:hidden;aspect-ratio:16/10.4;background:radial-gradient(60% 70% at 20% 20%,#c48cff,transparent 70%),radial-gradient(60% 70% at 85% 30%,#ff6fa8,transparent 70%),radial-gradient(70% 70% at 50% 100%,#4f46e5,transparent 70%),#2a0f5c;box-shadow:0 30px 70px #2a0f5c40}
+.vt .vs video{position:absolute;inset:5.5%;width:89%;height:89%;object-fit:contain;border-radius:12px;opacity:0;transform:scale(.97);transition:opacity .45s,transform .45s}
+.vt .vs video.on{opacity:1;transform:none}
+.vt .vs .bar{position:absolute;left:5.5%;right:5.5%;bottom:3%;height:3px;border-radius:3px;background:#ffffff33;overflow:hidden}
+.vt .vs .bar i{display:block;height:100%;width:0;background:#fff}
+@media (max-width:860px){.vt{grid-template-columns:1fr}.vt .vs{order:-1}}
+.vtags{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.vtags span{padding:6px 12px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-size:14px;color:var(--mute)}.reveal{opacity:0;transform:translateY(26px);transition:opacity .7s,transform .7s}
 .reveal.in{opacity:1;transform:none}
 
 /* window mock */
@@ -438,7 +455,7 @@ addEventListener("pageshow", () => { if (!location.hash) scrollTo(0, 0); });
  <div class="bgwrap"><canvas id="gl" aria-hidden="true"></canvas></div>
  <div class="pin">
   <div class="copy">
-   <span class="tag px"><b>v<span class="js-ver">1.4.7</span></b>abas fixas no espaço, tradução e menos memória</span>
+   <span class="tag px"><b>v<span class="js-ver">1.4.7</span></b>temas XP, 2000, 98, Blocos e Partículas</span>
    <div class="beats">
     <div class="beat on">
      <h1>Suas abas estão uma bagunça?</h1>
@@ -471,6 +488,27 @@ addEventListener("pageshow", () => { if (!location.hash) scrollTo(0, 0); });
  </div>
 </section>
 
+<section class="band" id="nesta-versao">
+ <div class="wrap">
+  <div class="reveal">
+   <span class="px" style="color:var(--l3)">Novo na <span class="js-ver">1.4.7</span></span>
+   <h2>Veja o que chegou</h2>
+   <p class="intro">Vídeos gravados no próprio Liz: onde fica cada novidade, como ligar e o que muda na tela. Clique num cartão para ver.</p>
+  </div>
+  <div class="vt reveal" data-vt='[["tema-windows","Temas do Windows","Configurações › Aparência › Tema: Windows XP, 2000 e 98, no claro e no escuro. O XP traz a colina verde na aba vazia."],["tema-blocos","Blocos","Uma barra de bloquinhos coloridos enche no topo enquanto a página carrega."],["tema-particulas","Partículas","Luzes que fogem do mouse e um cubo neon que solta faíscas a cada giro. Param quando um site abre."],["espaco-recolhido","Espaço recolhido","Clique no nome do espaço: só a aba aberta fica à vista, mesmo dentro de uma pasta, como no Zen."]]'></div>
+ </div>
+</section>
+
+<section class="band" id="vantagens" style="padding-top:0">
+ <div class="wrap">
+  <div class="reveal">
+   <h2>Por que o Liz</h2>
+   <p class="intro">O que você ganha no dia a dia, gravado no Liz de verdade.</p>
+   <div class="vtags"><span>Abas na lateral ou na horizontal</span><span>Sem telemetria</span><span>Código aberto (MPL 2.0)</span><span>Extensões do Firefox</span><span>Windows, Linux e Android</span><span>41 idiomas</span></div>
+  </div>
+  <div class="vt reveal" data-vt='[["espacos","Espaços","Separe trabalho, estudos e lazer em espaços com cor própria e troque com Ctrl+Alt+← →."],["espiada","Espiada","Alt+clique num link abre a página num cartão por cima da atual, sem perder o que você lia."],["dividida","Tela dividida","Duas abas lado a lado na mesma janela."],["compacto","Modo compacto","A barra lateral some e a página ocupa a tela toda. Volta quando o mouse chega na borda."],["favoritos","Favoritos escondidos","A barra de favoritos fica guardada no topo e desce quando você precisa."],["bandeiras","Seu ícone","Cubo, bichinhos ou as bandeiras da comunidade LGBTQIAPN+, também na barra de tarefas."]]'></div>
+ </div>
+</section>
 <section class="bento" id="recursos">
  <canvas id="glass" aria-hidden="true"></canvas>
  <div class="wrap">
@@ -1097,6 +1135,51 @@ cd ../b/firefox
 <script>
 // logo animado do Liz (o mesmo do navegador): cubo mágico visto de frente que gira as camadas de fora e volta ao logo
 { const b = document.querySelector(".brand .lz"); if (b) LizCubeAnim.mount(b); }
+</script>
+<script>
+// videos do Liz: carregam so quando o bloco aparece, tocam so o escolhido, avancam sozinhos e param fora da tela
+(() => {
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.querySelectorAll(".vt[data-vt]").forEach((box) => {
+    const list = JSON.parse(box.dataset.vt);
+    const feats = document.createElement("div"); feats.className = "vf";
+    const stage = document.createElement("div"); stage.className = "vs";
+    const bar = document.createElement("div"); bar.className = "bar"; bar.innerHTML = "<i></i>";
+    const cards = [], vids = [];
+    let cur = 0, seen = false, visible = false;
+    list.forEach(([key, title, text], k) => {
+      const b = document.createElement("button"); b.type = "button";
+      const bt = document.createElement("b"); bt.textContent = title;
+      const sp = document.createElement("span"); sp.textContent = text;
+      b.append(bt, sp); b.addEventListener("click", () => pick(k, true));
+      feats.append(b); cards.push(b);
+      const v = document.createElement("video");
+      v.muted = true; v.playsInline = true; v.preload = "none"; v.dataset.src = "assets/video/" + key + ".webm";
+      v.setAttribute("aria-label", title);
+      v.addEventListener("ended", () => { if (!still) pick((cur + 1) % list.length); });
+      v.addEventListener("timeupdate", () => { if (v.duration) bar.firstChild.style.width = (v.currentTime / v.duration * 100) + "%"; });
+      stage.append(v); vids.push(v);
+    });
+    stage.append(bar); box.append(feats, stage);
+    const load = (v) => { if (!v.src) { v.src = v.dataset.src; v.preload = "auto"; } };
+    function pick(k, user) {
+      cur = k;
+      cards.forEach((c, j) => c.classList.toggle("on", j === k));
+      vids.forEach((v, j) => {
+        v.classList.toggle("on", j === k);
+        if (j === k && seen) { load(v); v.currentTime = 0; if (visible) v.play().catch(() => {}); } else v.pause();
+      });
+      if (seen) load(vids[(k + 1) % vids.length]);
+    }
+    pick(0);
+    new IntersectionObserver((es) => es.forEach((e) => {
+      visible = e.isIntersecting;
+      if (visible && !seen) { seen = true; pick(cur); }
+      else if (visible) vids[cur].play().catch(() => {});
+      else vids[cur].pause();
+    }), { threshold: .25 }).observe(stage);
+  });
+})();
 </script>
 </body>
 </html>
