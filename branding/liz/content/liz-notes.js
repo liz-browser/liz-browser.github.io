@@ -6,12 +6,12 @@ const RELEASES = [
   {
     v: '1.4.7', date: 'dezembro de 2026',
     summary: 'Temas novos: Windows XP, 2000 e 98, Blocos e Partículas com o cubo neon, e o espaço recolhido igual ao do Zen.',
-    // cartoes com imagem (o nome terminado em .jpg vira imagem no lugar do video)
+    // cartoes com video gravado no proprio Liz (scripts/local/gravar-1.4.7.js)
     show: [
-      ['tema-xp.jpg', 'Windows XP', 'Colina verde na aba vazia e o cubo nas cores do Windows. Tem também o 2000, no claro e no escuro.'],
-      ['tema-98.jpg', 'Windows 98', 'Botões com relevo e a área de trabalho verde-azulada, aqui no modo escuro.'],
-      ['tema-blocos.jpg', 'Blocos', 'Uma barra de bloquinhos coloridos enche enquanto a página carrega.'],
-      ['tema-particulas.jpg', 'Partículas', 'Luzes que fogem do mouse e um cubo neon que solta faíscas a cada giro. Param quando um site abre.'],
+      ['tema-windows', 'Temas do Windows', 'Em Configurações › Aparência › Tema: Windows XP, 2000 e 98, no claro e no escuro. O XP traz a colina verde na aba vazia.'],
+      ['tema-blocos', 'Blocos', 'Uma barra de bloquinhos coloridos enche no topo enquanto a página carrega.'],
+      ['tema-particulas', 'Partículas', 'Luzes que fogem do mouse e um cubo neon que solta faíscas a cada giro. Param quando um site abre.'],
+      ['espaco-recolhido', 'Espaço recolhido', 'Clique no nome do espaço: só a aba aberta fica à vista, mesmo dentro de uma pasta, como no Zen.'],
     ],
     new: [
       '<b>Temas</b> em Configurações › Aparência › Tema: <b>Windows XP</b>, <b>Windows 2000</b> e <b>Windows 98</b>, cada um no claro e no escuro',
