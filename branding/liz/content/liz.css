@@ -586,6 +586,23 @@ tab-group[liz-other-space] {
 :root[liz-space-folded] #tabbrowser-tabs tab-group:not(:has(.tabbrowser-tab[selected])) {
   display: none !important;
 }
+/* como no Zen: da pasta da aba aberta so fica a propria aba, sem o nome da pasta e sem recuo */
+:root[liz-space-folded] #tabbrowser-tabs tab-group:has(.tabbrowser-tab[selected]) > :is(.tab-group-label-container, .tab-group-overflow-count-container, .tabbrowser-tab:not([selected])) {
+  display: none !important;
+}
+:root[liz-space-folded] #tabbrowser-tabs tab-group > .tabbrowser-tab[selected] {
+  padding-inline-start: 0 !important;
+  margin-inline-start: 0 !important;
+  animation: none !important;
+}
+:root[liz-space-folded] #tabbrowser-tabs tab-group:has(.tabbrowser-tab[selected])::before,
+:root[liz-space-folded] #tabbrowser-tabs tab-group:has(.tabbrowser-tab[selected])::after {
+  display: none !important;
+}
+/* arrastando uma pasta: ela fica dentro da lista de abas, sem passar por cima do nome do espaco e dos Essenciais */
+#tabbrowser-tabs[orient="vertical"]:has(.tab-group-label-container[dragtarget]) #tabbrowser-arrowscrollbox::part(scrollbox) {
+  clip-path: inset(0 -20px);
+}
 :root:not([liz-space-folded]) #tabbrowser-tabs tab-group {
   animation: liz-fold-in 0.22s ease-out;
 }
