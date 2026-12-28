@@ -2,6 +2,9 @@
 
 O texto de cada seção vira a descrição da Release no GitHub.
 
+## 1.4.8
+- Novo: a página de novidades mostra cada novidade num vídeo gravado no próprio Liz (onde fica, como ligar e o que muda), no lugar das imagens paradas. Quem atualiza direto da 1.4.6 também vê os temas novos em vídeo.
+- Corrigido: o quadro de vídeo aparecia vazio e deslocado quando uma versão não tinha cartões, e o topo da página não alinhava com o conteúdo em telas largas.
 ## 1.4.7
 - Novo: temas em Configurações › Aparência › Tema. Windows XP, Windows 2000 e Windows 98, cada um no claro e no escuro, com o cubo da aba vazia nas cores vermelho, verde, azul e amarelo. O XP mostra uma paisagem de colina verde na aba vazia (foto em domínio público, CC0).
 - Novo: tema Blocos, com uma barra de bloquinhos coloridos que enche enquanto a página carrega.
