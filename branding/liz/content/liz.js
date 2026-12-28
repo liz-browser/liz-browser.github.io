@@ -2338,7 +2338,7 @@ var LizBrowser = {
           if (hd && hd.offsetWidth) {
             root.style.setProperty("--liz-winctl-w", hd.offsetWidth + "px");
           }
-          if (bm && bm.offsetHeight) {
+          if (bm && bm.offsetHeight > 12) {
             root.style.setProperty("--liz-bm-h", bm.offsetHeight + "px");
           }
         };
@@ -2348,6 +2348,22 @@ var LizBrowser = {
         let bmBar = document.getElementById("PersonalToolbar");
         if (bmBar) {
           this._contentObs.observe(bmBar);
+          // a barra de favoritos escondida (como no Zen) nao some com o menu de um favorito ou uma pasta aberta
+          let holds = new Set();
+          let hold = e => {
+            let p = e.target;
+            let from = p.triggerNode || p.anchorNode;
+            if (e.type === "popupshown" && (bmBar.contains(p) || (from && bmBar.contains(from)))) {
+              holds.add(p);
+            } else if (e.type === "popuphidden") {
+              holds.delete(p);
+            } else {
+              return;
+            }
+            root.toggleAttribute("liz-bm-hold", holds.size > 0);
+          };
+          window.addEventListener("popupshown", hold, true);
+          window.addEventListener("popuphidden", hold, true);
         }
         this._contentObs.observe(document.querySelector("sidebar-main") || tabbox);
         let sc = document.getElementById("sidebar-container");
