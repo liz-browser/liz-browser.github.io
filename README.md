@@ -1,8 +1,8 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/liz-cube-dark.gif">
-  <img src="docs/assets/liz-cube-light.gif" width="120" alt="Liz Browser logo: a purple 3×3 cube solving itself">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/liz-cube-anim-dark.gif">
+  <img src="docs/assets/liz-cube-anim-light.gif" width="120" alt="Liz Browser logo: a purple 3×3 cube solving itself">
 </picture>
 
 # Liz Browser
