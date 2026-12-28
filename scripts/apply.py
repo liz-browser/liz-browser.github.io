@@ -266,6 +266,21 @@ def apply_color_setting(src, l10n_base):
         print(f"   alterado: {ftl}")
 
 
+def apply_labs_name(src, l10n_base):
+    """Configuracoes: a secao "Firefox Labs" vira "Liz Labs" (o Liz nao usa o nome Firefox)."""
+    files = [os.path.join(src, "toolkit", "locales", "en-US", "toolkit", "branding", "brandings.ftl")]
+    if l10n_base and os.path.isdir(l10n_base):
+        for loc in sorted(os.listdir(l10n_base)):
+            files.append(os.path.join(l10n_base, loc, "toolkit", "toolkit", "branding", "brandings.ftl"))
+    for path in files:
+        if not os.path.exists(path):
+            continue
+        text = read(path)
+        new = re.sub(r"(?m)^-firefoxlabs-brand-name = .*$", "-firefoxlabs-brand-name = Liz Labs", text)
+        if new != text:
+            write(path, new)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--src", required=True, help="pasta do codigo do Firefox")
@@ -329,6 +344,7 @@ def main():
     print("== 4/5 Icones do Liz (Mais icones) e cubo do Liz no lugar das logos do Firefox")
     apply_icons(src, a.l10n_base)
     apply_color_setting(src, a.l10n_base)
+    apply_labs_name(src, a.l10n_base)
     over = os.path.join(ROOT, "overlay")
     n = 0
     for base, _, files in os.walk(over):
