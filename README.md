@@ -1,20 +1,17 @@
-<div align="center">
-
+<a href="https://liz-browser.github.io/">
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/liz-cube-anim-dark.gif">
-  <img src="docs/assets/liz-cube-anim-light.gif" width="120" alt="Liz Browser logo: a purple 3×3 cube solving itself">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/banner-dark-en.png">
+  <img src="docs/assets/readme/banner-light-en.png" width="100%" alt="Liz Browser: a calm, organized browser built on Firefox. Spaces, folders, vertical tabs, no telemetry. Windows, Linux and Android.">
 </picture>
+</a>
 
-# Liz Browser
-
-**A calm, organized browser built on Firefox.**<br>
-Spaces, folders and a vertical sidebar for people who keep a lot of tabs open.
+<div align="center">
 
 **English** · [Português](README.pt-BR.md)
 
-<a href="https://github.com/liz-browser/liz-browser.github.io/releases/latest"><img alt="Download for Windows" src="https://img.shields.io/badge/Download-Windows-7c3aed?style=for-the-badge"></a>
-<a href="https://github.com/liz-browser/liz-browser.github.io/releases/latest"><img alt="Download for Linux" src="https://img.shields.io/badge/Download-Linux-7c3aed?style=for-the-badge"></a>
-<a href="https://liz-browser.github.io/#android"><img alt="Android" src="https://img.shields.io/badge/Android-preview-7c3aed?style=for-the-badge"></a>
+<a href="https://github.com/liz-browser/liz-browser.github.io/releases/latest"><img src="docs/assets/readme/btn-windows-en.png" width="230" alt="Download for Windows"></a>
+<a href="https://github.com/liz-browser/liz-browser.github.io/releases/latest"><img src="docs/assets/readme/btn-linux-en.png" width="230" alt="Download for Linux"></a>
+<a href="https://liz-browser.github.io/#android"><img src="docs/assets/readme/btn-android-en.png" width="230" alt="Android preview"></a>
 
 <a href="https://github.com/liz-browser/liz-browser.github.io/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/liz-browser/liz-browser.github.io?label=release&color=8f56da"></a>
 <img alt="Engine" src="https://img.shields.io/badge/engine-Gecko%20161-8f56da">
@@ -23,84 +20,103 @@ Spaces, folders and a vertical sidebar for people who keep a lot of tabs open.
 
 [Website](https://liz-browser.github.io/) · [Release notes](https://liz-browser.github.io/patchnotes.html) · [Privacy](PRIVACY.md) · [Contributing](CONTRIBUTING.md)
 
+</div>
+
 <br>
 
-<img src="docs/assets/print-principal.png" width="92%" alt="Liz Browser with the sidebar: Essentials, a space, folders and tabs">
+Liz is a browser for people who keep a lot of tabs open. It runs on Firefox's Gecko engine, works with Firefox extensions and Firefox Sync, and puts a quiet, organized interface on top: spaces, folders and a vertical sidebar. No telemetry, no sponsored suggestions, no built-in AI.
+
+<br>
+
+<div align="center">
+
+### Spaces, folders and pinned tabs
+
+Keep work, study and personal browsing apart. Each space has its own tabs, folders, color and theme,<br>and your favorite sites stay in the Essentials grid at the top.
+
+<img src="docs/assets/readme/shot-principal.png" width="100%" alt="Liz with the sidebar showing Essentials, a space, a folder with two tabs and a pinned Wikipedia tab">
+
+<br><br>
+
+### One bar for everything
+
+Press <kbd>Ctrl</kbd> + <kbd>T</kbd> to search the web, your open tabs, history, bookmarks and commands from the same place.
+
+<img src="docs/assets/readme/shot-pesquisa.png" width="100%" alt="The command bar searching for wiki, showing a web search, an open tab and a history entry">
+
+<br><br>
+
+### Glance
+
+<kbd>Alt</kbd> + click a link to preview it in a card over the page you are reading, without opening a new tab.
+
+<img src="docs/assets/readme/shot-espiada.png" width="100%" alt="A link opened in a Glance card over the current page">
+
+<br><br>
+
+### Translate any page, offline
+
+Right-click and choose Translate page. Translation runs on your own computer, so the text never leaves it.
+
+<img src="docs/assets/readme/shot-traducao.png" width="100%" alt="The English Wikipedia article about cats translated into Portuguese">
+
+<br><br>
+
+### Vertical or horizontal
+
+Pick the layout you like during setup or later in Settings. Compact mode hides the sidebar until you point at the edge.
+
+<img src="docs/assets/readme/shot-horizontal.png" width="100%" alt="Liz with horizontal tabs at the top of the window">
+
+<br><br>
+
+### Also on Android (preview)
+
+The same spaces and sidebar on your phone.
+
+<img src="docs/assets/readme/android.png" width="90%" alt="Three screenshots of Liz for Android: the tab list, tabs at the top and the menu">
 
 </div>
 
-## Why Liz
+<br>
 
-- **Tabs that stay organized.** Group work, study and personal browsing into separate spaces, each with its own tabs, folders and pinned pages.
+## More features
+
 - **Light by default.** Tabs load only when you open them, and idle tabs are put to sleep.
-- **Private.** No telemetry, no sponsored suggestions, no built-in AI. Page translation runs on your own computer.
-- **Built on Firefox.** The same Gecko engine, Firefox extensions and Firefox Sync, with Liz's interface on top.
-- **Free and open source** under the Mozilla Public License 2.0.
-
-## Features
-
-| | |
-|---|---|
-| **Spaces** | Separate sets of tabs with their own name, color, icon, theme and container profile. Switch with the dots in the footer or `Alt+1…9`. |
-| **Essentials** | Your most used sites in a grid at the top, shared by every space. |
-| **Folders** | Group tabs inside a space. Drag a tab onto a closed folder to file it. |
-| **Pinned tabs per space** | Tabs above the "Clear" line stay in their space. Closing one only unloads it and returns it to its pinned address. |
-| **Vertical or horizontal tabs** | Pick the layout during setup or later in Settings. |
-| **Compact mode** | The sidebar slides away and comes back when you point at the edge (`Ctrl+Alt+C`). |
-| **Glance** | `Alt + click` a link to preview it in a card over the current page. |
-| **Command bar** | `Ctrl+T` searches the web, open tabs, history, bookmarks and commands. |
-| **Page translation** | Translate any page from the address bar or the right-click menu, offline. |
-| **Optional ad blocker** | Install the official uBlock Origin in one click from the welcome notice or the cube menu. |
-| **Built-in VPN** | One button turns on Firefox's free VPN (Mozilla account required; availability varies by country). |
-| **Sync** | Spaces, folders and Essentials mirrored across computers through your Firefox account. |
-| **Automatic updates** | Liz tells you when a new version is ready and shows what changed. |
-
-## Screenshots
-
-<table>
-  <tr>
-    <td width="50%"><img src="docs/assets/print-espiada.png" alt="Glance: a link opened in a card over the current page"></td>
-    <td width="50%"><img src="docs/assets/print-pesquisa.png" alt="Command bar with tabs, history, bookmarks and commands"></td>
-  </tr>
-  <tr>
-    <td align="center"><b>Glance</b></td>
-    <td align="center"><b>Command bar</b></td>
-  </tr>
-  <tr>
-    <td colspan="2"><img src="docs/assets/print-horizontal.png" alt="Liz with horizontal tabs"></td>
-  </tr>
-  <tr>
-    <td colspan="2" align="center"><b>Horizontal layout</b></td>
-  </tr>
-</table>
+- **Optional ad blocker.** Install the official uBlock Origin in one click from the welcome notice or the cube menu.
+- **Built-in VPN.** One button turns on Firefox's free VPN (Mozilla account required; availability varies by country).
+- **Sync.** Spaces, folders and Essentials are mirrored across computers through your Firefox account.
+- **Automatic updates.** Liz tells you when a new version is ready and shows what changed.
+- **41 languages**, free and open source under the Mozilla Public License 2.0.
 
 ## Install
 
 | System | File | How |
 |---|---|---|
-| Windows 10 and 11 (64-bit) | `liz-gecko-X.Y.Z-windows-x64-setup.exe` | Run the installer. |
+| Windows 10 and 11 (64-bit) | `liz-gecko-X.Y.Z-windows-x64-setup.exe` | Run the installer, or `winget install LizBrowser.LizBrowser`. |
 | Linux x86_64 | `liz-gecko-X.Y.Z-linux-x86_64.tar.xz` | `tar -xf liz-gecko-*.tar.xz && ./liz/install.sh` (installs for your user, no sudo). |
+| Android | Preview APK | See [liz-browser.github.io](https://liz-browser.github.io/#android). |
 
-Both files are on the [latest release](https://github.com/liz-browser/liz-browser.github.io/releases/latest). Windows is also available through `winget install LizBrowser.LizBrowser`.
+Windows and Linux files are on the [latest release](https://github.com/liz-browser/liz-browser.github.io/releases/latest).
 
 <details>
 <summary><b>Keyboard shortcuts</b></summary>
 
 | Shortcut | Action |
 |---|---|
-| `Ctrl+T` | Command bar |
-| `Alt + click` on a link | Glance |
-| `Alt+1…9` | Go to space 1…9 |
-| `Ctrl+Alt+Q` / `Ctrl+Alt+E` | Previous / next space |
-| `Ctrl+Alt+C` | Compact mode |
-| `Ctrl+Shift+C` | Copy the page address |
+| <kbd>Ctrl</kbd> + <kbd>T</kbd> | Command bar |
+| <kbd>Alt</kbd> + click on a link | Glance |
+| <kbd>Alt</kbd> + <kbd>1</kbd>…<kbd>9</kbd> | Go to space 1…9 |
+| <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>Q</kbd> / <kbd>E</kbd> | Previous / next space |
+| <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>C</kbd> | Compact mode |
+| <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>C</kbd> | Copy the page address |
 | Double-click a tab | Rename it |
 
 </details>
 
-## For developers
+## Contribute
 
-Liz does not change Firefox's C++ or Rust code. It ships as a Firefox brand plus a script that builds the interface in each window, which keeps it easy to follow new Firefox releases. See **[BUILDING.md](BUILDING.md)** to build it and **[CONTRIBUTING.md](CONTRIBUTING.md)** to help.
+Liz does not change Firefox's C++ or Rust code. It ships as a Firefox brand plus a script that builds the interface in each window, which keeps it easy to follow new Firefox releases. See **[BUILDING.md](BUILDING.md)** to build it and **[CONTRIBUTING.md](CONTRIBUTING.md)** to help. Bugs and ideas go to [Issues](https://github.com/liz-browser/liz-browser.github.io/issues).
 
 ## License
 
