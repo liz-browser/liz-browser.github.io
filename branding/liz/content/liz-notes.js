@@ -19,6 +19,7 @@ const RELEASES = [
       '<b>Barra de favoritos como no Zen</b>: escondida no topo, desce com minimizar, restaurar e fechar ao passar o mouse',
       'Página de <b>senhas</b> com o visual do Liz',
       'Clicar no <b>nome do espaço</b> recolhe as pastas e as abas fixas, como no Zen. Outro clique abre de novo',
+      'Na <b>nova aba vazia</b> (e quando não há aba nenhuma) o cubo do Liz aparece no meio da tela, resolvendo o cubo mágico. Ele para assim que uma página abre',
       '<b>Duas contas no mesmo site</b> (Twitch, Kick…): o botão logo abaixo da barra de endereço mostra a conta da aba e abre o site com outra conta, cada uma com a sua cor',
     ],
     better: [

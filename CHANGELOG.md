@@ -6,6 +6,7 @@ O texto de cada seção vira a descrição da Release no GitHub.
 - Novo: 15 cubos com as bandeiras da comunidade LGBTQIAPN+ (Progresso, Lésbica, Gay, Bissexual, Trans, Pansexual, Não binária, Assexual, Arromântica, Intersexo, Gênero fluido, Agênero, Gênero queer, Polissexual e Demissexual). Ficam em Configurações › Aparência › Mais ícones, numa seção "Bandeiras", e na introdução da primeira abertura. Trocam também o ícone da barra de tarefas, da área de trabalho e do menu Iniciar.
 - Novo: duas contas no mesmo site (Twitch, Kick e outros). O botão logo abaixo da barra de endereço mostra a conta da aba e abre o site com outra conta. Cada conta tem a sua cor, e um espaço pode abrir sempre com uma conta.
 - Novo: um clique no nome do espaço recolhe as pastas e as abas fixas do espaço, como no Zen. Só a aba aberta fica à vista, e outro clique abre tudo de novo.
+- Novo: na nova aba vazia, e quando não há aba nenhuma, o cubo do Liz aparece no meio da tela resolvendo o cubo mágico, na cor do ícone escolhido. A animação para de verdade assim que uma página abre ou você troca de aba.
 - Novo: barra de favoritos como a do Zen. Ela fica escondida no topo e desce junto com minimizar, restaurar e fechar quando o mouse chega lá.
 - Novo: página de senhas com o visual do Liz.
 - Novo: página de novidades no formato da página de boas-vindas do Zen, com um vídeo do Liz para cada novidade e uma seção "Para começar" com espaços, modo compacto, espiada e tela dividida.
