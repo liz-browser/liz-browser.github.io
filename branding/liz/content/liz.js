@@ -2332,9 +2332,23 @@ var LizBrowser = {
           // 1.3: borda direita da lateral sem contar o deslize do modo compacto (offset* ignora transform)
           let sc = document.getElementById("sidebar-container");
           root.style.setProperty("--liz-sidebar-w", (sc ? sc.offsetLeft + sc.offsetWidth : 0) + "px");
+          // 1.4.6: barra de favoritos no topo: os botoes da janela ficam na ponta dela, sem cobrir os favoritos
+          let hd = document.getElementById("liz-winctl");
+          let bm = document.getElementById("PersonalToolbar");
+          if (hd && hd.offsetWidth) {
+            root.style.setProperty("--liz-winctl-w", hd.offsetWidth + "px");
+          }
+          if (bm && bm.offsetHeight) {
+            root.style.setProperty("--liz-bm-h", bm.offsetHeight + "px");
+          }
         };
         this._contentObs = new ResizeObserver(update);
         this._contentObs.observe(tabbox);
+        this._contentObs.observe(holder);
+        let bmBar = document.getElementById("PersonalToolbar");
+        if (bmBar) {
+          this._contentObs.observe(bmBar);
+        }
         this._contentObs.observe(document.querySelector("sidebar-main") || tabbox);
         let sc = document.getElementById("sidebar-container");
         if (sc) {
