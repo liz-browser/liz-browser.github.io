@@ -17,6 +17,8 @@ mkdir -p $OBJ/dist/bin/distribution
 rm -rf $OBJ/dist/bin/distribution/extensions
 cp -f $G/branding/liz/distribution/liz.txt $OBJ/dist/bin/distribution/
 bash /c/mozilla-source/repack.sh
+# icones das bandeiras dentro do liz.exe (o build local nao recompila o exe)
+/c/mozilla-build/python3/python.exe -I $G/scripts/local/icones-exe.py "$(cygpath -w $OBJ/dist/bin/liz.exe)"
 # pacote com todos os idiomas (o padrao continua pt-BR pelo intl.locale.requested)
 mb "cd /c/mozilla-source/firefox && ./mach package-multi-locale --locales $LOCALES > /c/mozilla-source/multi.log 2>&1; echo EXIT=\$?"
 # instalador em portugues feito a partir desse pacote

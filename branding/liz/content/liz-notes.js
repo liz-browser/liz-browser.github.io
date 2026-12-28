@@ -5,7 +5,7 @@
 const RELEASES = [
   {
     v: '1.4.6', date: 'dezembro de 2026',
-    summary: 'Cubos com as bandeiras da comunidade, barra de favoritos como a do Zen e uma página de senhas com a cara do Liz.',
+    summary: 'Cubos com as bandeiras da comunidade, duas contas no mesmo site, barra de favoritos como a do Zen e uma página de senhas com a cara do Liz.',
     // cartoes com video, como na pagina de boas-vindas do Zen (videos gravados no proprio Liz: scripts/local/gravar-tour.js)
     show: [
       ['bandeiras', 'Cubos das bandeiras', '15 cubos novos com as bandeiras da comunidade LGBTQIAPN+, em Configurações › Aparência › Mais ícones e na introdução.'],
@@ -18,6 +18,7 @@ const RELEASES = [
       'As bandeiras ficam em <b>Configurações › Aparência › Mais ícones</b>, numa seção própria abaixo de "Normais", e na introdução',
       '<b>Barra de favoritos como no Zen</b>: escondida no topo, desce com minimizar, restaurar e fechar ao passar o mouse',
       'Página de <b>senhas</b> com o visual do Liz',
+      '<b>Duas contas no mesmo site</b> (Twitch, Kick…): o botão logo abaixo da barra de endereço mostra a conta da aba e abre o site com outra conta, cada uma com a sua cor',
     ],
     better: [
       'Com a barra de favoritos ligada, os botões da janela <b>não cobrem mais os favoritos</b>, e a faixa do topo fica na cor do tema',

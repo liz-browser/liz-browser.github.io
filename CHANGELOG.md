@@ -2,6 +2,14 @@
 
 O texto de cada seção vira a descrição da Release no GitHub.
 
+## 1.4.6
+- Novo: 15 cubos com as bandeiras da comunidade LGBTQIAPN+ (Progresso, Lésbica, Gay, Bissexual, Trans, Pansexual, Não binária, Assexual, Arromântica, Intersexo, Gênero fluido, Agênero, Gênero queer, Polissexual e Demissexual). Ficam em Configurações › Aparência › Mais ícones, numa seção "Bandeiras", e na introdução da primeira abertura. Trocam também o ícone da barra de tarefas, da área de trabalho e do menu Iniciar.
+- Novo: duas contas no mesmo site (Twitch, Kick e outros). O botão logo abaixo da barra de endereço mostra a conta da aba e abre o site com outra conta. Cada conta tem a sua cor, e um espaço pode abrir sempre com uma conta.
+- Novo: barra de favoritos como a do Zen. Ela fica escondida no topo e desce junto com minimizar, restaurar e fechar quando o mouse chega lá.
+- Novo: página de senhas com o visual do Liz.
+- Novo: página de novidades no formato da página de boas-vindas do Zen, com um vídeo do Liz para cada novidade e uma seção "Para começar" com espaços, modo compacto, espiada e tela dividida.
+- Corrigido: com a barra de favoritos ligada, os botões da janela cobriam os favoritos. A faixa do topo agora fica na cor do tema.
+- Corrigido: a opção de trocar o ícone sumia de Configurações › Aparência depois de reinstalar o Liz.
 ## 1.4.5
 - Novo: abas fixas no espaço, como no Zen. Use "Fixar no espaço" no botão direito ou arraste a aba para cima do "Limpar". Fechar uma aba fixa só descarrega e volta ao endereço fixado, e o "Limpar" não fecha essas abas.
 - Novo: opções do botão direito do Zen. Na aba: "Editar página fixada" e "Alterar ícone…". Na pasta: "Descarregar as abas da pasta" e "Transformar pasta em espaço". Na área vazia da barra lateral: "Modo compacto".
