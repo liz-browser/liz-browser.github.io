@@ -205,8 +205,8 @@ def apply_color_setting(src, l10n_base):
     edit_once(
         os.path.join(prefs_dir, "preferences.js"),
         '"lizColor",',
-        '    groupIds: [\n      "appearance",\n      "browserTheme",',
-        '    groupIds: [\n      "appearance",\n      "lizColor",\n      "browserTheme",',
+        '    groupIds: [\n      "appearance",\n',
+        '    groupIds: [\n      "appearance",\n      "lizColor",\n',
     )
     mjs = os.path.join(prefs_dir, "config", "appearance.mjs")
     options = ",\n".join(
