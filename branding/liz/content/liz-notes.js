@@ -19,6 +19,7 @@ const RELEASES = [
     better: [
       'O topo da página de novidades fica alinhado com o resto em telas largas',
       'Uma versão sem cartões não mostra mais um quadro vazio',
+      '<b>Modo compacto</b>: a barra lateral não fica mais presa por cima do site depois de ligar e desligar o modo algumas vezes',
     ],
     fix: [],
   },  {

@@ -1328,6 +1328,7 @@ var LizBrowser = {
       // ligou com o mouse em cima da barra: ela so some quando o mouse sair
       if (on && document.getElementById("sidebar-container")?.matches(":hover")) {
         root.setAttribute("liz-compact-show", "");
+        this._compactWatch?.();
       } else if (!on) {
         root.removeAttribute("liz-compact-show");
       }
@@ -1353,10 +1354,47 @@ var LizBrowser = {
     let edge = document.getElementById("liz-compact-edge");
     let container = document.getElementById("sidebar-container");
     let hideTimer = null;
+    let holding = new Set();
+    // 1.4.8: rede de seguranca. Quando o mouse sai da barra direto para dentro de um site (ou a barra muda de
+    // lugar debaixo do mouse ao ligar o modo compacto), o "mouseleave" as vezes nao chega e a barra ficava
+    // presa por cima da pagina. Enquanto ela esta a mostra, confere de tempos em tempos se o mouse ainda
+    // esta nela; menus que ja fecharam deixam de segurar a barra.
+    let watch = null;
+    let stopWatch = () => {
+      clearInterval(watch);
+      watch = null;
+    };
+    let startWatch = () => {
+      if (watch) {
+        return;
+      }
+      watch = setInterval(() => {
+        if (!root.hasAttribute("liz-compact") || !(root.hasAttribute("liz-compact-show") || root.hasAttribute("liz-compact-hold"))) {
+          stopWatch();
+          return;
+        }
+        for (let p of holding) {
+          if (!p.isConnected || (p.state && p.state !== "open" && p.state !== "showing")) {
+            holding.delete(p);
+          }
+        }
+        if (!holding.size && root.hasAttribute("liz-compact-hold")) {
+          root.removeAttribute("liz-compact-hold");
+          hideSoon();
+        }
+        if (holding.size || root.hasAttribute("liz-compact-empty") || container?.matches(":hover") || edge.matches(":hover")) {
+          return;
+        }
+        if (!hideTimer) {
+          hideSoon();
+        }
+      }, 700);
+    };
     let show = () => {
       clearTimeout(hideTimer);
       hideTimer = null;
       root.setAttribute("liz-compact-show", "");
+      startWatch();
     };
     let hideSoon = () => {
       clearTimeout(hideTimer);
@@ -1369,6 +1407,7 @@ var LizBrowser = {
       }, 450);
     };
     this._compactHideSoon = hideSoon;
+    this._compactWatch = startWatch;
     edge.addEventListener("mouseenter", show);
     edge.addEventListener("mouseleave", hideSoon);
     container?.addEventListener("mouseenter", () => root.hasAttribute("liz-compact") && show());
@@ -1404,7 +1443,6 @@ var LizBrowser = {
     // 1.4.2: qualquer menu aberto enquanto a barra esta a mostra (botao direito numa pasta ou aba, "...",
     // "+") segura a barra ate o ultimo menu fechar. Antes so valia quando o Firefox dizia de onde o menu
     // veio, e o menu da pasta (aberto pelo Liz) fazia a barra recolher.
-    let holding = new Set();
     window.addEventListener("popupshown", e => {
       let pop = e.target;
       if (!root.hasAttribute("liz-compact") || pop.localName === "tooltip" || pop.id === "liz-compact-edge") {
@@ -1419,6 +1457,7 @@ var LizBrowser = {
       }
       holding.add(pop);
       root.setAttribute("liz-compact-hold", "");
+      startWatch();
       pop.addEventListener("popuphidden", ev => {
         if (ev.target !== pop) {
           return;
