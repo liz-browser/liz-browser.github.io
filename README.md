@@ -12,9 +12,9 @@ Spaces, folders and a vertical sidebar for people who keep a lot of tabs open.
 
 **English** · [Português](README.pt-BR.md)
 
-<a href="https://github.com/liz-browser/liz-browser.github.io/releases/latest"><img alt="Download for Windows" src="https://img.shields.io/badge/Download-Windows-7c3aed?style=for-the-badge&logo=windows11&logoColor=white"></a>
-<a href="https://github.com/liz-browser/liz-browser.github.io/releases/latest"><img alt="Download for Linux" src="https://img.shields.io/badge/Download-Linux-7c3aed?style=for-the-badge&logo=linux&logoColor=white"></a>
-<a href="https://liz-browser.github.io/#android"><img alt="Android" src="https://img.shields.io/badge/Android-preview-7c3aed?style=for-the-badge&logo=android&logoColor=white"></a>
+<a href="https://github.com/liz-browser/liz-browser.github.io/releases/latest"><img alt="Download for Windows" src="https://img.shields.io/badge/Download-Windows-7c3aed?style=for-the-badge"></a>
+<a href="https://github.com/liz-browser/liz-browser.github.io/releases/latest"><img alt="Download for Linux" src="https://img.shields.io/badge/Download-Linux-7c3aed?style=for-the-badge"></a>
+<a href="https://liz-browser.github.io/#android"><img alt="Android" src="https://img.shields.io/badge/Android-preview-7c3aed?style=for-the-badge"></a>
 
 <a href="https://github.com/liz-browser/liz-browser.github.io/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/liz-browser/liz-browser.github.io?label=release&color=8f56da"></a>
 <img alt="Engine" src="https://img.shields.io/badge/engine-Gecko%20161-8f56da">

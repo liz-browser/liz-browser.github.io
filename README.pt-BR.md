@@ -12,9 +12,9 @@ Espaços, pastas e barra lateral para quem vive com muitas abas abertas.
 
 [English](README.md) · **Português**
 
-<a href="https://github.com/liz-browser/liz-browser.github.io/releases/latest"><img alt="Baixar para Windows" src="https://img.shields.io/badge/Baixar-Windows-7c3aed?style=for-the-badge&logo=windows11&logoColor=white"></a>
-<a href="https://github.com/liz-browser/liz-browser.github.io/releases/latest"><img alt="Baixar para Linux" src="https://img.shields.io/badge/Baixar-Linux-7c3aed?style=for-the-badge&logo=linux&logoColor=white"></a>
-<a href="https://liz-browser.github.io/#android"><img alt="Android" src="https://img.shields.io/badge/Android-pr%C3%A9via-7c3aed?style=for-the-badge&logo=android&logoColor=white"></a>
+<a href="https://github.com/liz-browser/liz-browser.github.io/releases/latest"><img alt="Baixar para Windows" src="https://img.shields.io/badge/Baixar-Windows-7c3aed?style=for-the-badge"></a>
+<a href="https://github.com/liz-browser/liz-browser.github.io/releases/latest"><img alt="Baixar para Linux" src="https://img.shields.io/badge/Baixar-Linux-7c3aed?style=for-the-badge"></a>
+<a href="https://liz-browser.github.io/#android"><img alt="Android" src="https://img.shields.io/badge/Android-pr%C3%A9via-7c3aed?style=for-the-badge"></a>
 
 <a href="https://github.com/liz-browser/liz-browser.github.io/releases/latest"><img alt="Versão mais recente" src="https://img.shields.io/github/v/release/liz-browser/liz-browser.github.io?label=vers%C3%A3o&color=8f56da"></a>
 <img alt="Motor" src="https://img.shields.io/badge/motor-Gecko%20161-8f56da">
