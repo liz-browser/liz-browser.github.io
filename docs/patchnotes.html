@@ -133,7 +133,7 @@ footer a{color:#fff}
   <h1>Tudo o que mudou<br>no Liz</h1>
   <p>Cada versão nova do Liz entra aqui, com o que mudou e o instalador daquela versão para Windows e Linux. O próprio navegador também avisa quando sai uma versão nova. As versões do <a href="#android">Liz para Android</a> ficam logo abaixo.</p>
   <div class="lat">
-   <span class="badge px"><i></i>Versão atual <span id="cur">1.4.7</span></span>
+   <span class="badge px"><i></i>Versão atual <span id="cur">1.4.8</span></span>
    <a class="btn main js-dl js-os" href="https://github.com/liz-browser/liz-browser.github.io/releases/latest">Baixar para Windows</a>
    <a class="btn ghost" href="https://github.com/liz-browser/liz-browser.github.io/releases">Todas as Releases no GitHub</a>
   </div>
@@ -190,6 +190,17 @@ footer a{color:#fff}
 
 O texto de cada seção vira a descrição da Release no GitHub.
 
+## 1.4.8
+- Novo: cinco temas em Configurações › Aparência › Tema: Vidro, Holo, Neon, Glitch e Y2K, cada um no claro e no escuro. A barra lateral, as abas e os menus ganham as cores do tema, e a aba vazia tem a sua cena animada com o cubo de verdade.
+- Novo: o tema Neon mostra na aba vazia o nome do espaço e quantas abas estão abertas.
+- Mudou: os temas novos são leves. A animação só roda na aba vazia e para quando um site abre, a janela é minimizada ou se troca de aba.
+- Mudou: a borda em volta da página segue a Cor do Liz e as cores do tema, no lugar do degradê roxo e laranja que vinha do Firefox.
+- Corrigido: a seção Firefox Labs das Configurações agora se chama Liz Labs em todos os idiomas.
+- Novo: tema Blocos renovado. Na aba vazia aparece uma janelinha retrô de carregando: bloquinhos coloridos caem e a barra pega cada um até 100%, depois recomeça. Para quando um site abre.
+- Mudou: o tema Windows 2000 saiu, por ser quase igual ao 98. Quem usava passa sozinho para o 98.
+- Novo: a página de novidades mostra cada novidade num vídeo gravado no próprio Liz (onde fica, como ligar e o que muda), no lugar das imagens paradas. Quem atualiza direto da 1.4.6 também vê os temas novos em vídeo.
+- Corrigido: no modo compacto, a barra lateral podia ficar presa por cima do site depois de ligar e desligar o modo algumas vezes com o mouse em cima dela.
+- Corrigido: o quadro de vídeo aparecia vazio e deslocado quando uma versão não tinha cartões, e o topo da página não alinhava com o conteúdo em telas largas.
 ## 1.4.7
 - Novo: temas em Configurações › Aparência › Tema. Windows XP, Windows 2000 e Windows 98, cada um no claro e no escuro, com o cubo da aba vazia nas cores vermelho, verde, azul e amarelo. O XP mostra uma paisagem de colina verde na aba vazia (foto em domínio público, CC0).
 - Novo: tema Blocos, com uma barra de bloquinhos coloridos que enche enquanto a página carrega.
@@ -387,7 +398,7 @@ O texto de cada seção vira a descrição da Release no GitHub.
  };
  const cmp = (a, b) => { const x = a.split(".").map(Number), y = b.split(".").map(Number); for (let i = 0; i < 3; i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d; } return 0; };
  // Instaladores já publicados nas Releases (atualizar a cada versão nova). Se a API do GitHub responder, ela manda.
- const KNOWN = {"1.4.7": {win: 1}, "1.4.6": {win: 1, lin: 1}, "1.4.5": {win: 1, lin: 1}, "1.4.4": {win: 1, lin: 1}, "1.4.3": {win: 1, lin: 1}, "1.4.2": {win: 1, lin: 1}, "1.4.1": {win: 1, lin: 1}, "1.4.0": {win: 1, lin: 1}, "1.3.9": {win: 1}, "1.3.7": {win: 1}, "1.3.6": {win: 1}};
+ const KNOWN = {"1.4.8": {win: 1}, "1.4.7": {win: 1}};
  const asset = (v, k) => gh + "/releases/download/v" + v + "/liz-gecko-" + v + (k === "win" ? "-windows-x64-setup.exe" : "-linux-x86_64.tar.xz");
  const dlIcon = '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></svg>';
  let notes = [], rels = {}, srcTxt = "";

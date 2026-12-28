@@ -3,6 +3,11 @@
 O texto de cada seção vira a descrição da Release no GitHub.
 
 ## 1.4.8
+- Novo: cinco temas em Configurações › Aparência › Tema: Vidro, Holo, Neon, Glitch e Y2K, cada um no claro e no escuro. A barra lateral, as abas e os menus ganham as cores do tema, e a aba vazia tem a sua cena animada com o cubo de verdade.
+- Novo: o tema Neon mostra na aba vazia o nome do espaço e quantas abas estão abertas.
+- Mudou: os temas novos são leves. A animação só roda na aba vazia e para quando um site abre, a janela é minimizada ou se troca de aba.
+- Mudou: a borda em volta da página segue a Cor do Liz e as cores do tema, no lugar do degradê roxo e laranja que vinha do Firefox.
+- Corrigido: a seção Firefox Labs das Configurações agora se chama Liz Labs em todos os idiomas.
 - Novo: tema Blocos renovado. Na aba vazia aparece uma janelinha retrô de carregando: bloquinhos coloridos caem e a barra pega cada um até 100%, depois recomeça. Para quando um site abre.
 - Mudou: o tema Windows 2000 saiu, por ser quase igual ao 98. Quem usava passa sozinho para o 98.
 - Novo: a página de novidades mostra cada novidade num vídeo gravado no próprio Liz (onde fica, como ligar e o que muda), no lugar das imagens paradas. Quem atualiza direto da 1.4.6 também vê os temas novos em vídeo.
