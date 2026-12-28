@@ -8,17 +8,19 @@ const RELEASES = [
     summary: 'Novidades em vídeo: cada novidade mostra onde fica, como ligar e o que muda. E os temas novos, para quem vem da 1.4.6.',
     // os mesmos videos da 1.4.7: quem pula direto da 1.4.6 tambem ve os temas em movimento
     show: [
-      ['tema-windows', 'Temas do Windows', 'Em Configurações › Aparência › Tema: Windows XP, 2000 e 98, no claro e no escuro. O XP traz a colina verde na aba vazia.'],
-      ['tema-blocos', 'Blocos', 'Uma barra de bloquinhos coloridos enche no topo enquanto a página carrega.'],
+      ['tema-windows', 'Temas do Windows', 'Em Configurações › Aparência › Tema: Windows XP e Windows 98, no claro e no escuro. O XP traz a colina verde na aba vazia.'],
+      ['tema-blocos', 'Blocos', 'Na aba vazia, uma janelinha retrô de carregando: bloquinhos coloridos caem e a barra pega cada um até 100%.'],
       ['tema-particulas', 'Partículas', 'Luzes que fogem do mouse e um cubo neon que solta faíscas a cada giro. Param quando um site abre.'],
       ['espaco-recolhido', 'Espaço recolhido', 'Clique no nome do espaço: só a aba aberta fica à vista, mesmo dentro de uma pasta, como no Zen.'],
     ],
     new: [
       'Página de novidades com <b>vídeos gravados no próprio Liz</b> para cada novidade, no lugar das imagens paradas',
+      'Tema <b>Blocos</b> renovado: na aba vazia, uma janelinha retrô de carregando com bloquinhos coloridos caindo até a barra chegar em 100%',
     ],
     better: [
       'O topo da página de novidades fica alinhado com o resto em telas largas',
       'Uma versão sem cartões não mostra mais um quadro vazio',
+      'O tema <b>Windows 2000</b> saiu, por ser quase igual ao 98. Quem usava passa sozinho para o 98',
       '<b>Modo compacto</b>: a barra lateral não fica mais presa por cima do site depois de ligar e desligar o modo algumas vezes',
     ],
     fix: [],
@@ -27,8 +29,8 @@ const RELEASES = [
     summary: 'Temas novos: Windows XP, 2000 e 98, Blocos e Partículas com o cubo neon, e o espaço recolhido igual ao do Zen.',
     // cartoes com video gravado no proprio Liz (scripts/local/gravar-1.4.7.js)
     show: [
-      ['tema-windows', 'Temas do Windows', 'Em Configurações › Aparência › Tema: Windows XP, 2000 e 98, no claro e no escuro. O XP traz a colina verde na aba vazia.'],
-      ['tema-blocos', 'Blocos', 'Uma barra de bloquinhos coloridos enche no topo enquanto a página carrega.'],
+      ['tema-windows', 'Temas do Windows', 'Em Configurações › Aparência › Tema: Windows XP e Windows 98, no claro e no escuro. O XP traz a colina verde na aba vazia.'],
+      ['tema-blocos', 'Blocos', 'Na aba vazia, uma janelinha retrô de carregando: bloquinhos coloridos caem e a barra pega cada um até 100%.'],
       ['tema-particulas', 'Partículas', 'Luzes que fogem do mouse e um cubo neon que solta faíscas a cada giro. Param quando um site abre.'],
       ['espaco-recolhido', 'Espaço recolhido', 'Clique no nome do espaço: só a aba aberta fica à vista, mesmo dentro de uma pasta, como no Zen.'],
     ],

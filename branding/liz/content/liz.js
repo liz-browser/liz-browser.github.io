@@ -4976,7 +4976,7 @@ Object.assign(LizBrowser, {
       box.append(this.el("html:img", { src: this.logoUrl(k), draggable: "false" }));
       stack.append(box);
     }
-    this._empty = { stack, box, anim, fx: this.startParticles(box) };
+    this._empty = { stack, box, anim, fx: this.startParticles(box) || this.startBlocos(box) };
   },
 
   stopEmptyCube() {
@@ -4990,14 +4990,19 @@ Object.assign(LizBrowser, {
   },
 });
 
-// ------------------------------------------------------------------ tema retro (Windows XP, 2000 e 98) e imagem da aba vazia
+// ------------------------------------------------------------------ tema retro (Windows XP e 98) e imagem da aba vazia
 Object.assign(LizBrowser, {
   initRetro() {
     let root = document.documentElement;
     let dark = window.matchMedia("(prefers-color-scheme: dark)");
     let apply = () => {
       let t = Services.prefs.getStringPref("liz.ui.retro", "");
-      if (["xp", "2000", "98", "blocos", "neon"].includes(t)) {
+      // 1.4.8: o tema 2000 saiu (era quase igual ao 98); quem usava passa para o 98
+      if (t === "2000") {
+        Services.prefs.setStringPref("liz.ui.retro", "98");
+        return;
+      }
+      if (["xp", "98", "blocos", "neon"].includes(t)) {
         root.setAttribute("liz-retro", t);
       } else {
         root.removeAttribute("liz-retro");
@@ -5034,7 +5039,6 @@ Object.assign(LizBrowser, {
 Object.assign(LizBrowser, {
   RETRO_CUBE: {
     xp: [["#F35325", "#81BC06", "#05A6F0", "#FFBA08"], ["#FF6A45", "#9BD61E", "#3BBDFF", "#FFC933"]],
-    2000: [["#D7301F", "#2E9E36", "#1F4FC4", "#F2B705"], ["#F0533F", "#4CC255", "#4A78F0", "#FFCB2E"]],
     98: [["#E8291C", "#2FA84F", "#1C5FD8", "#F7C600"], ["#FF4A3D", "#4FCF6D", "#4A86FF", "#FFD633"]],
   },
   startParticles(box) {
@@ -5134,6 +5138,150 @@ Object.assign(LizBrowser, {
           ps.push({ x: W / 2, y: H / 2, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: 1 + Math.random() * 2, c: COLORS[(Math.random() * COLORS.length) | 0], a: 0.9, life: 90 + Math.random() * 60 });
         }
       },
+      stop() {
+        if (raf) window.cancelAnimationFrame(raf);
+        raf = 0;
+        ro.disconnect();
+        c.remove();
+      },
+      get running() { return !!raf; },
+    };
+  },
+});
+
+// ------------------------------------------------------------------ tema Blocos: janelinha de "carregando" na aba vazia
+// Bloquinhos coloridos caem e a barra da janela pega cada um ate chegar em 100%, depois recomeca.
+// Desenho proprio (sem nada de jogos). So existe enquanto a aba vazia esta na tela; 30 quadros por segundo.
+Object.assign(LizBrowser, {
+  startBlocos(box) {
+    let root = document.documentElement;
+    if (root.getAttribute("liz-retro") !== "blocos") {
+      return null;
+    }
+    let c = document.createElementNS("http://www.w3.org/1999/xhtml", "canvas");
+    c.className = "liz-particles liz-blocos";
+    box.prepend(c);
+    let x = c.getContext("2d");
+    let dpr = window.devicePixelRatio || 1;
+    let W = 0, H = 0, raf = 0, last = 0;
+    let size = () => {
+      let r = box.getBoundingClientRect();
+      W = Math.max(1, Math.round(r.width));
+      H = Math.max(1, Math.round(r.height));
+      c.width = W * dpr;
+      c.height = H * dpr;
+    };
+    size();
+    let dark = () => root.hasAttribute("liz-retro-dark");
+    let N = 20, got = [], drops = [], spawnIn = 0, done = 0;
+    let COLORS = ["#12A8FF", "#12A8FF", "#12A8FF", "#12A8FF", "#FFD400", "#FF4FA0", "#3CD070"];
+    // janela: 360 x 132, um pouco abaixo do meio (o cubo fica em cima)
+    let win = () => ({ w: 360, h: 132, x: Math.round(W / 2 - 180), y: Math.round(H / 2 + 80) });
+    let bevel = (X, Y, w, h, up) => {
+      let hi = dark() ? "#6a6a78" : "#ffffff", lo = dark() ? "#141418" : "#808080", dk = "#000";
+      x.fillStyle = up ? hi : dk; x.fillRect(X, Y, w, 1); x.fillRect(X, Y, 1, h);
+      x.fillStyle = up ? dk : hi; x.fillRect(X, Y + h - 1, w, 1); x.fillRect(X + w - 1, Y, 1, h);
+      x.fillStyle = up ? (dark() ? "#4a4a55" : "#dfdfdf") : lo; x.fillRect(X + 1, Y + 1, w - 2, 1); x.fillRect(X + 1, Y + 1, 1, h - 2);
+      x.fillStyle = up ? lo : (dark() ? "#4a4a55" : "#dfdfdf"); x.fillRect(X + 1, Y + h - 2, w - 2, 1); x.fillRect(X + w - 2, Y + 1, 1, h - 2);
+    };
+    let draw = () => {
+      x.setTransform(dpr, 0, 0, dpr, 0, 0);
+      x.clearRect(0, 0, W, H);
+      let wd = win();
+      // bloquinhos caindo
+      for (let d of drops) {
+        x.fillStyle = d.c;
+        x.fillRect(Math.round(d.x), Math.round(d.y), 14, 14);
+        x.fillStyle = "#ffffff66";
+        x.fillRect(Math.round(d.x), Math.round(d.y), 14, 3);
+      }
+      // janela
+      x.fillStyle = dark() ? "#2B2B33" : "#C0C0C0";
+      x.fillRect(wd.x, wd.y, wd.w, wd.h);
+      bevel(wd.x, wd.y, wd.w, wd.h, true);
+      let tg = x.createLinearGradient(wd.x, 0, wd.x + wd.w, 0);
+      tg.addColorStop(0, "#0000A8"); tg.addColorStop(1, "#1E90FF");
+      x.fillStyle = tg; x.fillRect(wd.x + 3, wd.y + 3, wd.w - 6, 20);
+      x.fillStyle = "#fff"; x.font = "bold 12px 'Segoe UI', sans-serif"; x.textBaseline = "middle";
+      x.fillText(done >= N ? "Pronto!" : "Carregando a aba nova…", wd.x + 10, wd.y + 13);
+      // botoes da janela (desenho simples)
+      for (let k = 0; k < 2; k++) {
+        let bx = wd.x + wd.w - 22 - k * 18;
+        x.fillStyle = dark() ? "#2B2B33" : "#C0C0C0"; x.fillRect(bx, wd.y + 6, 16, 14); bevel(bx, wd.y + 6, 16, 14, true);
+      }
+      // barra
+      let bx = wd.x + 14, by = wd.y + 44, bw = wd.w - 28, bh = 28;
+      x.fillStyle = dark() ? "#1b1b20" : "#ffffff"; x.fillRect(bx, by, bw, bh); bevel(bx, by, bw, bh, false);
+      let seg = (bw - 8) / N;
+      got.forEach((col, k) => {
+        x.fillStyle = col;
+        x.fillRect(Math.round(bx + 4 + k * seg), by + 4, Math.round(seg - 3), bh - 8);
+      });
+      x.fillStyle = dark() ? "#e8e8ee" : "#000";
+      x.font = "12px 'Segoe UI', sans-serif";
+      x.fillText(Math.round(done / N * 100) + "%", wd.x + 14, wd.y + 94);
+      x.textAlign = "right";
+      x.fillText(done >= N ? "Abra um site ou pesquise" : "Bloquinhos: " + done + " de " + N, wd.x + wd.w - 14, wd.y + 94);
+      x.textAlign = "left";
+      // mini barra azul de "atividade" na base
+      x.fillStyle = dark() ? "#1b1b20" : "#ffffff"; x.fillRect(wd.x + 14, wd.y + 108, wd.w - 28, 10); bevel(wd.x + 14, wd.y + 108, wd.w - 28, 10, false);
+      let p = (performance.now() / 18) % (wd.w - 28 + 60);
+      x.fillStyle = "#0000A8"; x.fillRect(wd.x + 14 + Math.max(2, p - 60), wd.y + 110, Math.max(0, Math.min(60, p, wd.w - 28 - p + 58)), 6);
+    };
+    let still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let step = t => {
+      raf = 0;
+      if (t - last < 32) {
+        raf = window.requestAnimationFrame(step);
+        return;
+      }
+      let dt = Math.min(3, (t - (last || t)) / 33);
+      last = t;
+      let wd = win(), barY = wd.y + 44;
+      if (done >= N) {
+        // cheio: espera um pouco e recomeca
+        spawnIn -= dt;
+        if (spawnIn <= 0) {
+          got = []; done = 0; spawnIn = 6;
+        }
+      } else {
+        spawnIn -= dt;
+        if (spawnIn <= 0 && drops.length < 4) {
+          drops.push({ x: wd.x + 20 + Math.random() * (wd.w - 54), y: -20, v: 3 + Math.random() * 2, c: COLORS[(Math.random() * COLORS.length) | 0] });
+          spawnIn = 7 + Math.random() * 8;
+        }
+      }
+      for (let d of drops) {
+        d.y += d.v * dt;
+        d.v += 0.08 * dt;
+      }
+      drops = drops.filter(d => {
+        if (d.y + 14 < barY) {
+          return true;
+        }
+        if (done < N) {
+          got.push(d.c);
+          done++;
+          if (done >= N) {
+            spawnIn = 45;
+          }
+        }
+        return false;
+      });
+      draw();
+      raf = window.requestAnimationFrame(step);
+    };
+    let ro = new ResizeObserver(() => { size(); draw(); });
+    ro.observe(box);
+    if (still) {
+      // com "reduzir movimento": a janela parada, ja com a barra pela metade
+      got = COLORS.concat(COLORS).slice(0, 10); done = 10;
+      draw();
+    } else {
+      raf = window.requestAnimationFrame(step);
+    }
+    return {
+      burst() {},
       stop() {
         if (raf) window.cancelAnimationFrame(raf);
         raf = 0;

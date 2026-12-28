@@ -2601,29 +2601,20 @@ tab.tabbrowser-tab[liz-folder-empty] { display: none !important; }
   :root[liz-retro="blocos"]:has(#tabbrowser-tabs .tabbrowser-tab[selected][busy]) #tabbrowser-tabbox::after { animation: none; width: 40%; }
 }
 /* aba vazia: area de trabalho azul com grade e uma barra de blocos parada, com blocos de cores (sem animar) */
+/* aba vazia do Blocos: fundo azul vivo com pontinhos; a janela de "carregando" e desenhada no liz.js (startBlocos) */
 :root[liz-retro="blocos"] #liz-empty-cube {
   background:
-    linear-gradient(90deg,
-      #12A8FF 0 18px, transparent 0 22px, #12A8FF 0 40px, transparent 0 44px, #12A8FF 0 62px, transparent 0 66px,
-      #FFD400 0 84px, transparent 0 88px, #12A8FF 0 106px, transparent 0 110px, #FF4FA0 0 128px, transparent 0 132px,
-      #12A8FF 0 150px, transparent 0 154px, #3CD070 0 172px, transparent 0 176px, #12A8FF 0 194px, transparent 0 198px,
-      #E8E8E8 0 216px, transparent 0) calc(50% - 54px) calc(50% + 116px) / 216px 18px no-repeat,
-    linear-gradient(#C0C0C0, #C0C0C0) 50% calc(50% + 110px) / 340px 30px no-repeat,
-    radial-gradient(#ffffff22 1px, transparent 1.5px) 0 0 / 22px 22px,
-    var(--r-desk);
+    radial-gradient(60% 50% at 50% 0%, #4FB6FF55, transparent 70%),
+    radial-gradient(#ffffff26 1px, transparent 1.5px) 0 0 / 22px 22px,
+    linear-gradient(#1F5FD8, #1640A8);
 }
 :root[liz-retro="blocos"][liz-retro-dark] #liz-empty-cube {
   background:
-    linear-gradient(90deg,
-      #12A8FF 0 18px, transparent 0 22px, #12A8FF 0 40px, transparent 0 44px, #12A8FF 0 62px, transparent 0 66px,
-      #FFD400 0 84px, transparent 0 88px, #12A8FF 0 106px, transparent 0 110px, #FF4FA0 0 128px, transparent 0 132px,
-      #12A8FF 0 150px, transparent 0 154px, #3CD070 0 172px, transparent 0 176px, #12A8FF 0 194px, transparent 0 198px,
-      #44444F 0 216px, transparent 0) calc(50% - 54px) calc(50% + 116px) / 216px 18px no-repeat,
-    linear-gradient(#2B2B33, #2B2B33) 50% calc(50% + 110px) / 340px 30px no-repeat,
+    radial-gradient(60% 50% at 50% 0%, #2A6BD855, transparent 70%),
     radial-gradient(#ffffff14 1px, transparent 1.5px) 0 0 / 22px 22px,
-    var(--r-desk);
+    linear-gradient(#0B1A3A, #070F24);
 }
-
+:root[liz-retro="blocos"] #liz-empty-cube > canvas:not(.liz-particles) { transform: translateY(-40px); }
 /* ------------------------------------------------------------------ temas retro: relevos e barras tirados do 98.css e do XP.css
    98.css (c) 2020 Jordan Scales e XP.css (c) 2020 Adam Hammad, Jordan Scales, licenca MIT
    (texto completo em branding/liz/THIRD-PARTY-retro.txt). Sem fontes nem icones deles. */

@@ -3,6 +3,8 @@
 O texto de cada seção vira a descrição da Release no GitHub.
 
 ## 1.4.8
+- Novo: tema Blocos renovado. Na aba vazia aparece uma janelinha retrô de carregando: bloquinhos coloridos caem e a barra pega cada um até 100%, depois recomeça. Para quando um site abre.
+- Mudou: o tema Windows 2000 saiu, por ser quase igual ao 98. Quem usava passa sozinho para o 98.
 - Novo: a página de novidades mostra cada novidade num vídeo gravado no próprio Liz (onde fica, como ligar e o que muda), no lugar das imagens paradas. Quem atualiza direto da 1.4.6 também vê os temas novos em vídeo.
 - Corrigido: no modo compacto, a barra lateral podia ficar presa por cima do site depois de ligar e desligar o modo algumas vezes com o mouse em cima dela.
 - Corrigido: o quadro de vídeo aparecia vazio e deslocado quando uma versão não tinha cartões, e o topo da página não alinhava com o conteúdo em telas largas.
