@@ -5284,6 +5284,7 @@ Object.assign(LizBrowser, {
     }
     return {
       burst() {},
+      get state() { return done >= N ? "full" : "filling"; },
       stop() {
         if (raf) window.cancelAnimationFrame(raf);
         raf = 0;

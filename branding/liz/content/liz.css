@@ -2724,3 +2724,14 @@ tab.tabbrowser-tab[liz-folder-empty] { display: none !important; }
 :root[liz-retro="neon"] #liz-empty-cube > canvas:not(.liz-particles) { filter: drop-shadow(0 0 10px #a855f7) drop-shadow(0 0 22px #22d3ee88); position: relative; }
 #liz-empty-cube > canvas.liz-particles { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: auto; opacity: 1 !important; }
 :root[liz-retro="neon"]:not([liz-retro-dark]) #liz-empty-cube > canvas.liz-particles { mix-blend-mode: multiply; }
+
+/* temas retro claros: icones da barra lateral (globo dos Essenciais, Biblioteca, "+") na cor do texto, nao brancos */
+:root[liz-retro]:not([liz-retro-dark]):not([liz-retro="neon"]) :is(#vertical-tabs, #sidebar-main, sidebar-main, #liz-space-footer, #navigator-toolbox) {
+  --toolbarbutton-icon-fill: var(--r-text);
+  --toolbarbutton-icon-fill-attention: var(--r-sel);
+  --tab-icon-overlay-fill: var(--r-text);
+}
+:root[liz-retro]:not([liz-retro-dark]):not([liz-retro="neon"]) :is(#vertical-tabs, sidebar-main, #liz-space-footer) :is(toolbarbutton, .toolbarbutton-1, .tab-icon-image, .liz-ess-icon, img) {
+  fill: var(--r-text) !important;
+  color: var(--r-text);
+}
