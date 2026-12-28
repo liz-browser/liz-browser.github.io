@@ -5040,6 +5040,8 @@ Object.assign(LizBrowser, {
   RETRO_CUBE: {
     xp: [["#F35325", "#81BC06", "#05A6F0", "#FFBA08"], ["#FF6A45", "#9BD61E", "#3BBDFF", "#FFC933"]],
     98: [["#E8291C", "#2FA84F", "#1C5FD8", "#F7C600"], ["#FF4A3D", "#4FCF6D", "#4A86FF", "#FFD633"]],
+    // Blocos: as mesmas quatro cores, mais vivas (o fundo azul pede um azul mais claro no cubo)
+    blocos: [["#FF3B30", "#34C759", "#12A8FF", "#FFD400"], ["#FF5A4F", "#4CD870", "#4DBEFF", "#FFDD33"]],
   },
   startParticles(box) {
     if (document.documentElement.getAttribute("liz-retro") !== "neon") {
