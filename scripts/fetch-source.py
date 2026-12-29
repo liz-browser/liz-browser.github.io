@@ -91,8 +91,14 @@ def main():
 
     if a.git_init and not os.path.isdir(os.path.join(src, ".git")):
         run("git", "init", "-q", cwd=src)
-        run("git", "-c", "core.autocrlf=false", "add", "-A", cwd=src)
-        run("git", "-c", "user.name=liz-build", "-c", "user.email=liz-build@localhost", "commit", "-q", "-m", f"Firefox {a.version}", cwd=src)
+        if os.name == "nt":
+            # no Windows o "git add" dos ~490 mil arquivos levou mais de 1 h no GitHub Actions (e o commit
+            # mais 13 min sem terminar). O empacotamento so precisa que exista um repositorio com um commit:
+            # e assim que o PC do mantenedor compila desde sempre.
+            run("git", "-c", "user.name=liz-build", "-c", "user.email=liz-build@localhost", "commit", "-q", "--allow-empty", "-m", f"Firefox {a.version}", cwd=src)
+        else:
+            run("git", "-c", "core.autocrlf=false", "add", "-A", cwd=src)
+            run("git", "-c", "user.name=liz-build", "-c", "user.email=liz-build@localhost", "commit", "-q", "-m", f"Firefox {a.version}", cwd=src)
 
     l10n = os.path.join(dest, "l10n")
     if not os.path.isdir(os.path.join(l10n, ".git")):
