@@ -4,6 +4,42 @@
 // ================= conteudo =================
 const RELEASES = [
   {
+    v: '1.5.0', date: 'dezembro de 2026',
+    summary: 'Motor novo (Firefox 162), tela dividida com até 4 sites, pastas dentro de pastas, espaço trancado e uma lista de recursos opcionais que você liga só se quiser.',
+    // videos gravados no Liz de teste (scripts/local/gravar-1.5.js e gravar-1.5b.js)
+    show: [
+      ['v15-dividida', 'Tela dividida com até 4 sites', 'Arraste uma aba para a área que aparece em cima da página, ou clique com o botão direito na aba › Dividir a tela com esta aba.'],
+      ['v15-espaco', 'Emoji e degradê no espaço', 'No menu do espaço: escolha um emoji para o ícone e uma segunda cor para o fundo ficar em degradê.'],
+      ['v15-subpasta', 'Pasta dentro de pasta', 'Botão direito numa aba de uma pasta › Criar subpasta com esta aba. Clique no nome para abrir e fechar.'],
+      ['v15-atalhos', 'Tela de atalhos', 'Ctrl + Shift + / abre a lista com todos os atalhos do Liz, também na Biblioteca › Atalhos.'],
+      ['v15-importar', 'Traga seus favoritos', 'Na primeira abertura, o Liz acha os outros navegadores do PC e traz os favoritos e o histórico com um clique.'],
+      ['v15-download', 'Download animado', 'Quando um download começa, uma setinha voa até a Biblioteca, onde ficam os downloads.'],
+      ['v15-recursos', 'Recursos opcionais', 'Na Biblioteca › Recursos, cada função nova tem o seu botão. Desligada, ela não gasta nada.'],
+      ['v15-texto', 'Texto digitado volta', 'Se a página recarregar ou fechar sem querer, o que você digitou volta. Nunca guarda senha nem cartão.'],
+      ['v15-ondevi', 'Onde foi que eu vi isso?', 'Procura no texto das páginas que você já abriu, e não só no título. Fica tudo no seu PC.'],
+      ['v15-feeds', 'Pasta que se enche sozinha', 'Ligue uma pasta a um site de notícias ou a um projeto do GitHub: as novidades chegam como abas.'],
+    ],
+    new: [
+      '<b>Tela dividida com até 4 sites</b>: arraste uma aba para a área em cima da página, ou use o botão direito na aba',
+      '<b>Pasta dentro de pasta</b>: botão direito numa aba de uma pasta › Criar subpasta com esta aba',
+      '<b>Emoji e degradê</b> no ícone e no fundo de cada espaço, pelo menu do espaço',
+      '<b>Compartilhar um espaço por link</b>: quem abre o link recebe as abas e as pastas como um espaço novo',
+      '<b>Espaço trancado</b>: peça o Windows Hello (ou uma senha) para entrar num espaço, pelo menu do espaço › Trancar espaço',
+      '<b>Pesquisa direto no site</b>: digite @yt, @gh, @r, @tw, @kick, @ml, @steam ou @x na barra, ou aperte Tab num site que você já visitou',
+      '<b>Janelinha</b> que fica por cima das outras: Ctrl + Alt + N, ou botão direito num link › Abrir link na janelinha',
+      '<b>Tela de atalhos</b> com Ctrl + Shift + /',
+      'Na primeira abertura, o Liz <b>traz os favoritos e o histórico</b> de outro navegador do PC',
+      '<b>Recursos opcionais</b> na Biblioteca › Recursos, todos desligados de fábrica: Modo Jogo, Quem tá pesando, Texto digitado volta, Onde foi que eu vi isso?, Voltar espaços no tempo, Pasta que se enche sozinha, Aviso de extensão que mudou de dono, Mudar a cara dos sites, Volume por aba, Arquivo aberto fora de Downloads e Bloqueio leve de rastreadores',
+    ],
+    better: [
+      'Motor atualizado para o <b>Firefox 162</b>',
+      'Os recursos opcionais não pesam: com todos ligados, o Liz usou só uns 2 MB a mais de memória nos nossos testes, e o mesmo processador',
+      'A aba renomeada não perde mais o nome depois de fechar e abrir o Liz',
+      'Soltar uma aba no pontinho de um espaço ou numa pasta fechada voltou a funcionar',
+      'Levar uma aba para uma janela nova logo depois de abrir o Liz não cria mais uma "Nova aba" na frente nem corta o som',
+    ],
+    fix: [],
+  },  {
     v: '1.4.8', date: 'dezembro de 2026',
     summary: 'Cinco temas novos e leves: Vidro, Holo, Neon, Glitch e Y2K, no claro e no escuro. E novidades em vídeo.',
     // o video dos temas novos (gravado no Liz de teste) e, para quem vem da 1.4.6, os da 1.4.7
