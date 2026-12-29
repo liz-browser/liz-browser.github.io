@@ -107,7 +107,7 @@ The same spaces and sidebar on your phone.
 
 | System | File | How |
 |---|---|---|
-| Windows 10 and 11 (64-bit) | `liz-gecko-X.Y.Z-windows-x64-setup.exe` | Run the installer, or `winget install LizBrowser.LizBrowser`. |
+| Windows 10 and 11 (64-bit) | `liz-gecko-X.Y.Z-windows-x64-setup.exe` | Run the installer. |
 | Linux x86_64 | `liz-gecko-X.Y.Z-linux-x86_64.tar.xz` | `tar -xf liz-gecko-*.tar.xz && ./liz/install.sh` (installs for your user, no sudo). |
 | Android | Preview APK | See [liz-browser.github.io](https://liz-browser.github.io/#android). |
 
