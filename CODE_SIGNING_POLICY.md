@@ -4,7 +4,7 @@
 
 Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
 
-> **Status:** the application to the SignPath Foundation open source program has been submitted. Until it is approved, Liz Browser releases are **not** code-signed. This page describes the process that applies once signing is active.
+> **Status:** the application to the SignPath Foundation open source program has been submitted. Until it is approved, Liz Browser releases are **not** code-signed. Today the Windows installer is built on the maintainer's computer from the public source in this repository, and the Linux archive is built by GitHub Actions. Once signing is approved, the Windows build moves to the `Release` workflow on GitHub-hosted runners. This page describes the process that applies once signing is active.
 
 ## What is signed
 
@@ -56,7 +56,7 @@ If you believe a signed Liz binary is malicious, was not built from this reposit
 
 ## Resumo em português
 
-A assinatura de código do Liz é feita de graça pela [SignPath.io](https://about.signpath.io), com certificado da [SignPath Foundation](https://signpath.org). Enquanto o pedido não for aprovado, as versões saem sem assinatura.
+A assinatura de código do Liz é feita de graça pela [SignPath.io](https://about.signpath.io), com certificado da [SignPath Foundation](https://signpath.org). Enquanto o pedido não for aprovado, as versões saem sem assinatura. Hoje o instalador do Windows é compilado no computador do mantenedor a partir do código público deste repositório, e o pacote do Linux pelo GitHub Actions. Quando a assinatura for aprovada, o Windows passa a ser compilado pelo workflow `Release` no GitHub Actions.
 
 - **O que é assinado:** só o instalador do Windows (`liz-gecko-X.Y.Z-windows-x64-setup.exe`) publicado nas Releases deste repositório.
 - **Outros canais:** o winget baixa o mesmo instalador das Releases e confere o SHA-256. Já o pacote da Microsoft Store é assinado pela própria Microsoft, não pela SignPath, e é a loja que o atualiza.
