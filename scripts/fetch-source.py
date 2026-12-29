@@ -69,7 +69,18 @@ def main():
         tmp = os.path.join(dest, "firefox.extract")
         shutil.rmtree(tmp, ignore_errors=True)
         os.makedirs(tmp)
-        run("tar", "-xf", tar, "-C", tmp)
+        if os.name == "nt":
+            # no Windows o tar.exe do sistema trava nos ~490 mil arquivos (mais de 2 h sem terminar no
+            # GitHub Actions) e o tar do MozillaBuild falha fora do shell; o tarfile do Python leva ~10 min
+            import tarfile
+            print(f"+ tarfile {tar} -> {tmp}", flush=True)
+            with tarfile.open(tar) as t:
+                if hasattr(tarfile, "tar_filter"):
+                    t.extractall(tmp, filter="tar")
+                else:
+                    t.extractall(tmp)
+        else:
+            run("tar", "-xf", tar, "-C", tmp)
         top = [d for d in os.listdir(tmp) if os.path.isdir(os.path.join(tmp, d))]
         if len(top) != 1:
             sys.exit(f"ERRO: formato inesperado do arquivo: {top}")
