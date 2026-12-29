@@ -309,7 +309,7 @@ const FEATURES = [
   ['moon', 'Abas em repouso', 'O botão “−” libera a memória de uma aba.'],
   ['pip', 'Picture-in-picture', 'Vídeo flutuando por cima das outras janelas.'],
   ['box', 'Atualizações automáticas', 'Instala sem janela e reabre com as mesmas abas.'],
-  ['check', 'Motor Gecko', 'Base do Firefox 161, extensões do addons.mozilla.org, sem telemetria.'],
+  ['check', 'Motor Gecko', 'Base do Firefox 162, extensões do addons.mozilla.org, sem telemetria.'],
 ];
 
 // ================= utilidades =================

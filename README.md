@@ -14,7 +14,7 @@
 <a href="https://liz-browser.github.io/#android"><img src="docs/assets/readme/btn-android-en.png" width="200" alt="Android preview"></a>
 
 <a href="https://github.com/liz-browser/liz-browser.github.io/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/liz-browser/liz-browser.github.io?label=release&color=8f56da"></a>
-<img alt="Engine" src="https://img.shields.io/badge/engine-Gecko%20161-8f56da">
+<img alt="Engine" src="https://img.shields.io/badge/engine-Gecko%20162-8f56da">
 <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/license-MPL--2.0-8f56da"></a>
 <img alt="Languages" src="https://img.shields.io/badge/languages-41-8f56da">
 
