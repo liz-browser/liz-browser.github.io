@@ -18,7 +18,7 @@
 <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/license-MPL--2.0-8f56da"></a>
 <img alt="Languages" src="https://img.shields.io/badge/languages-41-8f56da">
 
-[Website](https://liz-browser.github.io/) · [Release notes](https://liz-browser.github.io/patchnotes.html) · [Privacy](PRIVACY.md) · [Contributing](CONTRIBUTING.md)
+[Website](https://liz-browser.github.io/) · [Release notes](https://liz-browser.github.io/patchnotes.html) · [Privacy](PRIVACY.md) · [Code signing policy](CODE_SIGNING_POLICY.md) · [Contributing](CONTRIBUTING.md)
 
 </div>
 
