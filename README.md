@@ -62,9 +62,17 @@ Right-click and choose Translate page. Translation runs on your own computer, so
 
 <br><br>
 
+### New in 1.5
+
+The engine moves to Firefox 162. Split the screen between up to 4 sites, put folders inside folders, give each space an emoji and a gradient, lock a space with Windows Hello, and search a site straight from the bar with @yt, @gh and friends. Library › Features has optional extras, all off by default: Game Mode, a "who's using memory" panel, typed text that comes back, full-text history search, space snapshots, folders that fill themselves from a feed, and more.
+
+<img src="docs/assets/readme/shot-dividida.png" width="100%" alt="Liz with the screen split between four sites">
+
+<br><br>
+
 ### Themes
 
-New in 1.4.8: Vidro, Holo, Neon, Glitch and Y2K, each in light and dark. The sidebar, tabs and menus take the theme's colors, and the empty tab gets its own animated scene with the real cube. Neon shows the space name and how many tabs are open. The animation only runs on the empty tab and stops when a site opens.
+Vidro, Holo, Neon, Glitch and Y2K, each in light and dark. The sidebar, tabs and menus take the theme's colors, and the empty tab gets its own animated scene with the real cube. Neon shows the space name and how many tabs are open. The animation only runs on the empty tab and stops when a site opens.
 
 <img src="docs/assets/readme/shot-temas-novos.png" width="100%" alt="The Vidro, Holo, Neon, Glitch and Y2K themes">
 
@@ -108,6 +116,8 @@ The same spaces and sidebar on your phone.
 | System | File | How |
 |---|---|---|
 | Windows 10 and 11 (64-bit) | `liz-gecko-X.Y.Z-windows-x64-setup.exe` | Run the installer. |
+| Windows 10 and 11 (64-bit) | Microsoft Store | *Coming soon.* Submitted to the Store, waiting for Microsoft's approval. |
+| Windows 10 and 11 (64-bit) | winget (`LizBrowser.LizBrowser`) | *Coming soon.* Submitted to winget, waiting for approval. |
 | Linux x86_64 | `liz-gecko-X.Y.Z-linux-x86_64.tar.xz` | `tar -xf liz-gecko-*.tar.xz && ./liz/install.sh` (installs for your user, no sudo). |
 | Android | Preview APK | See [liz-browser.github.io](https://liz-browser.github.io/#android). |
 

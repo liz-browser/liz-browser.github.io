@@ -62,6 +62,14 @@ Clique com o botão direito e escolha Traduzir página. A tradução roda no seu
 
 <br><br>
 
+### Novo na 1.5
+
+O motor passa para o Firefox 162. Divida a tela com até 4 sites, crie pastas dentro de pastas, dê um emoji e um degradê a cada espaço, tranque um espaço com o Windows Hello e pesquise direto num site pela barra, com @yt, @gh e outros. Na Biblioteca › Recursos ficam funções opcionais, todas desligadas de fábrica: Modo Jogo, Quem tá pesando, Texto digitado volta, Onde foi que eu vi isso?, Voltar espaços no tempo, Pasta que se enche sozinha e mais.
+
+<img src="docs/assets/readme/shot-dividida.png" width="100%" alt="O Liz com a tela dividida entre quatro sites">
+
+<br><br>
+
 ### Na vertical ou na horizontal
 
 Escolha o jeito que preferir na introdução ou depois, nas Configurações. O modo compacto esconde a barra lateral até você levar o mouse à borda.
@@ -94,6 +102,8 @@ Os mesmos espaços e a mesma barra lateral no celular.
 | Sistema | Arquivo | Como |
 |---|---|---|
 | Windows 10 e 11 (64 bits) | `liz-gecko-X.Y.Z-windows-x64-setup.exe` | Abra o instalador. |
+| Windows 10 e 11 (64 bits) | Microsoft Store | *Em breve.* Pedido enviado à loja, aguardando a aprovação da Microsoft. |
+| Windows 10 e 11 (64 bits) | winget (`LizBrowser.LizBrowser`) | *Em breve.* Pedido enviado ao winget, aguardando aprovação. |
 | Linux x86_64 | `liz-gecko-X.Y.Z-linux-x86_64.tar.xz` | `tar -xf liz-gecko-*.tar.xz && ./liz/install.sh` (instala para o seu usuário, sem sudo). |
 | Android | APK de prévia | Veja em [liz-browser.github.io](https://liz-browser.github.io/#android). |
 

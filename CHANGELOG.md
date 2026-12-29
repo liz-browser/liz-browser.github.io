@@ -2,6 +2,24 @@
 
 O texto de cada seção vira a descrição da Release no GitHub.
 
+## 1.5.0
+- Novo: motor atualizado para o Firefox 162, com as correções de segurança dessa versão.
+- Novo: tela dividida com até 4 sites. Arraste uma aba para a área que aparece em cima da página, ou clique com o botão direito na aba › Dividir a tela com esta aba.
+- Novo: pasta dentro de pasta. Botão direito numa aba de uma pasta › Criar subpasta com esta aba.
+- Novo: emoji e degradê no ícone e no fundo de cada espaço, pelo menu do espaço.
+- Novo: compartilhar um espaço por link. Quem abre o link recebe as abas e as pastas como um espaço novo.
+- Novo: espaço trancado. Peça o Windows Hello (ou uma senha) para entrar num espaço, pelo menu do espaço › Trancar espaço.
+- Novo: pesquisa direto no site. Digite @yt, @gh, @r, @tw, @kick, @ml, @steam ou @x na barra, ou aperte Tab num site que você já visitou.
+- Novo: janelinha que fica por cima das outras, com Ctrl + Alt + N ou botão direito num link › Abrir link na janelinha.
+- Novo: tela com todos os atalhos do Liz, com Ctrl + Shift + / ou na Biblioteca › Atalhos.
+- Novo: na primeira abertura, o Liz acha os outros navegadores do PC e traz os favoritos e o histórico com um clique.
+- Novo: quando um download começa, uma setinha voa até a Biblioteca, onde ficam os downloads.
+- Novo: recursos opcionais na Biblioteca › Recursos, todos desligados de fábrica: Modo Jogo, Quem tá pesando, Texto digitado volta, Onde foi que eu vi isso?, Voltar espaços no tempo, Pasta que se enche sozinha, Aviso de extensão que mudou de dono, Mudar a cara dos sites, Volume por aba, Arquivo aberto fora de Downloads e Bloqueio leve de rastreadores. Desligado, cada um não gasta nada.
+- Mudou: os termos de privacidade explicam o que cada recurso opcional guarda no seu PC e com quem ele se conecta.
+- Corrigido: a aba renomeada perdia o nome depois de fechar e abrir o Liz.
+- Corrigido: soltar uma aba no pontinho de um espaço ou numa pasta fechada não funcionava.
+- Corrigido: levar uma aba para uma janela nova logo depois de abrir o Liz criava uma "Nova aba" na frente e cortava o som.
+
 ## 1.4.8
 - Novo: cinco temas em Configurações › Aparência › Tema: Vidro, Holo, Neon, Glitch e Y2K, cada um no claro e no escuro. A barra lateral, as abas e os menus ganham as cores do tema, e a aba vazia tem a sua cena animada com o cubo de verdade.
 - Novo: o tema Neon mostra na aba vazia o nome do espaço e quantas abas estão abertas.
