@@ -2748,19 +2748,20 @@ tab.tabbrowser-tab[liz-folder-empty] { display: none !important; }
 @font-face { font-family: "Liz Space Mono"; src: url("chrome://branding/content/temas/fontes/space-mono.woff2"); }
 @font-face { font-family: "Liz Chakra Petch"; src: url("chrome://branding/content/temas/fontes/chakra-petch.woff2"); font-weight: 500; }
 
-/* ---- barra lateral, abas, campos e menus: as cores de cada tema */
+/* ---- barra lateral, abas, campos e menus: as cores de cada tema.
+   As texturas de fundo crescem com a altura da janela (max(..., vh)): numa tela com mais de 1000px de altura a imagem acabava antes do fim e deixava uma faixa preta no rodape da barra. */
 :root[liz-tema] {
   --lt-bg: #000; --lt-tx: #fff; --lt-mu: #aaa; --lt-in: #ffffff10; --lt-bd: #ffffff40; --lt-r: 10px;
   --lt-act: #ffffff20; --lt-act-tx: var(--lt-tx); --lt-pop: #111; --lt-head: inherit;
 }
 :root[liz-tema="vidro"][liz-retro-dark] {
-  --lt-bg: linear-gradient(90deg, #000b, #0006), #000 url("chrome://branding/content/temas/liqD.jpg") 0 50% / 1600px auto;
+  --lt-bg: linear-gradient(90deg, #000b, #0006), #000 url("chrome://branding/content/temas/liqD.jpg") 0 50% / max(1600px, 160vh) auto;
   --lt-tx: #f1f4ff; --lt-mu: #939cb5; --lt-in: #ffffff0b; --lt-bd: #dfe6ff45; --lt-r: 9px; --lt-pop: #0c0e14;
   --lt-act: linear-gradient(180deg, #ffffff2e, #ffffff08); --lt-act-sh: inset 0 0 0 1px #fff, 0 0 16px #a9bfffa0, inset 0 0 12px #ffffff40;
   --lt-head: 11.5px "Liz Michroma";
 }
 :root[liz-tema="vidro"]:not([liz-retro-dark]) {
-  --lt-bg: linear-gradient(#ffffff80, #ffffff80), #f2f3f6 url("chrome://branding/content/temas/liqL.jpg") 0 50% / 1600px auto;
+  --lt-bg: linear-gradient(#ffffff80, #ffffff80), #f2f3f6 url("chrome://branding/content/temas/liqL.jpg") 0 50% / max(1600px, 160vh) auto;
   --lt-tx: #16181f; --lt-mu: #696e7d; --lt-in: #ffffff99; --lt-bd: #1b1d2640; --lt-r: 9px; --lt-pop: #f6f7fa;
   --lt-act: linear-gradient(180deg, #3a3d49, #0d0e13); --lt-act-tx: #fff; --lt-act-sh: 0 5px 16px #0004, inset 0 1px #ffffff90;
   --lt-head: 11.5px "Liz Michroma";
@@ -2775,7 +2776,7 @@ tab.tabbrowser-tab[liz-folder-empty] { display: none !important; }
 }
 :root[liz-tema="glitch"][liz-retro-dark] {
   --lt-bg: #050507; --lt-tx: #eef0ff; --lt-mu: #9c9fc0; --lt-in: #ffffff0d; --lt-bd: #b9c4ff4a; --lt-r: 7px; --lt-pop: #0a0a12;
-  --lt-side: linear-gradient(#0a0a12ee, #0a0a12f2) padding-box, url("chrome://branding/content/temas/folb.jpg") 0 0 / 420px 1000px border-box;
+  --lt-side: linear-gradient(#0a0a12ee, #0a0a12f2) padding-box, url("chrome://branding/content/temas/folb.jpg") 0 0 / 420px max(1000px, 100vh) border-box;
   --lt-act: url("chrome://branding/content/temas/fold.jpg") 0 40% / 140%; --lt-act-tx: #0d0b16; --lt-head: 700 13px "Liz Archivo";
 }
 :root[liz-tema="glitch"]:not([liz-retro-dark]) {
