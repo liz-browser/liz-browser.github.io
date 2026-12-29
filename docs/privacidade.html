@@ -70,7 +70,7 @@ footer a{color:#fff}
  <div class="wrap">
   <span class="px" style="color:var(--l1)">Política de privacidade</span>
   <h1>O Liz não coleta os seus dados</h1>
-  <p>Vale para o Liz Browser para computador (Windows e Linux) e para o Liz para Android. Última atualização: 11 de dezembro de 2026.</p>
+  <p>Vale para o Liz Browser para computador (Windows e Linux) e para o Liz para Android. Última atualização: 29 de dezembro de 2026.</p>
  </div>
 </section>
 
@@ -89,6 +89,15 @@ footer a{color:#fff}
   <h2>2. O que fica guardado no seu aparelho</h2>
   <p>Para funcionar, o Liz guarda alguns dados só no seu computador ou celular: espaços, pastas, abas abertas e Essenciais; histórico, favoritos e a lista de downloads; cookies, cache, senhas e dados que os sites guardam (como em qualquer navegador); os seus ajustes (tema, cor, ícone, buscador e layout).</p>
   <p>Você pode apagar esses dados a qualquer momento nas Configurações do Liz (Apagar histórico, Apagar cookies e dados dos sites) ou desinstalando o app. No Android, o Liz não faz backup desses dados na nuvem do Google.</p>
+  <p>No computador, três funções opcionais guardam mais coisas no seu PC. Elas vêm desligadas, você liga e desliga em Biblioteca › Recursos, nada do que guardam sai do computador, janela anônima nunca entra, e desligar a função apaga tudo o que ela guardou:</p>
+  <div class="tw"><table>
+   <thead><tr><th>Função</th><th>O que guarda</th><th>Por quanto tempo e como apagar</th></tr></thead>
+   <tbody>
+    <tr><td>Texto digitado volta</td><td>O que você digita nas caixas de texto dos sites, para voltar se a página recarregar, cair ou fechar. Nunca senha, cartão, banco ou página de login.</td><td>Apaga sozinho em 7 dias (1 dia depois de enviado), no máximo 200 textos. Dá para apagar um por um ou tudo na Biblioteca, ou limpando o histórico.</td></tr>
+    <tr><td>Onde foi que eu vi isso?</td><td>O texto das páginas que você abre, para procurar depois. Fica de fora banco, pagamento, login, página com senha, e-mail e conversas.</td><td>Até 100 MB; passando disso, as páginas mais antigas saem. Apagar do histórico apaga daqui também.</td></tr>
+    <tr><td>Voltar espaços no tempo</td><td>Cópias dos seus espaços, pastas e abas (endereço e título de cada aba).</td><td>Uma por hora no último dia e uma por dia por 30 dias. Limpar o histórico apaga as cópias do mesmo período.</td></tr>
+   </tbody>
+  </table></div>
 
   <h2>3. Quando o Liz se conecta a outros serviços</h2>
   <p>Algumas funções precisam falar com serviços de terceiros; nesses casos vale a política de privacidade de cada serviço.</p>
@@ -100,10 +109,20 @@ footer a{color:#fff}
     <tr><td>Ícones dos sites</td><td>O próprio site (ex.: site.com/favicon.ico)</td><td>Um pedido do ícone, como faz o navegador ao abrir a página</td></tr>
     <tr><td>Listas de proteção contra rastreamento e atualizações de segurança do motor</td><td>Servidores da Mozilla</td><td>Pedidos técnicos sem nenhum dado pessoal</td></tr>
     <tr><td>Aviso de versão nova (computador)</td><td>GitHub</td><td>Um pedido para ver qual é a versão mais recente</td></tr>
+    <tr><td>Pasta que se enche sozinha (opcional, computador)</td><td>O site de notícias ou o projeto do GitHub que você ligou à pasta</td><td>Um pedido das novidades, sem cookies</td></tr>
+    <tr><td>Aviso de extensão que mudou de dono (opcional, computador)</td><td>Loja de extensões da Mozilla, uma vez por dia</td><td>A lista das suas extensões, como o Firefox já envia ao procurar atualizações delas</td></tr>
+    <tr><td>Versão da Microsoft Store</td><td>Microsoft Store, pelo próprio Windows</td><td>O que a loja usa para instalar e atualizar apps</td></tr>
     <tr><td>Sincronização (opcional)</td><td>Conta Mozilla e Firefox Sync</td><td>Espaços, abas, Essenciais e o que mais você escolher sincronizar, criptografados no seu aparelho antes de sair dele</td></tr>
    </tbody>
   </table></div>
   <p>A sincronização só funciona se você entrar com a sua Conta Mozilla. Os dados são criptografados com uma chave derivada da sua senha, então nem a Mozilla nem nós conseguimos ler o conteúdo. Você pode sair da conta quando quiser nas Configurações.</p>
+
+  <h3>Onde baixar o Liz para computador</h3>
+  <ul>
+   <li><strong>Instalador do GitHub (Windows) e pacote do Linux:</strong> compilados pelo GitHub Actions a partir do código público. Ainda não são assinados: o pedido à SignPath Foundation foi enviado e espera aprovação. O próprio Liz procura as atualizações no GitHub.</li>
+   <li><strong>winget</strong> (<code>winget install LizBrowser.LizBrowser</code>): instala o mesmo instalador do GitHub, conferindo o SHA-256. Atualiza pelo próprio Liz ou com <code>winget upgrade</code>.</li>
+   <li><strong>Microsoft Store:</strong> pacote feito do mesmo código. A Microsoft assina e a loja atualiza; nessa versão a procura de atualizações do próprio Liz fica desligada.</li>
+  </ul>
 
   <h2>4. Permissões do Android</h2>
   <p>O Liz só pede permissões quando um site precisa delas e você toca em "Permitir":</p>
