@@ -2101,7 +2101,7 @@ var LizBrowser = {
         b.addEventListener("drop", e => {
           b.removeAttribute("dragover");
           let tab = e.dataTransfer.mozGetDataAt("application/x-moz-tabbrowser-tab", 0);
-          if (tab && tab.ownerGlobal === window) {
+          if (tab && tab.documentGlobal === window) {
             e.preventDefault();
             e.stopPropagation();
             let unit = tab.group && tab.group.tabs.length ? [...tab.group.tabs] : gBrowser.selectedTabs.includes(tab) ? gBrowser.selectedTabs : [tab];
@@ -2336,7 +2336,7 @@ var LizBrowser = {
     if (!this._topIconListener) {
       this._topIconListener = {
         onWidgetAfterDOMChange: node => {
-          if (node?.ownerGlobal === window && this.TOP_ICONS.includes(node.id)) {
+          if (node?.documentGlobal === window && this.TOP_ICONS.includes(node.id)) {
             setTimeout(() => this.safe("topIcons", () => this.placeTopIcons()), 0);
           }
         },
@@ -3119,7 +3119,7 @@ Object.assign(LizBrowser, {
     };
     let dragged = e => {
       let t = e.dataTransfer?.mozGetDataAt?.(TYPE, 0);
-      return t && t.localName === "tab" && t.ownerGlobal === window && !t.pinned ? t : null;
+      return t && t.localName === "tab" && t.documentGlobal === window && !t.pinned ? t : null;
     };
     let tc = gBrowser.tabContainer;
     tc.addEventListener("dragover", e => {
@@ -3587,6 +3587,21 @@ Object.assign(LizBrowser, {
       }
     };
     gBrowser.tabContainer.addEventListener("SSTabRestoring", e => this.safe("tabRenameRestore", () => reapply(e.target)));
+    // abas que voltam da sessao sem abrir (carregam so quando clica) ganham o titulo por setInitialTabTitle,
+    // que nao passa por setTabTitle: sem isto o nome dado sumia depois de reiniciar ate a aba ser aberta
+    let origInitial = gBrowser.setInitialTabTitle;
+    if (origInitial) {
+      gBrowser.setInitialTabTitle = function (tab, ...args) {
+        let r = origInitial.call(this, tab, ...args);
+        self.safe("tabRenameInitial", () => reapply(tab));
+        return r;
+      };
+    }
+    window.addEventListener("SSWindowRestored", () => {
+      for (let t of gBrowser.tabs) {
+        this.safe("tabRenameWinRestore", () => reapply(t));
+      }
+    });
     for (let t of gBrowser.tabs) {
       this.safe("tabRenameInit", () => reapply(t));
     }
