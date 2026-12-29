@@ -342,6 +342,25 @@ def main():
             write(nsi, new)
             print(f"   alterado: {nsi}")
 
+    # Programas e Recursos: editor "Liz Browser" e a versao do Liz (nao a do Firefox).
+    # So muda o que aparece no Windows: a atualizacao por cima acha a instalacao pela chave e pela pasta.
+    # Reaplicado a cada vez, para acompanhar o VERSION do liz.js.
+    shared = os.path.join(src, "browser", "installer", "windows", "nsis", "shared.nsh")
+    if os.path.exists(shared):
+        m = re.search(r'VERSION: "([0-9.]+)"', read(os.path.join(ROOT, "branding", "liz", "content", "liz.js")))
+        if not m:
+            sys.exit("ERRO: nao achei VERSION no liz.js")
+        lv = m.group(1)
+        text = read(shared)
+        new = re.sub(r'("DisplayVersion" )"[^"]*"( 0)', r'\g<1>"%s"\g<2>' % lv, text, count=1)
+        new = re.sub(r'("Publisher" )"[^"]*"( 0)', r'\g<1>"Liz Browser"\g<2>', new, count=1)
+        new = re.sub(r'("Comments" "\$\{BrandFullNameInternal\} )(?:\$\{AppVersion\}|[0-9.]+)(\$3)', r'\g<1>%s\g<2>' % lv, new, count=1)
+        if new.count('"Liz Browser" 0') != 1 or ('"DisplayVersion" "%s" 0' % lv) not in new:
+            sys.exit(f"ERRO: nao consegui marcar Publisher/DisplayVersion em {shared}")
+        if new != text:
+            write(shared, new)
+        print(f"   Programas e Recursos: Liz Browser {lv}")
+
     print("== 4/5 Icones do Liz (Mais icones) e cubo do Liz no lugar das logos do Firefox")
     apply_icons(src, a.l10n_base)
     apply_color_setting(src, a.l10n_base)
