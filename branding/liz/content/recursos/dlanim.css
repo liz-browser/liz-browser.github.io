@@ -1,0 +1,28 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/* Recurso "Animação de download": a setinha que voa ate a Biblioteca */
+.liz-dl-fly {
+  position: fixed;
+  z-index: 2147483647;
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  border-radius: 50%;
+  pointer-events: none;
+  background: var(--liz-space-color, #a855f7) url("chrome://browser/skin/downloads/downloads.svg") center / 18px no-repeat;
+  -moz-context-properties: fill;
+  fill: #fff;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--liz-space-color, #a855f7) 30%, transparent), 0 6px 18px #0006;
+}
+.liz-dl-hit { animation: liz-dl-hit 0.55s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes liz-dl-hit {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.28); }
+  100% { transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .liz-dl-fly { display: none; }
+  .liz-dl-hit { animation: none; }
+}

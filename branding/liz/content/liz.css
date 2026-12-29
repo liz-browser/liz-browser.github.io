@@ -3031,3 +3031,29 @@ tab.tabbrowser-tab[liz-folder-empty] { display: none !important; }
 .liz-rec-acao:hover { background: color-mix(in srgb, var(--liz-space-color, #a855f7) 18%, transparent); }
 /* Modo Jogo: interface parada enquanto um jogo esta na frente */
 :root[liz-jogo] *, :root[liz-jogo] *::before, :root[liz-jogo] *::after { animation-play-state: paused !important; transition: none !important; }
+/* 1.5: espaco com emoji no lugar do quadradinho e degrade de duas cores no fundo da barra */
+#liz-space-icon[liz-emoji] { display: inline-grid; place-items: center; width: 16px !important; height: 16px !important; font-size: 13px; line-height: 1; border-radius: 0 !important; }
+:root[liz][liz-space-grad]:not([lwtheme]) sidebar-main {
+  background-image: radial-gradient(900px 260px at 0% 0%, color-mix(in srgb, var(--liz-space-color) 22%, transparent), transparent 70%), radial-gradient(700px 300px at 100% 100%, color-mix(in srgb, var(--liz-space-color2) 20%, transparent), transparent 70%);
+}
+:root[liz][liz-space-grad]:not([lwtheme]) {
+  --toolbox-background-image: linear-gradient(96deg, color-mix(in srgb, var(--liz-space-color) 22%, transparent) 30%, color-mix(in srgb, var(--liz-space-color2) 30%, transparent));
+}/* 1.5: tela dividida com 3 ou 4 sites em grade (2 sites continua o lado a lado do Firefox) */
+#tabbrowser-tabpanels[splitview][liz-split] { display: grid !important; gap: 6px; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
+#tabbrowser-tabpanels[splitview][liz-split] > :not(.split-view-panel-active) { display: none !important; }
+#tabbrowser-tabpanels[splitview][liz-split] > .split-view-panel-active { width: auto !important; min-width: 0 !important; min-height: 0 !important; flex: none !important; }
+#tabbrowser-tabpanels[splitview][liz-split] > .split-view-panel-active[column="0"] { grid-area: 1 / 1; }
+#tabbrowser-tabpanels[splitview][liz-split] > .split-view-panel-active[column="1"] { grid-area: 1 / 2; }
+#tabbrowser-tabpanels[splitview][liz-split] > .split-view-panel-active[column="2"] { grid-area: 2 / 2; }
+#tabbrowser-tabpanels[splitview][liz-split] > .split-view-panel-active[column="3"] { grid-area: 2 / 1; }
+#tabbrowser-tabpanels[splitview][liz-split="3"] > .split-view-panel-active[column="0"] { grid-area: 1 / 1 / 3 / 2; }
+#tabbrowser-tabpanels[splitview][liz-split] > splitter { display: none !important; }
+#liz-split-drop {
+  position: absolute; inset: 12px; z-index: 10; display: grid; place-items: center;
+  border: 2px dashed color-mix(in srgb, var(--liz-space-color, #a855f7) 70%, transparent); border-radius: var(--liz-radius, 10px);
+  background: color-mix(in srgb, var(--liz-space-color, #a855f7) 10%, transparent); pointer-events: auto;
+  font: 600 15px system-ui, sans-serif; color: var(--liz-space-color, #a855f7);
+}
+#liz-split-drop[hidden] { display: none; }
+#liz-split-drop[over] { background: color-mix(in srgb, var(--liz-space-color, #a855f7) 22%, transparent); }
+#liz-split-drop > span { padding: 10px 18px; border-radius: 999px; background: light-dark(#fffd, #000b); }:root[liz] #tabbrowser-tabbox { position: relative; }

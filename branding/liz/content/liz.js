@@ -1009,6 +1009,77 @@ var LizBrowser = {
     p.openPopup(anchor, "after_start", 0, 0, false, false);
   },
 
+  // 1.5: tela dividida com ate 4 sites (o Firefox divide em 2; o motor aceita mais paineis e o Liz arruma em grade)
+  SPLIT_MAX: 4,
+  splitAdd(tab) {
+    let sel = gBrowser.selectedTab;
+    if (!tab || tab === sel || tab.pinned) {
+      return;
+    }
+    let sv = sel.splitview;
+    if (sv) {
+      if (sv.tabs.includes(tab) || sv.tabs.length >= this.SPLIT_MAX) {
+        if (sv.tabs.length >= this.SPLIT_MAX) {
+          this.toast("A tela dividida já tem 4 sites.");
+        }
+        return;
+      }
+      this.safe("splitAdd", () => sv.addTabs([tab]));
+    } else {
+      this.safe("addSplitView", () => gBrowser.addTabSplitView([sel, tab], { trigger: "menu_add" }));
+    }
+    this.safe("splitLayout", () => this.splitLayout());
+  },
+  // grade: 2 sites lado a lado, 3 = um grande a esquerda e dois empilhados, 4 = 2 x 2
+  splitLayout() {
+    let panels = gBrowser.tabpanels;
+    let n = gBrowser.selectedTab.splitview ? gBrowser.tabpanels.splitViewPanels.filter(id => document.getElementById(id)?.classList.contains("split-view-panel-active")).length : 0;
+    if (n > 2) {
+      panels.setAttribute("liz-split", n);
+    } else {
+      panels.removeAttribute("liz-split");
+    }
+  },
+  initSplitGrid() {
+    let update = () => this.safe("splitLayout", () => this.splitLayout());
+    for (let ev of ["TabSelect", "SplitViewCreated", "SplitViewRemoved", "TabClose", "TabSplitViewActivate", "TabSplitViewDeactivate"]) {
+      gBrowser.tabContainer.addEventListener(ev, () => setTimeout(update, 0));
+    }
+    // arrastar uma aba para dentro da pagina: divide a tela (ou junta a aba na tela dividida, ate 4)
+    let TYPE = "application/x-moz-tabbrowser-tab";
+    let box = document.getElementById("tabbrowser-tabbox");
+    let zone = this.el("html:div", { id: "liz-split-drop", hidden: true }, this.el("html:span", { text: "Solte para dividir a tela" }));
+    box?.append(zone);
+    let dragTab = null;
+    gBrowser.tabContainer.addEventListener("dragstart", e => {
+      let tab = e.target.closest?.("tab");
+      if (tab && !tab.pinned && tab !== gBrowser.selectedTab && (gBrowser.selectedTab.splitview?.tabs.length || 1) < this.SPLIT_MAX) {
+        dragTab = tab;
+        zone.hidden = false;
+        zone.querySelector("span").textContent = gBrowser.selectedTab.splitview ? "Solte para juntar na tela dividida" : "Solte para dividir a tela";
+      }
+    });
+    let end = () => {
+      dragTab = null;
+      zone.hidden = true;
+      zone.removeAttribute("over");
+    };
+    gBrowser.tabContainer.addEventListener("dragend", end);
+    zone.addEventListener("dragover", e => {
+      if (dragTab && e.dataTransfer.types.includes(TYPE)) {
+        e.preventDefault();
+        zone.setAttribute("over", "");
+      }
+    });
+    zone.addEventListener("dragleave", () => zone.removeAttribute("over"));
+    zone.addEventListener("drop", e => {
+      e.preventDefault();
+      let tab = dragTab;
+      end();
+      this.splitAdd(tab);
+    });
+    window.addEventListener("drop", end, true);
+  },
   splitWithNext() {
     let tabs = gBrowser.visibleTabs.filter(t => !t.pinned);
     let i = tabs.indexOf(gBrowser.selectedTab);
@@ -1033,6 +1104,22 @@ var LizBrowser = {
         checked: c === s.color,
         label: { "#a855f7": "Roxo", "#ec4899": "Rosa", "#3b82f6": "Azul", "#22c55e": "Verde", "#f59e0b": "Amarelo", "#ef4444": "Vermelho", "#14b8a6": "Turquesa", "#94a3b8": "Prata", "#71717a": "Cinza", "#0a0a0a": "Preto" }[c],
       });
+    }
+    // 1.5: degrade (segunda cor) e icone de emoji do espaco
+    let grad = this.submenu(p, "Degradê");
+    this.menuItem(grad, "Sem degradê", () => this.setSpaceField(s.id, "color2", "") || this.renderSpaceUI(), { type: "radio", checked: !s.color2 });
+    for (let c of this.SPACE_COLORS.filter(c => c !== s.color)) {
+      this.menuItem(grad, c, () => this.setSpaceField(s.id, "color2", c) || this.renderSpaceUI(), {
+        ...this.spaceItemAttrs({ color: c }),
+        type: "radio",
+        checked: c === s.color2,
+        label: "Com " + ({ "#a855f7": "Roxo", "#ec4899": "Rosa", "#3b82f6": "Azul", "#22c55e": "Verde", "#f59e0b": "Amarelo", "#ef4444": "Vermelho", "#14b8a6": "Turquesa", "#94a3b8": "Prata", "#71717a": "Cinza", "#0a0a0a": "Preto" }[c] || c).toLowerCase(),
+      });
+    }
+    let emo = this.submenu(p, "Emoji do espaço");
+    this.menuItem(emo, "Sem emoji (só a cor)", () => this.setSpaceField(s.id, "icon", "") || this.renderSpaceUI(), { type: "radio", checked: !s.icon });
+    for (let e of this.SPACE_EMOJIS) {
+      this.menuItem(emo, e, () => this.setSpaceField(s.id, "icon", e) || this.renderSpaceUI(), { type: "radio", checked: s.icon === e });
     }
     this.menuItem(p, "Tema…", () => BrowserAddonUI.openAddonsMgr("addons://list/theme"));
     // 1.4.2: "Definir perfil" como no Zen: as abas novas deste espaco abrem nesse perfil (container do Firefox)
@@ -1074,6 +1161,7 @@ var LizBrowser = {
       p.openPopup(anchor, "after_end", 0, 0, false, false);
     }
   },
+  SPACE_EMOJIS: ["🏠", "💼", "🎮", "🎵", "🎬", "📚", "🛒", "💬", "💻", "🎨", "✈️", "⚽", "🍔", "💰", "❤️", "⭐", "🔥", "🌙", "🐱", "🐸", "🌈", "📷", "🧪", "📰"],
   setSpaceField(id, key, value) {
     let list = this.spaces;
     let sp = list.find(x => x.id === id);
@@ -1086,36 +1174,95 @@ var LizBrowser = {
       this.spaces = list;
     }
   },
-  // "Compartilhar espaco": copia o nome e os links das abas do espaco (pastas incluidas)
-  shareSpace(id) {
+  // "Compartilhar espaco" (1.5: por link). O link abre a pagina liz-browser.github.io/espaco.html, que mostra as
+  // paginas do espaco para qualquer navegador; no Liz aparece "Adicionar este espaco" e ele chega inteiro, com as
+  // pastas, sem carregar nada ate a pessoa clicar. Tudo vai no proprio link (depois do #): nada passa por servidor.
+  SHARE_PAGE: "https://liz-browser.github.io/espaco.html",
+  spacePayload(id) {
     let sp = this.spaces.find(x => x.id === id);
-    let lines = [];
-    let lastGroup = null;
+    let tabs = [];
     for (let t of gBrowser.tabs) {
       if (t.pinned || t.closing || this.isFolderKeeper(t) || t.hasAttribute("liz-empty") || this.spaceOf(t) !== id) {
         continue;
       }
       let url = this.tabUrl(t);
-      if (!/^https?:/.test(url)) {
-        continue;
+      if (/^https?:/.test(url)) {
+        tabs.push(t.group ? [t.label.slice(0, 120), url, (t.group.label || "Pasta").slice(0, 60)] : [t.label.slice(0, 120), url]);
       }
-      if (t.group !== lastGroup) {
-        lastGroup = t.group;
-        if (t.group) {
-          lines.push("", "📁 " + (t.group.label || "Pasta"));
-        }
-      }
-      lines.push((t.group ? "  " : "") + t.label + " - " + url);
     }
-    if (!lines.length) {
-      Services.prompt.alert(window, "Compartilhar espaço", `O espaço "${sp?.name}" não tem páginas para compartilhar.`);
+    return { v: 1, n: sp?.name || "Espaço", c: sp?.color, c2: sp?.color2, i: sp?.icon, t: tabs };
+  },
+  shareSpace(id) {
+    let data = this.spacePayload(id);
+    if (!data.t.length) {
+      Services.prompt.alert(window, "Compartilhar espaço", `O espaço "${data.n}" não tem páginas para compartilhar.`);
       return;
     }
-    let text = `Espaço "${sp?.name}" no Liz Browser:\n` + lines.join("\n").replace(/^\n/, "");
-    Cc["@mozilla.org/widget/clipboardhelper;1"].getService(Ci.nsIClipboardHelper).copyString(text);
-    Services.prompt.alert(window, "Compartilhar espaço", `Os links das abas do espaço "${sp?.name}" foram copiados. É só colar onde quiser enviar.`);
+    let bytes = new TextEncoder().encode(JSON.stringify(data));
+    let b64 = btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    let link = this.SHARE_PAGE + "#d=" + b64;
+    Cc["@mozilla.org/widget/clipboardhelper;1"].getService(Ci.nsIClipboardHelper).copyString(link);
+    this.toast(`Link do espaço "${data.n}" copiado (${data.t.length} página${data.t.length > 1 ? "s" : ""}). Quem abrir no Liz recebe o espaço inteiro; em outro navegador, vê a lista.`);
   },
-  // "Regras de direcionamento" (Space Routing do Zen): sites que sempre abrem neste espaco
+  // abriu um link de espaco no Liz: barra "Adicionar este espaco"
+  initSpaceImport() {
+    gBrowser.addTabsProgressListener({
+      onLocationChange: (browser, webProgress, request, location) => {
+        if (!webProgress?.isTopLevel || !location?.spec.startsWith(this.SHARE_PAGE + "#d=")) {
+          return;
+        }
+        let data;
+        try {
+          let b64 = location.spec.split("#d=")[1].replace(/-/g, "+").replace(/_/g, "/");
+          data = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b64), ch => ch.charCodeAt(0))));
+        } catch (e) {
+          return;
+        }
+        if (data?.v !== 1 || !Array.isArray(data.t) || !data.t.length) {
+          return;
+        }
+        let box = gBrowser.getNotificationBox(browser);
+        if (box.getNotificationWithValue("liz-space-import")) {
+          return;
+        }
+        box.appendNotification("liz-space-import", {
+          label: `Adicionar o espaço "${String(data.n).slice(0, 40)}" ao Liz (${data.t.length} página${data.t.length > 1 ? "s" : ""})?`,
+          priority: box.PRIORITY_INFO_HIGH,
+        }, [{ label: "Adicionar espaço", accessKey: "A", callback: () => { this.importSpace(data); } }]);
+      },
+    });
+  },
+  importSpace(data) {
+    let colorOk = c => typeof c === "string" && /^#[0-9a-f]{6}$/i.test(c) ? c : null;
+    let id = this.newSpaceId();
+    let list = this.spaces;
+    list.push({
+      id, name: String(data.n || "Espaço").slice(0, 40), color: colorOk(data.c) || this.SPACE_COLORS[list.length % this.SPACE_COLORS.length],
+      ...(colorOk(data.c2) ? { color2: data.c2 } : {}), ...(typeof data.i === "string" && data.i.length <= 8 ? { icon: data.i } : {}),
+    });
+    this.spaces = list;
+    let groups = new Map();
+    for (let [title, url, folder] of data.t.slice(0, 200)) {
+      if (typeof url !== "string" || !/^https?:\/\//.test(url)) {
+        continue;
+      }
+      let tab = gBrowser.addTrustedTab(url, { inBackground: true, createLazyBrowser: true, skipAnimation: true, lazyTabTitle: String(title || url).slice(0, 120) });
+      this.setSpace(tab, id);
+      if (folder) {
+        let g = groups.get(folder);
+        if (!g) {
+          g = gBrowser.addTabGroup([tab], { label: String(folder).slice(0, 60), color: "purple" });
+          g?.classList.add("liz-folder");
+          groups.set(folder, g);
+          g && this.safe("folderMore", () => this.addFolderMoreButton(g));
+        } else {
+          gBrowser.moveTabToExistingGroup(tab, g);
+        }
+      }
+    }
+    this.switchSpace(id);
+    this.toast(`Espaço "${String(data.n).slice(0, 40)}" adicionado.`);
+  },  // "Regras de direcionamento" (Space Routing do Zen): sites que sempre abrem neste espaco
   editSpaceRoutes(id) {
     let sp = this.spaces.find(x => x.id === id);
     if (!sp) {
@@ -2067,8 +2214,14 @@ var LizBrowser = {
       return;
     }
     name.textContent = s.name;
-    document.getElementById("liz-space-icon").style.background = s.color;
+    // 1.5: icone (emoji) e degrade por espaco, como no Zen
+    let ic = document.getElementById("liz-space-icon");
+    ic.style.background = s.icon ? "none" : s.color2 ? `linear-gradient(135deg, ${s.color}, ${s.color2})` : s.color;
+    ic.textContent = s.icon || "";
+    ic.toggleAttribute("liz-emoji", !!s.icon);
     document.documentElement.style.setProperty("--liz-space-color", s.color);
+    document.documentElement.style.setProperty("--liz-space-color2", s.color2 || s.color);
+    document.documentElement.toggleAttribute("liz-space-grad", !!s.color2);
     let footer = document.getElementById("liz-space-footer");
     this.safe("topAccount", () => this.renderTopAccount());
     this.applyFold();
@@ -2143,6 +2296,9 @@ var LizBrowser = {
     let mv = this.el("menu", { id: "liz-tab-move-space", label: "Mover para o espaço" });
     let mvp = this.el("menupopup");
     mv.append(mvp);
+    // 1.5: juntar a aba na tela dividida (ate 4 sites)
+    let split = this.el("menuitem", { id: "liz-tab-split-add", label: "Dividir a tela com esta aba" });
+    split.addEventListener("command", () => this.splitAdd(TabContextMenu.contextTab));
     let fold = this.el("menuitem", { id: "liz-tab-new-folder", label: "Criar pasta com esta aba" });
     fold.addEventListener("command", () => {
       let tabs = (TabContextMenu.contextTabs || [TabContextMenu.contextTab]).filter(t => !t.pinned);
@@ -2175,7 +2331,7 @@ var LizBrowser = {
     pgp.append(pgCur, this.el("menuseparator"), pgUrl);
     let icon = this.el("menuitem", { id: "liz-tab-icon", label: "Alterar ícone…" });
     icon.addEventListener("command", () => this.pickTabIcon(TabContextMenu.contextTab));
-    menu.prepend(ess, spin, sreset, pg, icon, mv, fold, sep);
+    menu.prepend(ess, spin, sreset, pg, icon, mv, fold, split, sep);
     menu.addEventListener("popupshowing", e => {
       if (e.target !== menu) {
         return;
@@ -2193,6 +2349,10 @@ var LizBrowser = {
       ess.setAttribute("label", tab?.pinned ? "Remover dos Essenciais" : "Adicionar aos Essenciais");
       mv.hidden = !tab || tab.pinned;
       fold.hidden = !tab || tab.pinned || !!tab.group;
+      // "Dividir a tela com esta aba": outra aba (nao a aberta), enquanto a tela dividida tem menos de 4 sites
+      let sv = gBrowser.selectedTab.splitview;
+      split.hidden = !tab || tab.pinned || tab === gBrowser.selectedTab || !!TabContextMenu.contextTabs?.[1] || (sv && (sv.tabs.includes(tab) || sv.tabs.length >= this.SPLIT_MAX));
+      split.setAttribute("label", sv ? `Juntar na tela dividida (${sv.tabs.length + 1} de ${this.SPLIT_MAX})` : "Dividir a tela com esta aba");
       mvp.replaceChildren();
       if (tab && !tab.pinned) {
         let cur = this.spaceOf(tab);
@@ -3391,12 +3551,53 @@ Object.assign(LizBrowser, {
     this.safe("pinReset", () => this.initPinReset());
     this.safe("mediaWidget", () => this.initMediaWidget());
     this.safe("spaceWheel", () => this.initSpaceWheel());
+    this.safe("siteSearch", () => this.initSiteSearch());
+    this.safe("spaceImport", () => this.initSpaceImport());
+    this.safe("splitGrid", () => this.initSplitGrid());
     // funcoes opcionais (liz-recursos.js): so carregam quando ligadas
     this.safe("recursos", () => {
       Services.scriptloader.loadSubScript("chrome://branding/content/liz-recursos.js", window);
       Services.scriptloader.loadSubScript("chrome://branding/content/recursos/lista.js", window);
       LizRecursos.init(this);
     });
+  },
+  // 1.5: pesquisar direto num site: digite o comeco do site na barra ("you", "git"...) e aperte Tab.
+  // Usa o "Tab para pesquisar" do proprio Firefox, que funciona com qualquer mecanismo de pesquisa instalado;
+  // o Liz so instala, uma vez por perfil, os sites mais usados que nao vem no Firefox (cada um com um atalho @).
+  // Ficam em Configuracoes > Pesquisa, onde a pessoa pode apagar qualquer um.
+  SITE_SEARCH: [
+    ["YouTube", "https://www.youtube.com/results?search_query={searchTerms}", "@yt"],
+    ["GitHub", "https://github.com/search?q={searchTerms}&type=repositories", "@gh"],
+    ["Reddit", "https://www.reddit.com/search/?q={searchTerms}", "@r"],
+    ["Twitch", "https://www.twitch.tv/search?term={searchTerms}", "@tw"],
+    ["Kick", "https://kick.com/search?query={searchTerms}", "@kick"],
+    ["Mercado Livre", "https://lista.mercadolivre.com.br/{searchTerms}", "@ml"],
+    ["Steam", "https://store.steampowered.com/search/?term={searchTerms}", "@steam"],
+    ["X", "https://x.com/search?q={searchTerms}", "@x"],
+  ],
+  async initSiteSearch() {
+    if (PrivateBrowsingUtils.isWindowPrivate(window) || Services.prefs.getIntPref("liz.siteSearch.seeded", 0) >= 1) {
+      return;
+    }
+    // so a primeira janela instala (as outras veem a pref ja marcada)
+    Services.prefs.setIntPref("liz.siteSearch.seeded", 1);
+    try {
+      let { SearchService } = ChromeUtils.importESModule("moz-src:///toolkit/components/search/SearchService.sys.mjs");
+      await SearchService.init();
+      let have = await SearchService.getEngines();
+      let hosts = new Set(have.map(e => { try { return e.searchUrlDomain.replace(/^www\./, ""); } catch (x) { return ""; } }));
+      for (let [name, url, alias] of this.SITE_SEARCH) {
+        let host = new URL(url.replace("{searchTerms}", "x")).hostname.replace(/^www\./, "");
+        if (hosts.has(host) || have.some(e => e.name === name || e.aliases?.includes(alias))) {
+          continue;
+        }
+        await SearchService.addUserEngine({ name, url, alias });
+      }
+      // o "Tab para pesquisar" aparece sempre com o visual normal (sem o tutorial das primeiras vezes)
+      Services.prefs.setIntPref("browser.urlbar.tabToSearch.onboard.interactionsLeft", 0);
+    } catch (e) {
+      console.error("Liz: pesquisa nos sites", e);
+    }
   },
   // chamado pelo handleEvent("keydown"); devolve true se tratou a tecla
   zenShortcut(e) {
