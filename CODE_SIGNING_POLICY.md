@@ -30,8 +30,8 @@ Liz Browser is currently maintained by one person. All roles require multi-facto
 
 | Role | Who | What they can do |
 |---|---|---|
-| Committers and reviewers | [Members of the liz-browser organization](https://github.com/orgs/liz-browser/people) (today: [@Cleyder4](https://github.com/Cleyder4)) | Change the source code directly and review every pull request from outside contributors before it is merged. |
-| Approvers | [Owners of the liz-browser organization](https://github.com/orgs/liz-browser/people?query=role%3Aowner) (today: [@Cleyder4](https://github.com/Cleyder4)) | Approve each signing request in SignPath. |
+| Committers and reviewers | [Members of the liz-browser organization](https://github.com/orgs/liz-browser/people) (today: [@swincley](https://github.com/swincley)) | Change the source code directly and review every pull request from outside contributors before it is merged. |
+| Approvers | [Owners of the liz-browser organization](https://github.com/orgs/liz-browser/people?query=role%3Aowner) (today: [@swincley](https://github.com/swincley)) | Approve each signing request in SignPath. |
 
 Contributions from people outside the team are accepted only through pull requests reviewed by a reviewer.
 
@@ -55,6 +55,6 @@ A assinatura de código do Liz é feita de graça pela [SignPath.io](https://abo
 
 - **O que é assinado:** só o instalador do Windows (`liz-gecko-X.Y.Z-windows-x64-setup.exe`) publicado nas Releases deste repositório.
 - **Como:** o instalador é compilado pelo GitHub Actions a partir deste código, enviado à SignPath, e cada assinatura é aprovada à mão por um aprovador. Instaladores compilados num PC nunca são assinados.
-- **Papéis:** membros da organização liz-browser mexem no código e revisam pull requests; os donos da organização aprovam as assinaturas. Hoje os dois papéis são do [@Cleyder4](https://github.com/Cleyder4), com autenticação em dois fatores.
+- **Papéis:** membros da organização liz-browser mexem no código e revisam pull requests; os donos da organização aprovam as assinaturas. Hoje os dois papéis são do [@swincley](https://github.com/swincley), com autenticação em dois fatores.
 - **Privacidade:** o Liz não coleta nem vende dados pessoais e vem sem telemetria. Veja a [política de privacidade](PRIVACY.md), com cada conexão que ele faz e como desligar.
 - **Desinstalar:** *Configurações do Windows › Aplicativos › Liz Browser Gecko › Desinstalar*.

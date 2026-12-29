@@ -8,7 +8,7 @@ Arquivos e passos para assinar o instalador do Windows pela [SignPath Foundation
    - Projeto `liz-browser`, ligado ao repositório `liz-browser/liz-browser.github.io`.
    - *Trusted Build Systems*: adicione **GitHub.com** e ligue ao projeto.
    - *Artifact Configuration*: cole [`artifact-configuration.xml`](artifact-configuration.xml) e use como padrão (slug `initial`).
-   - *Signing Policy* `release-signing`: aprovação manual obrigatória (*Approvers*: Cleyder4) e estas regras:
+   - *Signing Policy* `release-signing`: aprovação manual obrigatória (*Approvers*: swincley) e estas regras:
      ```yaml
      github-build-policies:
        disallow_reruns: true
