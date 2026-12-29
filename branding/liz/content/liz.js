@@ -1080,6 +1080,111 @@ var LizBrowser = {
     });
     window.addEventListener("drop", end, true);
   },
+  // 1.5: pasta dentro de pasta. O Firefox nao deixa um grupo de abas dentro de outro, entao a subpasta e uma marca
+  // nas abas (guardada na sessao): as abas seguidas com a mesma marca, dentro de uma pasta, ganham um titulo
+  // proprio que abre e fecha, e ficam recuadas.
+  subOf(tab) {
+    return tab.group ? this.safe("subGet", () => SessionStore.getCustomTabValue(tab, "liz-sub")) || "" : "";
+  },
+  makeSubfolder(tabs) {
+    tabs = tabs.filter(t => t.group && t.group === tabs[0].group);
+    if (!tabs.length) {
+      return;
+    }
+    let name = { value: "Subpasta" };
+    if (!Services.prompt.prompt(window, "Criar subpasta", "Nome da subpasta:", name, null, {}) || !name.value.trim()) {
+      return;
+    }
+    // junta as abas uma atras da outra, logo depois da primeira
+    let first = tabs[0];
+    for (let t of tabs.slice(1).reverse()) {
+      this.safe("subMove", () => gBrowser.moveTabAfter(t, first));
+    }
+    for (let t of tabs) {
+      this.safe("subSet", () => SessionStore.setCustomTabValue(t, "liz-sub", name.value.trim().slice(0, 40)));
+    }
+    this.refreshSubfolders();
+  },
+  leaveSubfolder(tabs) {
+    for (let t of tabs) {
+      this.safe("subDel", () => SessionStore.deleteCustomTabValue(t, "liz-sub"));
+      this.safe("subDel2", () => SessionStore.deleteCustomTabValue(t, "liz-sub-closed"));
+    }
+    this.refreshSubfolders();
+  },
+  refreshSubfolders() {
+    for (let g of gBrowser.tabGroups || []) {
+      let prev = null, closed = false;
+      for (let t of g.tabs) {
+        let sub = this.subOf(t);
+        let head = sub && prev !== sub;
+        if (head) {
+          closed = !!this.safe("subClosedGet", () => SessionStore.getCustomTabValue(t, "liz-sub-closed"));
+        }
+        if (sub) {
+          t.setAttribute("liz-sub", sub);
+        } else {
+          t.removeAttribute("liz-sub");
+        }
+        if (head) {
+          t.setAttribute("liz-sub-head", sub);
+        } else {
+          t.removeAttribute("liz-sub-head");
+        }
+        t.toggleAttribute("liz-sub-closed", !!(sub && closed));
+        prev = sub;
+      }
+    }
+    // abas fora de pasta perdem a marca (saiu da pasta arrastando)
+    for (let t of gBrowser.tabs) {
+      if (!t.group && t.hasAttribute("liz-sub")) {
+        t.removeAttribute("liz-sub");
+        t.removeAttribute("liz-sub-head");
+        t.removeAttribute("liz-sub-closed");
+      }
+    }
+  },
+  initSubfolders() {
+    let pending = false;
+    let later = () => {
+      if (!pending) {
+        pending = true;
+        setTimeout(() => {
+          pending = false;
+          this.safe("subRefresh", () => this.refreshSubfolders());
+        }, 50);
+      }
+    };
+    for (let ev of ["TabMove", "TabGrouped", "TabUngrouped", "TabOpen", "TabClose", "SSTabRestored", "TabGroupCreate", "TabGroupExpand"]) {
+      gBrowser.tabContainer.addEventListener(ev, later);
+    }
+    later();
+    // clicar no titulo da subpasta (a faixa de cima da primeira aba) abre e fecha
+    gBrowser.tabContainer.addEventListener("mousedown", e => {
+      let tab = e.target.closest?.("tab[liz-sub-head]");
+      if (!tab || e.button !== 0) {
+        return;
+      }
+      let r = tab.getBoundingClientRect();
+      if (e.clientY - r.top > 22) {
+        return;
+      }
+      e.preventDefault();
+      e.stopPropagation();
+      let closed = !tab.hasAttribute("liz-sub-closed");
+      let sub = tab.getAttribute("liz-sub-head");
+      if (closed) {
+        this.safe("subClosedSet", () => SessionStore.setCustomTabValue(tab, "liz-sub-closed", "1"));
+      } else {
+        this.safe("subClosedDel", () => SessionStore.deleteCustomTabValue(tab, "liz-sub-closed"));
+      }
+      this.refreshSubfolders();
+      // a aba aberta nao pode sumir dentro da subpasta fechada
+      if (closed && gBrowser.selectedTab.getAttribute("liz-sub") === sub && gBrowser.selectedTab.group === tab.group && gBrowser.selectedTab !== tab) {
+        gBrowser.selectedTab = tab;
+      }
+    }, true);
+  },
   splitWithNext() {
     let tabs = gBrowser.visibleTabs.filter(t => !t.pinned);
     let i = tabs.indexOf(gBrowser.selectedTab);
@@ -2296,7 +2401,16 @@ var LizBrowser = {
     let mv = this.el("menu", { id: "liz-tab-move-space", label: "Mover para o espaço" });
     let mvp = this.el("menupopup");
     mv.append(mvp);
-    // 1.5: juntar a aba na tela dividida (ate 4 sites)
+    // 1.5: subpasta (pasta dentro de pasta)
+    let sub = this.el("menuitem", { id: "liz-tab-subfolder" });
+    sub.addEventListener("command", () => {
+      let tabs = TabContextMenu.contextTabs || [TabContextMenu.contextTab];
+      if (TabContextMenu.contextTab.hasAttribute("liz-sub")) {
+        this.leaveSubfolder(tabs);
+      } else {
+        this.makeSubfolder(tabs);
+      }
+    });    // 1.5: juntar a aba na tela dividida (ate 4 sites)
     let split = this.el("menuitem", { id: "liz-tab-split-add", label: "Dividir a tela com esta aba" });
     split.addEventListener("command", () => this.splitAdd(TabContextMenu.contextTab));
     let fold = this.el("menuitem", { id: "liz-tab-new-folder", label: "Criar pasta com esta aba" });
@@ -2331,7 +2445,7 @@ var LizBrowser = {
     pgp.append(pgCur, this.el("menuseparator"), pgUrl);
     let icon = this.el("menuitem", { id: "liz-tab-icon", label: "Alterar ícone…" });
     icon.addEventListener("command", () => this.pickTabIcon(TabContextMenu.contextTab));
-    menu.prepend(ess, spin, sreset, pg, icon, mv, fold, split, sep);
+    menu.prepend(ess, spin, sreset, pg, icon, mv, fold, sub, split, sep);
     menu.addEventListener("popupshowing", e => {
       if (e.target !== menu) {
         return;
@@ -2349,6 +2463,8 @@ var LizBrowser = {
       ess.setAttribute("label", tab?.pinned ? "Remover dos Essenciais" : "Adicionar aos Essenciais");
       mv.hidden = !tab || tab.pinned;
       fold.hidden = !tab || tab.pinned || !!tab.group;
+      sub.hidden = !tab || !tab.group;
+      sub.setAttribute("label", tab?.hasAttribute("liz-sub") ? "Tirar da subpasta" : "Criar subpasta com esta aba");
       // "Dividir a tela com esta aba": outra aba (nao a aberta), enquanto a tela dividida tem menos de 4 sites
       let sv = gBrowser.selectedTab.splitview;
       split.hidden = !tab || tab.pinned || tab === gBrowser.selectedTab || !!TabContextMenu.contextTabs?.[1] || (sv && (sv.tabs.includes(tab) || sv.tabs.length >= this.SPLIT_MAX));
@@ -3554,6 +3670,7 @@ Object.assign(LizBrowser, {
     this.safe("siteSearch", () => this.initSiteSearch());
     this.safe("spaceImport", () => this.initSpaceImport());
     this.safe("splitGrid", () => this.initSplitGrid());
+    this.safe("subfolders", () => this.initSubfolders());
     // funcoes opcionais (liz-recursos.js): so carregam quando ligadas
     this.safe("recursos", () => {
       Services.scriptloader.loadSubScript("chrome://branding/content/liz-recursos.js", window);
