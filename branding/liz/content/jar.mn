@@ -28,6 +28,8 @@ browser.jar:
   content/branding/liz-notes-print.png
   content/branding/liz-retro-xp.jpg
   content/branding/liz-temas.js
+  content/branding/liz-recursos.js
+  content/branding/recursos/                    (recursos/*)
   content/branding/temas/beamD.jpg               (temas/beamD.jpg)
   content/branding/temas/beamL.jpg               (temas/beamL.jpg)
   content/branding/temas/blobD.png              (temas/blobD.png)

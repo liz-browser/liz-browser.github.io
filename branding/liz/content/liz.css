@@ -3019,3 +3019,15 @@ tab.tabbrowser-tab[liz-folder-empty] { display: none !important; }
 @media (prefers-reduced-motion: reduce) {
   #liz-empty-cube.lt-box * { animation: none !important; }
 }
+/* ---- Recursos do Liz (Biblioteca > Recursos): uma linha por funcao com botao de ligar e desligar */
+.liz-rec-row { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: var(--liz-radius, 8px); cursor: pointer; }
+.liz-rec-row:hover { background: light-dark(rgba(0, 0, 0, 0.06), rgba(255, 255, 255, 0.07)); }
+.liz-rec-row .liz-lib-sub { white-space: normal; }
+.liz-rec-icon { width: 18px; height: 18px; flex: none; -moz-context-properties: fill; fill: currentColor; }
+.liz-rec-switch { flex: none; width: 34px; height: 20px; border-radius: 10px; border: 0; padding: 0; position: relative; background: light-dark(#c9c6d2, #4a4656); transition: background 0.15s; pointer-events: none; }
+.liz-rec-switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: transform 0.15s; }
+.liz-rec-row[on] .liz-rec-switch { background: var(--liz-space-color, #a855f7); }
+.liz-rec-row[on] .liz-rec-switch::after { transform: translateX(14px); }.liz-rec-acao { margin-top: 6px; padding: 3px 10px; border: 1px solid var(--liz-space-color, #a855f7); border-radius: 999px; background: transparent; color: inherit; font: inherit; font-size: 11.5px; cursor: pointer; }
+.liz-rec-acao:hover { background: color-mix(in srgb, var(--liz-space-color, #a855f7) 18%, transparent); }
+/* Modo Jogo: interface parada enquanto um jogo esta na frente */
+:root[liz-jogo] *, :root[liz-jogo] *::before, :root[liz-jogo] *::after { animation-play-state: paused !important; transition: none !important; }

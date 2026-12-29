@@ -1514,6 +1514,7 @@ var LizBrowser = {
     ["bookmarks", "Favoritos", "chrome://browser/skin/bookmark-hollow.svg"],
     ["spaces", "Espaços", "chrome://browser/skin/window.svg"],
     ["history", "Histórico", "chrome://browser/skin/history.svg"],
+    ["recursos", "Recursos", "chrome://global/skin/icons/settings.svg"],
   ],
   // 1.2.5: rodape como no Zen: so a Biblioteca (esquerda) e o "+" (direita); o resto foi para dentro da Biblioteca
   libraryButton() {
@@ -1798,6 +1799,9 @@ var LizBrowser = {
     }
   },
 
+  lib_recursos(body) {
+    LizRecursos.secao(this, body);
+  },
   lib_media(body) {
     let list = this.el("html:div", { class: "liz-lib-list" });
     body.append(this.el("html:div", { class: "liz-lib-head" }, this.el("html:div", { class: "liz-lib-h", text: "Mídia tocando" })), list);
@@ -3387,6 +3391,12 @@ Object.assign(LizBrowser, {
     this.safe("pinReset", () => this.initPinReset());
     this.safe("mediaWidget", () => this.initMediaWidget());
     this.safe("spaceWheel", () => this.initSpaceWheel());
+    // funcoes opcionais (liz-recursos.js): so carregam quando ligadas
+    this.safe("recursos", () => {
+      Services.scriptloader.loadSubScript("chrome://branding/content/liz-recursos.js", window);
+      Services.scriptloader.loadSubScript("chrome://branding/content/recursos/lista.js", window);
+      LizRecursos.init(this);
+    });
   },
   // chamado pelo handleEvent("keydown"); devolve true se tratou a tecla
   zenShortcut(e) {

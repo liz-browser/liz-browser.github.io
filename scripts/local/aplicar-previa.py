@@ -4,9 +4,9 @@
 import shutil, zipfile, os, sys
 APP = sys.argv[1] if len(sys.argv) > 1 else os.path.expandvars(r"%LOCALAPPDATA%\Programs\Liz Browser Gecko\browser\omni.ja")
 BASE = os.path.join(os.path.dirname(__file__), "..", "..", "branding", "liz", "content")
-rep = {"chrome/browser/content/branding/" + n: os.path.join(BASE, n) for n in ["liz.js", "liz.css", "liz-notes.js", "liz-notes.html", "liz-notes-print.png", "liz-cube.js", "liz-temas.js", "liz-retro-xp.jpg"] + [n for n in os.listdir(BASE) if n.startswith("liz-notes-") and n.endswith((".webm", ".jpg"))]}
+rep = {"chrome/browser/content/branding/" + n: os.path.join(BASE, n) for n in ["liz.js", "liz.css", "liz-notes.js", "liz-notes.html", "liz-notes-print.png", "liz-cube.js", "liz-temas.js", "liz-recursos.js", "liz-retro-xp.jpg"] + [n for n in os.listdir(BASE) if n.startswith("liz-notes-") and n.endswith((".webm", ".jpg"))]}
 # temas novos: texturas e fontes em temas/
-for d, _, fs in os.walk(os.path.join(BASE, "temas")):
+for d, _, fs in [w for sub in ("temas", "recursos") for w in os.walk(os.path.join(BASE, sub))]:
     for f in fs:
         rel = os.path.relpath(os.path.join(d, f), BASE).replace(os.sep, "/")
         rep["chrome/browser/content/branding/" + rel] = os.path.join(d, f)

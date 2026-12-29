@@ -1,0 +1,19 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/* Recurso "Quem tá pesando": aviso ao lado do nome da aba pesada */
+.tabbrowser-tab[liz-pesada] .tab-background { box-shadow: inset 0 0 0 1.5px #f59e0b !important; }
+.liz-pesada-badge {
+  flex: none;
+  margin-inline-start: 4px;
+  padding: 1px 7px;
+  border: 0;
+  border-radius: 9px;
+  font: 600 10.5px system-ui, sans-serif;
+  color: #1c1305;
+  background: #f59e0b;
+  cursor: pointer;
+}
+.liz-pesada-badge:hover { background: #fbbf24; }
+#tabbrowser-tabs:not([expanded]) .liz-pesada-badge { display: none; }
