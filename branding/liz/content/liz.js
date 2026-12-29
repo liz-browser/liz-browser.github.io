@@ -210,7 +210,126 @@ var LizBrowser = {
     return "s" + Date.now().toString(36) + Math.floor(Math.random() * 1000).toString(36);
   },
 
+  // 1.5: espaco trancado (senha propria ou Windows Hello: PIN, digital ou rosto). Abre so depois de destrancar;
+  // fica aberto ate 10 minutos depois de sair dele, ou ate fechar o Liz, ou ate "Trancar agora".
+  // E uma tranca de privacidade (quem pegar o PC nao ve as abas), nao criptografia dos dados.
+  LOCK_GRACE: 10 * 60 * 1000,
+  spaceLockedNow(id) {
+    let sp = this.spaces.find(x => x.id === id);
+    if (!sp?.lock) {
+      return false;
+    }
+    this._unlocked ||= new Map();
+    let t = this._unlocked.get(id);
+    return !(t === Infinity || (t && Date.now() - t < this.LOCK_GRACE));
+  },
+  async requestUnlock(id) {
+    let sp = this.spaces.find(x => x.id === id);
+    if (!sp?.lock) {
+      return true;
+    }
+    if (this._unlocking) {
+      return false;
+    }
+    this._unlocking = true;
+    try {
+      let ok = false;
+      if (sp.lock.type === "os") {
+        let { OSKeyStore } = ChromeUtils.importESModule("resource://gre/modules/OSKeyStore.sys.mjs");
+        let r = await OSKeyStore.ensureLoggedIn(`Destrancar o espaço "${sp.name}" no Liz Browser`, "Liz Browser", window, false).catch(() => null);
+        ok = !!r?.authenticated;
+      } else {
+        let pw = { value: "" };
+        while (Services.prompt.promptPassword(window, "Espaço trancado", `Senha do espaço "${sp.name}":`, pw, null, {})) {
+          if (await this.lockHash(pw.value, sp.lock.salt) === sp.lock.hash) {
+            ok = true;
+            break;
+          }
+          pw.value = "";
+          Services.prompt.alert(window, "Espaço trancado", "Senha errada. Tente de novo.");
+        }
+      }
+      if (ok) {
+        this._unlocked ||= new Map();
+        this._unlocked.set(id, Infinity);
+      }
+      return ok;
+    } finally {
+      this._unlocking = false;
+    }
+  },
+  async lockHash(password, salt) {
+    let enc = new TextEncoder();
+    let key = await crypto.subtle.importKey("raw", enc.encode(password), "PBKDF2", false, ["deriveBits"]);
+    let bits = await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: Uint8Array.from(atob(salt), c => c.charCodeAt(0)), iterations: 210000 }, key, 256);
+    return btoa(String.fromCharCode(...new Uint8Array(bits)));
+  },
+  async setSpaceLock(id, type) {
+    let sp = this.spaces.find(x => x.id === id);
+    if (!sp) {
+      return;
+    }
+    if (type === "os") {
+      let { OSKeyStore } = ChromeUtils.importESModule("resource://gre/modules/OSKeyStore.sys.mjs");
+      let r = await OSKeyStore.ensureLoggedIn(`Confirme para trancar o espaço "${sp.name}"`, "Liz Browser", window, false).catch(() => null);
+      if (!r?.authenticated) {
+        return;
+      }
+      this.setSpaceField(id, "lock", { type: "os" });
+    } else if (type === "pw") {
+      let a = { value: "" }, b = { value: "" };
+      if (!Services.prompt.promptPassword(window, "Trancar espaço", `Crie uma senha para o espaço "${sp.name}":`, a, null, {}) || !a.value) {
+        return;
+      }
+      if (!Services.prompt.promptPassword(window, "Trancar espaço", "Digite a senha de novo:", b, null, {}) || a.value !== b.value) {
+        Services.prompt.alert(window, "Trancar espaço", "As senhas não são iguais. O espaço não foi trancado.");
+        return;
+      }
+      let salt = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16))));
+      this.setSpaceField(id, "lock", { type: "pw", salt, hash: await this.lockHash(a.value, salt) });
+    } else {
+      // tirar a tranca pede para destrancar antes
+      if (this.spaceLockedNow(id) && !(await this.requestUnlock(id))) {
+        return;
+      }
+      this.setSpaceField(id, "lock", "");
+    }
+    this._unlocked ||= new Map();
+    this._unlocked.set(id, Infinity);
+    this.renderSpaceUI();
+    if (type) {
+      this.toast(`Espaço "${sp.name}" trancado. Ele pede ${type === "os" ? "o Windows Hello" : "a senha"} quando o Liz abrir de novo, 10 minutos depois de sair dele ou em "Trancar agora".`);
+    }
+  },
+  lockSpaceNow(id) {
+    this._unlocked?.delete(id);
+    if (id === this.activeSpaceId) {
+      let other = this.spaces.find(x => x.id !== id && !this.spaceLockedNow(x.id));
+      if (other) {
+        this.switchSpace(other.id);
+      } else {
+        // todos trancados: um espaco novo e vazio
+        this.addSpace?.();
+      }
+    }
+    this.renderSpaceUI();
+  },
   switchSpace(id, { focus = true } = {}) {
+    if (id !== this._activeSpace && this.spaceLockedNow(id)) {
+      if (!this._activeSpace) {
+        // abrindo o Liz com um espaco trancado: comeca num destrancado (sem pedir senha logo de cara)
+        let other = this.spaces.find(x => !this.spaceLockedNow(x.id));
+        if (other) {
+          return this.switchSpace(other.id, { focus });
+        }
+      }
+      this.requestUnlock(id).then(ok => ok && this.switchSpace(id, { focus }));
+      return;
+    }
+    // saiu de um espaco trancado: continua aberto ate 10 minutos
+    if (this._activeSpace && this._activeSpace !== id && this._unlocked?.get(this._activeSpace) === Infinity) {
+      this._unlocked.set(this._activeSpace, Date.now());
+    }
     // clicou em outra bolinha com o painel "Criar um espaco" aberto: desiste do espaco novo
     if (this._spaceCreator && this._spaceCreatorFreshId && id !== this._spaceCreatorFreshId) {
       let fid = this._spaceCreatorFreshId;
@@ -1226,7 +1345,16 @@ var LizBrowser = {
     for (let e of this.SPACE_EMOJIS) {
       this.menuItem(emo, e, () => this.setSpaceField(s.id, "icon", e) || this.renderSpaceUI(), { type: "radio", checked: s.icon === e });
     }
-    this.menuItem(p, "Tema…", () => BrowserAddonUI.openAddonsMgr("addons://list/theme"));
+    let lk = this.submenu(p, s.lock ? "Espaço trancado 🔒" : "Trancar espaço…");
+    if (s.lock) {
+      this.menuItem(lk, "Trancar agora", () => this.lockSpaceNow(s.id));
+      this.menuItem(lk, "Tirar a tranca", () => this.setSpaceLock(s.id, ""));
+    } else {
+      if (AppConstants.platform === "win" || AppConstants.platform === "macosx") {
+        this.menuItem(lk, AppConstants.platform === "win" ? "Com o Windows Hello (PIN, digital ou rosto)" : "Com a senha do computador", () => this.setSpaceLock(s.id, "os"));
+      }
+      this.menuItem(lk, "Com uma senha só deste espaço", () => this.setSpaceLock(s.id, "pw"));
+    }    this.menuItem(p, "Tema…", () => BrowserAddonUI.openAddonsMgr("addons://list/theme"));
     // 1.4.2: "Definir perfil" como no Zen: as abas novas deste espaco abrem nesse perfil (container do Firefox)
     let prof = this.submenu(p, "Definir perfil");
     let ids = [];
@@ -2407,6 +2535,10 @@ var LizBrowser = {
           this.el("html:span", { class: "liz-space-sq" })
         );
         b.firstChild.style.background = sp.color;
+        b.toggleAttribute("liz-locked", !!sp.lock && this.spaceLockedNow(sp.id));
+        if (sp.lock) {
+          b.title += " · trancado";
+        }
         b.addEventListener("contextmenu", e => {
           e.preventDefault();
           e.stopPropagation();
@@ -2426,7 +2558,7 @@ var LizBrowser = {
         b.addEventListener("drop", e => {
           b.removeAttribute("dragover");
           let tab = e.dataTransfer.mozGetDataAt("application/x-moz-tabbrowser-tab", 0);
-          if (tab && tab.ownerGlobal === window) {
+          if (tab && tab.documentGlobal === window) {
             e.preventDefault();
             e.stopPropagation();
             let unit = tab.group && tab.group.tabs.length ? [...tab.group.tabs] : gBrowser.selectedTabs.includes(tab) ? gBrowser.selectedTabs : [tab];
@@ -2679,7 +2811,7 @@ var LizBrowser = {
     if (!this._topIconListener) {
       this._topIconListener = {
         onWidgetAfterDOMChange: node => {
-          if (node?.ownerGlobal === window && this.TOP_ICONS.includes(node.id)) {
+          if (node?.documentGlobal === window && this.TOP_ICONS.includes(node.id)) {
             setTimeout(() => this.safe("topIcons", () => this.placeTopIcons()), 0);
           }
         },
@@ -2830,6 +2962,20 @@ var LizBrowser = {
           let id = this.spaceOf(tab);
           if (id !== this.activeSpaceId) {
             // ex.: aba escolhida pela lista de todas as abas ou pela barra de endereco
+            if (this.spaceLockedNow(id)) {
+              // espaco trancado: volta para a aba anterior e so abre depois de destrancar
+              let prev = e.detail?.previousTab;
+              if (prev && !prev.closing && this.spaceOf(prev) === this.activeSpaceId) {
+                gBrowser.selectedTab = prev;
+              }
+              this.requestUnlock(id).then(ok => {
+                if (ok) {
+                  this.switchSpace(id, { focus: false });
+                  gBrowser.selectedTab = tab;
+                }
+              });
+              break;
+            }
             this.switchSpace(id, { focus: false });
           }
         }
@@ -3470,7 +3616,7 @@ Object.assign(LizBrowser, {
     };
     let dragged = e => {
       let t = e.dataTransfer?.mozGetDataAt?.(TYPE, 0);
-      return t && t.localName === "tab" && t.ownerGlobal === window && !t.pinned ? t : null;
+      return t && t.localName === "tab" && t.documentGlobal === window && !t.pinned ? t : null;
     };
     let tc = gBrowser.tabContainer;
     tc.addEventListener("dragover", e => {
@@ -3992,6 +4138,21 @@ Object.assign(LizBrowser, {
       }
     };
     gBrowser.tabContainer.addEventListener("SSTabRestoring", e => this.safe("tabRenameRestore", () => reapply(e.target)));
+    // abas que voltam da sessao sem abrir (carregam so quando clica) ganham o titulo por setInitialTabTitle,
+    // que nao passa por setTabTitle: sem isto o nome dado sumia depois de reiniciar ate a aba ser aberta
+    let origInitial = gBrowser.setInitialTabTitle;
+    if (origInitial) {
+      gBrowser.setInitialTabTitle = function (tab, ...args) {
+        let r = origInitial.call(this, tab, ...args);
+        self.safe("tabRenameInitial", () => reapply(tab));
+        return r;
+      };
+    }
+    window.addEventListener("SSWindowRestored", () => {
+      for (let t of gBrowser.tabs) {
+        this.safe("tabRenameWinRestore", () => reapply(t));
+      }
+    });
     for (let t of gBrowser.tabs) {
       this.safe("tabRenameInit", () => reapply(t));
     }

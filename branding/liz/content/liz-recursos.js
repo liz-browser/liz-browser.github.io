@@ -113,7 +113,7 @@ var LizRecursos = (window.LizRecursos ||= {
     for (let r of this.LISTA) {
       let on = this.ligado(r);
       let sw = L.el("html:button", { class: "liz-rec-switch", role: "switch", "aria-checked": String(on), title: on ? "Desligar" : "Ligar" });
-      let row = L.el("html:div", { class: "liz-rec-row", on, onclick: () => {
+      let row = L.el("html:div", { class: "liz-rec-row", onclick: () => {
         Services.prefs.setBoolPref(this.pref(r), !this.ligado(r));
         L.openLibrary("recursos");
       } },
@@ -128,6 +128,7 @@ var LizRecursos = (window.LizRecursos ||= {
             this[r.acao.fn]?.();
           } }) : ""),
         sw);
+      row.toggleAttribute("on", on);
       list.append(row);
     }
   },
