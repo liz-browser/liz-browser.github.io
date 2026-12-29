@@ -93,7 +93,7 @@ Os mesmos espaços e a mesma barra lateral no celular.
 
 | Sistema | Arquivo | Como |
 |---|---|---|
-| Windows 10 e 11 (64 bits) | `liz-gecko-X.Y.Z-windows-x64-setup.exe` | Abra o instalador, ou use `winget install LizBrowser.LizBrowser`. |
+| Windows 10 e 11 (64 bits) | `liz-gecko-X.Y.Z-windows-x64-setup.exe` | Abra o instalador. |
 | Linux x86_64 | `liz-gecko-X.Y.Z-linux-x86_64.tar.xz` | `tar -xf liz-gecko-*.tar.xz && ./liz/install.sh` (instala para o seu usuário, sem sudo). |
 | Android | APK de prévia | Veja em [liz-browser.github.io](https://liz-browser.github.io/#android). |
 
