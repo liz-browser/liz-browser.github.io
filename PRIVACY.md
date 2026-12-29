@@ -46,7 +46,7 @@ These features are off by default. You turn them on in *Library › Features*. W
 
 | Channel | Who builds it | Who signs it | Who updates it |
 |---|---|---|---|
-| Installer from [GitHub Releases](https://github.com/liz-browser/liz-browser.github.io/releases) (Windows) and the Linux archive | From the public source in this repository: Windows on the maintainer's computer for now (it moves to GitHub Actions once signing is approved), Linux on GitHub Actions | Not signed yet: the application to the SignPath Foundation has been submitted and is waiting for approval (see the [code signing policy](CODE_SIGNING_POLICY.md)) | Liz itself, by checking GitHub Releases |
+| Installer from [GitHub Releases](https://github.com/liz-browser/liz-browser.github.io/releases) (Windows) and the Linux archive | From the public source in this repository: Windows on the maintainer's computer, Linux on GitHub Actions | Not signed: the application for free signing from the SignPath Foundation was not approved. Each Release lists SHA-256 checksums (see the [code signing policy](CODE_SIGNING_POLICY.md)) | Liz itself, by checking GitHub Releases |
 | [winget](https://learn.microsoft.com/windows/package-manager/) (`LizBrowser.LizBrowser`, submitted and waiting for approval) | The same installer from GitHub Releases; winget only points to it and checks its SHA-256 | Same as above | Liz itself, or `winget upgrade` |
 | Microsoft Store (submitted and waiting for approval) | A package (MSIX) built on the maintainer's computer from the same source | Microsoft signs the packages it distributes | The Microsoft Store; Liz's own update check is turned off in this version |
 
@@ -74,6 +74,6 @@ Ele só se conecta aos sites que você abre e aos serviços que você usa: o bus
 
 **Onde baixar o Liz:**
 
-- **Instalador do GitHub** (Windows) **e pacote do Linux:** feitos a partir deste código. Por enquanto o do Windows é compilado no computador do mantenedor e passa para o GitHub Actions quando a assinatura for aprovada; o do Linux já é compilado pelo GitHub Actions. Ainda não são assinados: o pedido à SignPath Foundation foi enviado e espera aprovação. O próprio Liz procura as atualizações no GitHub.
+- **Instalador do GitHub** (Windows) **e pacote do Linux:** feitos a partir deste código. O do Windows é compilado no computador do mantenedor e o do Linux pelo GitHub Actions. Não são assinados: o pedido de assinatura gratuita à SignPath Foundation não foi aprovado. Cada Release traz os SHA-256 para conferir. O próprio Liz procura as atualizações no GitHub.
 - **winget** (`LizBrowser.LizBrowser`, pedido enviado e aguardando aprovação): instala o mesmo instalador do GitHub, conferindo o SHA-256. Atualiza pelo próprio Liz ou com `winget upgrade`.
 - **Microsoft Store** (pedido enviado e aguardando aprovação): pacote MSIX feito do mesmo código, no computador do mantenedor. A Microsoft assina e a loja atualiza; nessa versão a procura de atualizações do próprio Liz fica desligada.

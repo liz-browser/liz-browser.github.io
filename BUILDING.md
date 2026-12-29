@@ -47,6 +47,6 @@ Se o build no Actions passar do limite de 6 h, defina as variáveis `LIZ_WINDOWS
 
 ## Assinatura de código (Code signing policy)
 
-O Liz pediu assinatura de código gratuita ao programa de código aberto da SignPath Foundation. Quando aprovado: *Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).* Até lá, o Windows pode mostrar o aviso do SmartScreen ao abrir o instalador (*Mais informações › Executar assim mesmo*).
+O instalador não tem assinatura de código: o pedido ao programa de código aberto da SignPath Foundation não foi aprovado. Por isso o Windows pode mostrar o aviso do SmartScreen ao abrir o instalador (*Mais informações › Executar assim mesmo*).
 
-Só o instalador do Windows compilado pelo GitHub Actions a partir deste repositório é assinado, e cada assinatura é aprovada à mão. Papéis da equipe, regras e privacidade: **[Code signing policy](CODE_SIGNING_POLICY.md)** · **[Política de privacidade](PRIVACY.md)**.
+Cada Release traz os SHA-256 para conferir o arquivo baixado. Papéis da equipe, regras e privacidade: **[Code signing policy](CODE_SIGNING_POLICY.md)** · **[Política de privacidade](PRIVACY.md)**.

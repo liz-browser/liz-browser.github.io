@@ -41,6 +41,6 @@ O ESR é o Firefox de suporte longo: recebe as correções de segurança no mesm
 ## O que ainda pede uma pessoa
 
 - Quando a Mozilla muda uma parte que o Liz altera, o `apply.py` ou os testes falham e alguém precisa ajustar o código.
-- Com a assinatura da SignPath ligada, a regra deles exige que uma pessoa aprove cada versão no site deles. O robô espera 5 horas pelo clique.
+- Hoje o instalador sai sem assinatura (a SignPath não aprovou o pedido). Se um dia houver assinatura pela SignPath, a regra deles exige que uma pessoa aprove cada versão no site deles. O robô espera 5 horas pelo clique.
 - O GitHub desliga tarefas agendadas depois de 60 dias sem atividade no repositório. Cada atualização publicada conta como atividade. Se desligar, o GitHub avisa, e religa em *Actions › Motor › Enable workflow*.
 - O Liz para Android não passa por aqui.

@@ -2,43 +2,27 @@
 
 *Política de assinatura de código do Liz Browser. Resumo em português no fim.*
 
-Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
+> **Status:** Liz Browser releases are **not** code-signed. Liz applied to the SignPath Foundation open source program for free code signing, and the application was not approved (December 2026). Because the installer is unsigned, Windows SmartScreen may warn when you open it (*More info › Run anyway*).
 
-> **Status:** the application to the SignPath Foundation open source program has been submitted. Until it is approved, Liz Browser releases are **not** code-signed. Today the Windows installer is built on the maintainer's computer from the public source in this repository, and the Linux archive is built by GitHub Actions. Once signing is approved, the Windows build moves to the `Release` workflow on GitHub-hosted runners. This page describes the process that applies once signing is active.
+## How to check a download
 
-## What is signed
+Every GitHub Release lists SHA-256 checksums (`SHA256SUMS.txt` for Windows and `SHA256SUMS-linux.txt` for Linux). Compare them with the file you downloaded, for example with `Get-FileHash liz-gecko-X.Y.Z-windows-x64-setup.exe` in PowerShell or `sha256sum` on Linux.
 
-Only the Windows installer of Liz Browser Gecko published on this repository's [Releases](https://github.com/liz-browser/liz-browser.github.io/releases) page:
+## How a release is built
 
-- `liz-gecko-X.Y.Z-windows-x64-setup.exe`
+1. The source is the public code in this repository.
+2. The build downloads the unmodified Firefox source (the version in [`FIREFOX_VERSION`](FIREFOX_VERSION)) from Mozilla's official archive, applies Liz with [`scripts/apply.py`](scripts/apply.py) and compiles it with Mozilla's own build system (`mach`).
+3. Today the Windows installer is built on the maintainer's computer and the Linux archive by the [`Release` workflow](.github/workflows/release.yml) on GitHub Actions.
+4. The files are attached to the GitHub Release together with their SHA-256 checksums.
 
-Nothing else is signed with the SignPath Foundation certificate: no third-party programs, no builds made outside this repository, and no files published anywhere else.
+Other ways to get Liz:
 
-Other ways to get Liz use their own signing:
+- **winget** (`LizBrowser.LizBrowser`, submitted and waiting for approval) downloads the same installer from GitHub Releases and checks its SHA-256.
+- **Microsoft Store** (submitted and waiting for approval): the Store package (MSIX) is built on the maintainer's computer from the same source and is signed by Microsoft when the Store distributes it. The Store version is updated by the Microsoft Store, and Liz's own update check is turned off in it.
 
-- **winget** (`LizBrowser.LizBrowser`, submitted and waiting for approval) downloads the same installer from GitHub Releases and checks its SHA-256, so it is signed (or not) exactly as described here.
-- **Microsoft Store** (submitted and waiting for approval): the Store package (MSIX) is built on the maintainer's computer from the same source and is signed by Microsoft when the Store distributes it, not with the SignPath Foundation certificate. The Store version is updated by the Microsoft Store, and Liz's own update check is turned off in it.
+## Team
 
-## How a release is built and signed
-
-1. Every signed binary is built from the public source in this repository by the [`Release` workflow](.github/workflows/release.yml), on GitHub-hosted runners only.
-2. The workflow downloads the unmodified Firefox source (the version in [`FIREFOX_VERSION`](FIREFOX_VERSION)) from Mozilla's official archive, applies Liz with [`scripts/apply.py`](scripts/apply.py) and compiles it with Mozilla's own build system (`mach`).
-3. The unsigned installer is uploaded as a GitHub Actions artifact and sent to SignPath with [`signpath/github-action-submit-signing-request`](https://github.com/signpath/github-action-submit-signing-request). SignPath checks that the artifact came from this repository and this workflow run.
-4. A project approver reviews and **manually approves every signing request** in SignPath. Nothing is signed automatically.
-5. The signed installer is attached to the GitHub Release, together with `SHA256SUMS` checksums.
-
-Installers built on a personal computer are never sent for signing.
-
-## Team roles
-
-Liz Browser is currently maintained by one person. All roles require multi-factor authentication on GitHub and on SignPath.
-
-| Role | Who | What they can do |
-|---|---|---|
-| Committers and reviewers | [Members of the liz-browser organization](https://github.com/orgs/liz-browser/people) (today: [@swincley](https://github.com/swincley)) | Change the source code directly and review every pull request from outside contributors before it is merged. |
-| Approvers | [Owners of the liz-browser organization](https://github.com/orgs/liz-browser/people?query=role%3Aowner) (today: [@swincley](https://github.com/swincley)) | Approve each signing request in SignPath. |
-
-Contributions from people outside the team are accepted only through pull requests reviewed by a reviewer.
+Liz Browser is currently maintained by one person. [Members of the liz-browser organization](https://github.com/orgs/liz-browser/people) (today: [@swincley](https://github.com/swincley)) change the source code and review every pull request from outside contributors before it is merged, with multi-factor authentication on GitHub.
 
 ## Privacy
 
@@ -50,17 +34,17 @@ The installer asks before installing and shows where it installs. Liz can be rem
 
 ## Reporting a problem
 
-If you believe a signed Liz binary is malicious, was not built from this repository, or violates this policy, open an [issue](https://github.com/liz-browser/liz-browser.github.io/issues) or contact the SignPath Foundation at <https://signpath.org>.
+If you believe a Liz download was not built from this repository or does not match the published checksums, open an [issue](https://github.com/liz-browser/liz-browser.github.io/issues).
 
 ---
 
 ## Resumo em português
 
-A assinatura de código do Liz é feita de graça pela [SignPath.io](https://about.signpath.io), com certificado da [SignPath Foundation](https://signpath.org). Enquanto o pedido não for aprovado, as versões saem sem assinatura. Hoje o instalador do Windows é compilado no computador do mantenedor a partir do código público deste repositório, e o pacote do Linux pelo GitHub Actions. Quando a assinatura for aprovada, o Windows passa a ser compilado pelo workflow `Release` no GitHub Actions.
+As versões do Liz **não têm assinatura de código**. O Liz pediu a assinatura gratuita do programa de código aberto da SignPath Foundation, e o pedido não foi aprovado (dezembro de 2026). Por isso o Windows pode mostrar o aviso do SmartScreen ao abrir o instalador (*Mais informações › Executar assim mesmo*).
 
-- **O que é assinado:** só o instalador do Windows (`liz-gecko-X.Y.Z-windows-x64-setup.exe`) publicado nas Releases deste repositório.
-- **Outros canais (pedidos enviados e aguardando aprovação):** o winget baixa o mesmo instalador das Releases e confere o SHA-256. Já o pacote da Microsoft Store, compilado no computador do mantenedor, é assinado pela própria Microsoft, não pela SignPath, e é a loja que o atualiza.
-- **Como:** o instalador é compilado pelo GitHub Actions a partir deste código, enviado à SignPath, e cada assinatura é aprovada à mão por um aprovador. Instaladores compilados num PC nunca são assinados.
-- **Papéis:** membros da organização liz-browser mexem no código e revisam pull requests; os donos da organização aprovam as assinaturas. Hoje os dois papéis são do [@swincley](https://github.com/swincley), com autenticação em dois fatores.
+- **Como conferir:** cada Release tem os SHA-256 (`SHA256SUMS.txt` e `SHA256SUMS-linux.txt`). Compare com o arquivo baixado, por exemplo com `Get-FileHash` no PowerShell ou `sha256sum` no Linux.
+- **Como é feito:** a partir do código público deste repositório e do código original do Firefox baixado da Mozilla. Hoje o instalador do Windows é compilado no computador do mantenedor e o pacote do Linux pelo GitHub Actions.
+- **Outros canais (pedidos enviados e aguardando aprovação):** o winget baixa o mesmo instalador das Releases e confere o SHA-256. O pacote da Microsoft Store é assinado pela própria Microsoft, e é a loja que o atualiza.
+- **Equipe:** membros da organização liz-browser mexem no código e revisam pull requests. Hoje é só o [@swincley](https://github.com/swincley), com autenticação em dois fatores.
 - **Privacidade:** o Liz não coleta nem vende dados pessoais e vem sem telemetria. Veja a [política de privacidade](PRIVACY.md), com cada conexão que ele faz e como desligar.
 - **Desinstalar:** *Configurações do Windows › Aplicativos › Liz Browser Gecko › Desinstalar*.
