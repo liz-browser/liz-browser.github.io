@@ -347,10 +347,10 @@ var LizTemas = (() => {
     const rnd = seeded(7);
     const hue = ["#49ff2e", "#22e9ff", "#ff35d8", "#3a49ff", "#b9ff4a", "#8a5cff"];
     const R = [];
-    const run = (x0, x1, n) => {
+    const run = (x0, x1, n, rnd, ys = () => Math.floor(rnd() * 220) * 4) => {
       for (let i = 0; i < n; i++) {
-        const y = Math.floor(rnd() * 220) * 4;
-        if ((y < 84 && (x0 < 100 || x1 > 1000)) || (x0 < 100 && y > 800 && y < 840)) continue;
+        const y = ys();
+        if (y >= 0 && y < H && ((y < 84 && (x0 < 100 || x1 > 1000)) || (x0 < 100 && y > 800 && y < 840))) continue;
         const k = x0 < 100 ? -1 : 1, w = 10 + Math.pow(rnd(), 2.2) * 190;
         const bx = k < 0 ? -10 + rnd() * (x1 - x0) * rnd() : x1 - rnd() * (x1 - x0) * rnd() - w * 0.5;
         const c = hue[Math.floor(rnd() * 6)], h = rnd() > 0.75 ? 7 : 3, o = 0.45 + rnd() * 0.55;
@@ -359,38 +359,57 @@ var LizTemas = (() => {
         if (rnd() > 0.6) R.push({ ...d, x: bx + w * 0.3, y: y + h, w: w * 0.5, h: 2, c: "#fff", o: 0.7, white: true });
       }
     };
-    run(-PADX, 330, 260);
-    run(820, W + PADX, 260);
+    run(-PADX, 330, 260, rnd);
+    run(820, W + PADX, 260, rnd);
+    // janela mais alta que o desenho (ex.: metade da tela): as faixas e a grade tambem enchem o espaco acima e abaixo do palco.
+    // O canvas so cresce quando precisa, e as faixas extras ficam fora do desenho original (que nao muda).
+    const r2 = seeded(13), up = () => -4 - Math.floor(r2() * 300) * 4, down = () => H + Math.floor(r2() * 300) * 4;
+    run(-PADX, 330, 330, r2, up); run(820, W + PADX, 330, r2, up);
+    run(-PADX, 330, 330, r2, down); run(820, W + PADX, 330, r2, down);
+    let PADY = 0;
+    const box = stage.parentNode;
+    const fitY = () => {
+      const r = box.getBoundingClientRect(), k = Math.min(r.width / W, r.height / H);
+      const need = k > 0 ? Math.min(1200, Math.ceil(Math.max(0, (r.height / k - H) / 2) / 40) * 40) : 0;
+      if (need === PADY) return;
+      PADY = need;
+      cv.height = H + 2 * PADY;
+      cv.style.top = -PADY + "px";
+      cv.style.height = H + 2 * PADY + "px";
+    };
     const ink = L ? "rgba(17,17,17,.3)" : "rgba(255,255,255,.3)";
     let raf = 0, timer = 0, t0 = 0, stopped = false;
     const draw = now => {
       if (stopped || !cv.isConnected) return;
       timer = win.setTimeout(() => (raf = win.requestAnimationFrame(draw)), 80);
       t0 ||= now;
+      fitY();
       const p = ((now - t0) / 8000) % 1, A = p * 2 * Math.PI;
       const B = [0.16, 0.47, 0.83].some(q => p >= q && p < q + 0.055), step = Math.floor(p * 40 + 1e-6) % 20;
       x.setTransform(1, 0, 0, 1, 0, 0);
-      x.clearRect(0, 0, cv.width, H);
-      x.setTransform(1, 0, 0, 1, PADX, 0);
+      x.clearRect(0, 0, cv.width, cv.height);
+      x.setTransform(1, 0, 0, 1, PADX, PADY);
       x.strokeStyle = ink;
       x.lineWidth = 0.8;
       x.beginPath();
+      const g = PADY ? 3 : 1;
       for (let i = -14; i <= 14; i++) {
         x.moveTo(572, 441);
-        x.lineTo(572 + i * 130, 1010);
+        x.lineTo(572 + i * 130 * g, 441 + 569 * g);
         x.moveTo(572, 441);
-        x.lineTo(572 + i * 130, -130);
+        x.lineTo(572 + i * 130 * g, 441 - 571 * g);
       }
       for (let i = -7; i <= 7; i++) {
         x.moveTo(572, 441);
-        x.lineTo(-200, 441 + i * 120);
+        x.lineTo(572 - 772 * g, 441 + i * 120 * g);
         x.moveTo(572, 441);
-        x.lineTo(1345, 441 + i * 120);
+        x.lineTo(572 + 773 * g, 441 + i * 120 * g);
       }
       const z = Math.pow(1.42, p);
-      for (let k = 0.05 * z; k < 1.5; k *= 1.42) x.rect(572 - 600 * k, 441 - 450 * k, 1200 * k, 900 * k);
+      for (let k = 0.05 * z; k < (PADY ? 4 : 1.5); k *= 1.42) x.rect(572 - 600 * k, 441 - 450 * k, 1200 * k, 900 * k);
       x.stroke();
       for (const o of R) {
+        if (o.y < -PADY || o.y >= H + PADY) continue;
         const s = o.v[step];
         if (!B && ((p * o.n + o.f) % 1) >= 0.8) continue;
         x.globalAlpha = o.o;
