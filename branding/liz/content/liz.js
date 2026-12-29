@@ -1767,6 +1767,7 @@ var LizBrowser = {
     ["spaces", "Espaços", "chrome://browser/skin/window.svg"],
     ["history", "Histórico", "chrome://browser/skin/history.svg"],
     ["recursos", "Recursos", "chrome://global/skin/icons/settings.svg"],
+    ["atalhos", "Atalhos", "chrome://global/skin/icons/help.svg"],
   ],
   // 1.2.5: rodape como no Zen: so a Biblioteca (esquerda) e o "+" (direita); o resto foi para dentro da Biblioteca
   libraryButton() {
@@ -2051,6 +2052,68 @@ var LizBrowser = {
     }
   },
 
+  // 1.5: tela de atalhos do Liz (Biblioteca > Atalhos, ou Ctrl+Shift+/ de qualquer lugar)
+  SHORTCUTS: [
+    ["Abas e páginas", [
+      ["Ctrl+T", "Paleta de comandos (abrir site, pesquisar, ações)"],
+      ["Ctrl+W", "Fechar a aba"],
+      ["Ctrl+Shift+T", "Reabrir a aba fechada"],
+      ["Ctrl+Shift+C", "Copiar o endereço da página"],
+      ["Ctrl+Shift+Alt+C", "Copiar o endereço como Markdown"],
+      ["Alt + clique num link", "Espiar o link num cartão, sem sair da página"],
+      ["Digite o site + Tab", "Pesquisar direto no site (YouTube, GitHub, Twitch...)"],
+      ["Ctrl+Alt+N", "Abrir a página numa janelinha que fica por cima"],
+    ]],
+    ["Espaços e barra lateral", [
+      ["Alt+1 … Alt+9", "Ir para o espaço 1 a 9"],
+      ["Ctrl+Alt+E / Ctrl+Alt+Q", "Próximo espaço / espaço anterior"],
+      ["Ctrl+Alt+← / →", "Trocar de espaço"],
+      ["Ctrl + roda do mouse na barra", "Trocar de espaço"],
+      ["Ctrl+Alt+C", "Modo compacto (esconde e mostra a barra lateral)"],
+      ["Arrastar uma aba para a página", "Dividir a tela (até 4 sites)"],
+    ]],
+    ["Firefox", [
+      ["Ctrl+L", "Ir para a barra de endereço"],
+      ["Ctrl+F", "Procurar na página"],
+      ["Ctrl+D", "Adicionar aos favoritos"],
+      ["Ctrl+H", "Histórico"],
+      ["Ctrl+J", "Downloads"],
+      ["Ctrl+Shift+P", "Nova janela privada"],
+      ["Ctrl + roda do mouse", "Aumentar e diminuir o zoom"],
+      ["Ctrl+0", "Voltar o zoom normal"],
+      ["F11", "Tela cheia"],
+    ]],
+  ],
+  lib_atalhos(body) {
+    body.append(this.el("html:div", { class: "liz-lib-head" }, this.el("html:div", { class: "liz-lib-h", text: "Atalhos do Liz" })));
+    for (let [group, rows] of this.SHORTCUTS) {
+      body.append(this.el("html:div", { class: "liz-sc-group", text: group }));
+      let list = this.el("html:div", { class: "liz-sc-list" });
+      for (let [keys, what] of rows) {
+        list.append(this.el("html:div", { class: "liz-sc-row" },
+          this.el("html:span", { class: "liz-sc-what", text: what }),
+          this.el("html:span", { class: "liz-sc-keys" }, ...keys.split(/( \+ | \/ |\+(?=\S)| … )/).filter(Boolean).map(p => /^( \+ | \/ |\+| … )$/.test(p) ? this.el("html:span", { class: "liz-sc-plus", text: p.trim() }) : this.el("html:kbd", { text: p })))));
+      }
+      body.append(list);
+    }
+  },
+  // 1.5: janelinha rapida: a pagina numa janela pequena, sem barras, que fica por cima das outras
+  openMiniWindow(url) {
+    url ||= gBrowser.selectedBrowser.currentURI?.spec;
+    if (!url || !/^(https?|file|about:reader)/.test(url)) {
+      return;
+    }
+    let s = Cc["@mozilla.org/supports-string;1"].createInstance(Ci.nsISupportsString);
+    s.data = url;
+    let args = Cc["@mozilla.org/array;1"].createInstance(Ci.nsIMutableArray);
+    args.appendElement(s);
+    let W = 460, H = 720;
+    let left = screen.availLeft + screen.availWidth - W - 24, top = screen.availTop + screen.availHeight - H - 24;
+    let win = Services.ww.openWindow(window, AppConstants.BROWSER_CHROME_URL, "_blank",
+      `chrome,dialog=no,popup,alwaysontop,resizable,width=${W},height=${H},left=${left},top=${top}` + (PrivateBrowsingUtils.isWindowPrivate(window) ? ",private" : ""), args);
+    win?.addEventListener("load", () => win.document.documentElement.setAttribute("liz-mini", ""), { once: true });
+    return win;
+  },
   lib_recursos(body) {
     LizRecursos.secao(this, body);
   },
@@ -3134,12 +3197,20 @@ Object.assign(LizBrowser, {
     } else {
       menu.append(item);
     }
+    // 1.5: "Abrir na janelinha" (fica por cima das outras janelas)
+    let mini = this.el("menuitem", { id: "liz-ctx-mini", label: "Abrir link na janelinha" });
+    mini.addEventListener("command", () => window.gContextMenu?.linkURL && this.openMiniWindow(window.gContextMenu.linkURL));
+    (document.getElementById("context-openlinkinusercontext-menu") || document.getElementById("context-openlinkprivate"))?.after(mini);
+    if (!mini.parentNode) {
+      menu.append(mini);
+    }
     menu.addEventListener("popupshowing", e => {
       if (e.target !== menu) {
         return;
       }
       let ctx = window.gContextMenu;
       let uri = gBrowser.selectedBrowser.currentURI;
+      mini.hidden = !ctx?.onLink || !/^https?:/.test(ctx.linkURL || "");
       item.hidden = !ctx || ctx.onTextInput || ctx.onLink || ctx.onImage || ctx.isTextSelected ||
         !(uri?.schemeIs("https") || uri?.schemeIs("http"));
     });
@@ -3737,6 +3808,12 @@ Object.assign(LizBrowser, {
     if (e.ctrlKey && e.shiftKey && e.altKey && k === "KeyC") {
       return run(() => this.copyUrl(true));
     }
+    if (e.ctrlKey && e.shiftKey && !e.altKey && (k === "Slash" || k === "IntlRo")) {
+      return run(() => this.openLibrary("atalhos"));
+    }
+    if (e.ctrlKey && e.altKey && !e.shiftKey && k === "KeyN") {
+      return run(() => this.openMiniWindow());
+    }
     if (e.ctrlKey && e.altKey && !e.shiftKey) {
       if (k === "KeyC") {
         return run(() => this.toggleCompact());
@@ -4101,6 +4178,8 @@ Object.assign(LizBrowser, {
   ACTIONS: [
     ["Modo compacto (mostrar/ocultar barra lateral)", w => w.LizBrowser.toggleCompact()],
     ["Dividir tela", w => w.LizBrowser.splitWithNext()],
+    ["Abrir na janelinha (Ctrl+Alt+N)", w => w.LizBrowser.openMiniWindow()],
+    ["Atalhos do Liz (Ctrl+Shift+/)", w => w.LizBrowser.openLibrary("atalhos")],
     ["Copiar endereço (Ctrl+Shift+C)", w => w.LizBrowser.copyUrl(false)],
     ["Copiar endereço como Markdown", w => w.LizBrowser.copyUrl(true)],
     ["Renomear esta aba", w => w.LizBrowser.startTabRename(w.gBrowser.selectedTab)],
