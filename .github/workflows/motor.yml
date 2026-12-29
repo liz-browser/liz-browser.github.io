@@ -1,0 +1,474 @@
+# Robo do motor: mantem o Liz no Firefox mais novo, sozinho.
+#
+# Duas vezes por dia ele olha se a Mozilla lancou um Firefox novo. Se lancou:
+#   1. pega o codigo da ultima versao PUBLICADA do Liz (nunca o que ainda esta em obras no main) e troca o motor;
+#   2. compila o Windows e o Linux aqui no GitHub;
+#   3. testa os dois pacotes prontos, inclusive atualizando por cima de um Liz usado (scripts/motor/testar.py);
+#   4. so se TUDO passar: publica a Release, atualiza o site e o main, e avisa o winget;
+#   5. se algo falhar: nada sai, a versao atual continua no ar, e ele abre uma issue avisando.
+#
+# Ligar: Settings > Secrets and variables > Actions > Variables > LIZ_MOTOR = ligado. Desligar: qualquer outro valor.
+# Ensaio (compila e testa sem publicar): Actions > Motor > Run workflow. Guia: scripts/motor/LEIA-ME.md
+name: Motor
+
+on:
+  schedule:
+    # minutos quebrados: na hora cheia o GitHub atrasa ou pula tarefas agendadas
+    - cron: "23 5,17 * * *"
+  workflow_dispatch:
+    inputs:
+      ensaio:
+        description: "Ensaio: compila e testa, sem publicar"
+        type: boolean
+        default: true
+      firefox:
+        description: "Versão do Firefox (vazio = a mais nova)"
+        required: false
+        default: ""
+      forcar:
+        description: "Compilar mesmo que o Liz já use esta versão"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+# um de cada vez; o proximo espera o atual acabar
+concurrency:
+  group: motor
+  cancel-in-progress: false
+
+env:
+  LIZ_UPDATE_REPO: ${{ github.repository }}
+  # os mesmos 41 idiomas do release.yml e do scripts/gerar-instalador.sh
+  LIZ_LOCALES: "ar bg bs ca cs cy da de el en-GB es-ES et fa fi fr ga-IE he hu id is it ja ko lt nb-NO nl nn-NO pl pt-BR pt-PT ro ru sk sv-SE th tr uk vi zh-CN zh-TW"
+
+jobs:
+  procurar:
+    if: github.event_name == 'workflow_dispatch' || vars.LIZ_MOTOR == 'ligado'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write # so para o ramo motor/vX
+      issues: read
+    outputs:
+      novo: ${{ steps.p.outputs.novo }}
+      firefox: ${{ steps.p.outputs.firefox }}
+      antes: ${{ steps.p.outputs.antes }}
+      l10n: ${{ steps.p.outputs.l10n }}
+      base: ${{ steps.p.outputs.base }}
+      versao: ${{ steps.p.outputs.versao }}
+      commit: ${{ steps.c.outputs.commit }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: p
+        name: Procurar um Firefox novo
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FIREFOX: ${{ inputs.firefox }}
+          FORCAR: ${{ inputs.forcar && '--forcar' || '' }}
+          CANAL: ${{ vars.LIZ_MOTOR_CANAL || 'normal' }}
+          ESPERA: ${{ vars.LIZ_MOTOR_ESPERA_DIAS || '2' }}
+        run: python3 scripts/motor/motor.py procurar --versao "$FIREFOX" --canal "$CANAL" --espera-dias "$ESPERA" $FORCAR
+      - id: c
+        if: steps.p.outputs.novo == 'true'
+        name: Trocar o motor na última versão publicada
+        env:
+          FF: ${{ steps.p.outputs.firefox }}
+          ANTES: ${{ steps.p.outputs.antes }}
+          L10N: ${{ steps.p.outputs.l10n }}
+          BASE: ${{ steps.p.outputs.base }}
+          VER: ${{ steps.p.outputs.versao }}
+        run: |
+          git worktree add --detach "$RUNNER_TEMP/liz" "refs/tags/$BASE"
+          python3 scripts/motor/motor.py aplicar --raiz "$RUNNER_TEMP/liz" --firefox "$FF" --antes "$ANTES" --l10n "$L10N" --base "$BASE" --versao "$VER"
+          cd "$RUNNER_TEMP/liz"
+          git config user.name "Liz (robô do motor)"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -qam "$VER: motor Firefox $FF"
+          COMMIT=$(git rev-parse HEAD)
+          cd "$GITHUB_WORKSPACE"
+          git push --force origin "$COMMIT:refs/heads/motor/v$VER"
+          echo "commit=$COMMIT" >> "$GITHUB_OUTPUT"
+
+  linux:
+    needs: procurar
+    if: needs.procurar.outputs.novo == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    env:
+      VER: ${{ needs.procurar.outputs.versao }}
+      B: ${{ github.workspace }}/../b
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.procurar.outputs.commit }}
+      - name: Liberar espaço em disco
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost "$AGENT_TOOLSDIRECTORY" || true
+          sudo docker image prune --all --force || true
+          df -h /
+      - name: Baixar o código do Firefox e as traduções
+        run: python3 scripts/fetch-source.py --dest "$B" --git-init --locales "$LIZ_LOCALES"
+      - name: Aplicar o Liz
+        run: python3 scripts/apply.py --src "$B/firefox" --platform linux --l10n-base "$B/l10n"
+      - name: Preparar ferramentas
+        working-directory: ${{ env.B }}/firefox
+        run: ./mach --no-interactive bootstrap --application-choice browser
+      - name: Compilar
+        working-directory: ${{ env.B }}/firefox
+        run: ./mach build
+      - name: Empacotar (todos os idiomas)
+        working-directory: ${{ env.B }}/firefox
+        run: |
+          ./mach package
+          ./mach package-multi-locale --locales $LIZ_LOCALES
+          PKG=$(ls -t obj-liz/dist/liz-*.en-US.linux-x86_64.tar.* | head -n 1)
+          sh "$GITHUB_WORKSPACE/scripts/package-linux.sh" "$PKG" "$GITHUB_WORKSPACE/liz-gecko-$VER-linux-x86_64.tar.xz"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: motor-linux
+          path: liz-gecko-*-linux-x86_64.tar.xz
+          if-no-files-found: error
+          retention-days: 10
+
+  windows:
+    needs: procurar
+    if: needs.procurar.outputs.novo == 'true'
+    runs-on: windows-2022
+    timeout-minutes: 355
+    env:
+      VER: ${{ needs.procurar.outputs.versao }}
+      MOZILLABUILD: C:\mozilla-build\
+    outputs:
+      artifact-id: ${{ steps.pacote.outputs.artifact-id }}
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Fim de linha como no repositório
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.procurar.outputs.commit }}
+      - uses: actions/checkout@v7
+        with:
+          path: robo
+      - name: Instalar o MozillaBuild
+        run: |
+          Get-PSDrive -PSProvider FileSystem | Format-Table Name, Used, Free
+          Invoke-WebRequest https://ftp.mozilla.org/pub/mozilla/libraries/win32/MozillaBuildSetup-Latest.exe -OutFile $env:RUNNER_TEMP\mb.exe
+          $s = Get-AuthenticodeSignature $env:RUNNER_TEMP\mb.exe
+          Write-Host "assinatura do MozillaBuild: $($s.Status) $($s.SignerCertificate.Subject)"
+          Start-Process $env:RUNNER_TEMP\mb.exe -ArgumentList '/S' -Wait
+          if (-not (Test-Path C:\mozilla-build\start-shell.bat)) { throw 'MozillaBuild nao instalou' }
+          Get-Content C:\mozilla-build\VERSION
+      - name: Atalho para rodar no MozillaBuild
+        # o mesmo jeito que o mach.ps1 da Mozilla usa para chamar o MozillaBuild sem ninguem na tela
+        run: |
+          @'
+          param([string]$Etapa)
+          $liz = $env:GITHUB_WORKSPACE -replace '\\', '/'
+          & C:\mozilla-build\start-shell.bat -no-start -defterm -c "bash $liz/robo/scripts/motor/compilar-windows.sh $Etapa $liz C:/b"
+          exit $LASTEXITCODE
+          '@ | Set-Content "$env:RUNNER_TEMP\mb.ps1"
+      - name: Baixar o Firefox, aplicar o Liz e preparar as ferramentas
+        run: '& "$env:RUNNER_TEMP\mb.ps1" preparar'
+      - name: Compilar
+        run: '& "$env:RUNNER_TEMP\mb.ps1" compilar'
+      - name: Marca do Liz nos dados do instalador
+        # igual ao release.yml: o instalador do Firefox e um 7-Zip SFX cujos dados dizem "Firefox" e "Mozilla"
+        run: |
+          $rc = "$env:RUNNER_TEMP\rcedit-x64.exe"
+          Invoke-WebRequest https://github.com/electron/rcedit/releases/download/v2.0.0/rcedit-x64.exe -OutFile $rc
+          if ((Get-FileHash $rc -Algorithm SHA256).Hash -ne '3E7801DB1A5EDBEC91B49A24A094AAD776CB4515488EA5A4CA2289C400EADE2A') { throw 'rcedit com hash inesperado' }
+          $stubs = Get-ChildItem C:\b\firefox\other-licenses\7zstub\firefox\7zSD*.sfx
+          if (-not $stubs) { throw 'stub 7zSD*.sfx nao encontrado' }
+          foreach ($f in $stubs) {
+            & $rc $f.FullName --set-version-string ProductName "Liz Browser Gecko" `
+              --set-version-string FileDescription "Liz Browser Gecko Setup" `
+              --set-version-string CompanyName "Liz Browser" `
+              --set-version-string LegalCopyright "Liz Browser contributors, MPL-2.0" `
+              --set-version-string InternalName "liz-gecko-setup" `
+              --set-version-string OriginalFilename "liz-gecko-setup.exe" `
+              --set-file-version "$env:VER" --set-product-version "$env:VER"
+            if ($LASTEXITCODE -ne 0) { throw "rcedit falhou em $($f.Name)" }
+          }
+      - name: Gerar o instalador (todos os idiomas)
+        run: '& "$env:RUNNER_TEMP\mb.ps1" instalador'
+      - uses: actions/upload-artifact@v7
+        id: pacote
+        with:
+          name: motor-windows-sem-assinatura
+          path: liz-gecko-*-windows-x64-setup.exe
+          if-no-files-found: error
+          retention-days: 10
+
+  testar-linux:
+    needs: [procurar, linux]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: motor-linux
+          path: novo
+      - name: Baixar a versão publicada hoje
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE: ${{ needs.procurar.outputs.base }}
+        run: gh release download "$BASE" --pattern '*-linux-x86_64.tar.xz' --dir anterior
+      - name: Bibliotecas de tela
+        run: sudo apt-get update -q && sudo apt-get install -yq xvfb libgtk-3-0t64 libasound2t64 libdbus-glib-1-2 libx11-xcb1 libpci3
+      - name: Testar o pacote pronto
+        env:
+          VER: ${{ needs.procurar.outputs.versao }}
+          FF: ${{ needs.procurar.outputs.firefox }}
+        run: |
+          testar() { xvfb-run -a -s "-screen 0 1366x768x24" python3 scripts/motor/testar.py --novo novo/*.tar.xz --anterior anterior/*.tar.xz --versao "$VER" --firefox "$FF" --saida "$1"; }
+          # uma segunda chance, por causa de tropeco de rede; quebrado de verdade falha nas duas
+          testar relatorio-linux || { rm -rf relatorio-linux; echo "::warning::segunda tentativa dos testes"; testar relatorio-linux; }
+      - if: always()
+        run: cat relatorio-linux/resumo.md >> "$GITHUB_STEP_SUMMARY" || true
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: relatorio-linux
+          path: relatorio-linux
+          retention-days: 30
+
+  testar-windows:
+    needs: [procurar, windows]
+    # maquina limpa, sem nada do que foi usado para compilar
+    runs-on: windows-2025
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: motor-windows-sem-assinatura
+          path: novo
+      - name: Baixar a versão publicada hoje
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE: ${{ needs.procurar.outputs.base }}
+        run: gh release download "$env:BASE" --pattern '*-windows-x64-setup.exe' --dir anterior
+      - name: Testar o instalador pronto
+        env:
+          VER: ${{ needs.procurar.outputs.versao }}
+          FF: ${{ needs.procurar.outputs.firefox }}
+        run: |
+          $n = (Get-ChildItem novo\*.exe)[0].FullName; $a = (Get-ChildItem anterior\*.exe)[0].FullName
+          foreach ($vez in 1, 2) {
+            Get-Process liz -ErrorAction SilentlyContinue | Stop-Process -Force
+            Remove-Item -Recurse -Force relatorio-windows -ErrorAction SilentlyContinue
+            python scripts\motor\testar.py --novo $n --anterior $a --versao $env:VER --firefox $env:FF --saida relatorio-windows
+            if ($LASTEXITCODE -eq 0) { exit 0 }
+            Write-Host "::warning::testes falharam na tentativa $vez"
+          }
+          exit 1
+      - if: always()
+        run: if (Test-Path relatorio-windows\resumo.md) { Get-Content -Encoding utf8 relatorio-windows\resumo.md | Add-Content -Encoding utf8 $env:GITHUB_STEP_SUMMARY }
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: relatorio-windows
+          path: relatorio-windows
+          retention-days: 30
+
+  # So existe quando a SignPath aprovar o Liz (mesmas variaveis do release.yml). A regra deles pede que uma
+  # PESSOA aprove cada assinatura: o robo espera ate 5 h pelo clique. Sem o clique, nada sai e ele avisa.
+  assinar:
+    needs: [procurar, windows, testar-linux, testar-windows]
+    if: vars.SIGNPATH_ORGANIZATION_ID != '' && (github.event_name == 'schedule' || !inputs.ensaio)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - name: Pedir a assinatura e esperar a aprovação
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'liz-browser' }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY_SLUG || 'release-signing' }}
+          artifact-configuration-slug: ${{ vars.SIGNPATH_ARTIFACT_CONFIGURATION_SLUG || 'initial' }}
+          github-artifact-id: ${{ needs.windows.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 18000
+          output-artifact-directory: assinado
+          parameters: |
+            version: ${{ toJSON(needs.procurar.outputs.versao) }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: motor-windows
+          path: assinado/liz-gecko-*-windows-x64-setup.exe
+          if-no-files-found: error
+          retention-days: 10
+
+  publicar:
+    needs: [procurar, linux, windows, testar-linux, testar-windows, assinar]
+    if: >-
+      !cancelled() && (github.event_name == 'schedule' || !inputs.ensaio) &&
+      needs.testar-linux.result == 'success' && needs.testar-windows.result == 'success' &&
+      (needs.assinar.result == 'success' || needs.assinar.result == 'skipped')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    outputs:
+      publicada: ${{ steps.pub.outputs.publicada }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      VER: ${{ needs.procurar.outputs.versao }}
+      FF: ${{ needs.procurar.outputs.firefox }}
+      BASE: ${{ needs.procurar.outputs.base }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.procurar.outputs.commit }}
+          fetch-depth: 0
+      - uses: actions/download-artifact@v8
+        with:
+          name: motor-linux
+          path: out
+      - uses: actions/download-artifact@v8
+        with:
+          name: ${{ needs.assinar.result == 'success' && 'motor-windows' || 'motor-windows-sem-assinatura' }}
+          path: out
+      - name: Preparar
+        run: |
+          # se alguem publicou uma versao com novidades enquanto isto compilava, esta ficou velha
+          AGORA=$(gh api "repos/$GH_REPO/releases/latest" --jq .tag_name)
+          if [ "$AGORA" != "$BASE" ]; then echo "::error::a ultima versao virou $AGORA durante a compilacao; o robo tenta de novo em cima dela"; exit 1; fi
+          test "$(ls out | wc -l)" = 2
+          test -s "out/liz-gecko-$VER-windows-x64-setup.exe" && test -s "out/liz-gecko-$VER-linux-x86_64.tar.xz"
+          awk -v v="## $VER" '$0==v{f=1;next} /^## /{f=0} f' CHANGELOG.md > notes.md
+          test -s notes.md
+          printf '\n---\nVersão feita, testada e publicada pelo robô do motor.\n\n[Code signing policy](https://github.com/%s/blob/main/CODE_SIGNING_POLICY.md) · [Privacidade](https://github.com/%s/blob/main/PRIVACY.md)\n\n<!-- motor:%s -->\n' "$GH_REPO" "$GH_REPO" "$FF" >> notes.md
+          (cd out && sha256sum liz-gecko-* > SHA256SUMS.txt && cat SHA256SUMS.txt)
+      - name: Enviar como rascunho e conferir os arquivos
+        run: |
+          # sobra de uma tentativa que parou no meio (rascunho nunca foi visto por ninguem)
+          if [ "$(gh release view "v$VER" --json isDraft --jq .isDraft 2>/dev/null)" = true ]; then gh release delete "v$VER" --yes; fi
+          git push --force origin "HEAD:refs/tags/v$VER"
+          gh release create "v$VER" --verify-tag --draft --title "Liz Browser Gecko $VER" --notes-file notes.md out/*
+          mkdir volta && gh release download "v$VER" --dir volta && (cd volta && sha256sum -c SHA256SUMS.txt)
+      - id: pub
+        name: Publicar
+        run: |
+          gh release edit "v$VER" --draft=false --latest
+          echo "publicada=true" >> "$GITHUB_OUTPUT"
+          for i in 1 2 3 4 5 6; do
+            [ "$(gh api "repos/$GH_REPO/releases/latest" --jq .tag_name)" = "v$VER" ] && exit 0
+            sleep 10
+          done
+          echo "::error::a Release saiu, mas nao aparece como a mais nova"; exit 1
+      - name: Apagar o ramo de trabalho
+        run: git push origin --delete "motor/v$VER" || true
+
+  site:
+    needs: [procurar, publicar]
+    if: needs.publicar.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      pages: write
+      actions: write # chamar o winget.yml
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      VER: ${{ needs.procurar.outputs.versao }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - name: Anotar no main e no site
+        env:
+          FF: ${{ needs.procurar.outputs.firefox }}
+          ANTES: ${{ needs.procurar.outputs.antes }}
+          L10N: ${{ needs.procurar.outputs.l10n }}
+          BASE: ${{ needs.procurar.outputs.base }}
+          RAMO: ${{ github.event.repository.default_branch }}
+        run: |
+          git config user.name "Liz (robô do motor)"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # se alguem enviar algo ao main no meio, refaz em cima do mais novo
+          for i in 1 2 3 4 5; do
+            git fetch -q origin "$RAMO" && git reset -q --hard "origin/$RAMO"
+            python3 scripts/motor/motor.py registrar --firefox "$FF" --antes "$ANTES" --l10n "$L10N" --base "$BASE" --versao "$VER"
+            git diff --quiet && exit 0
+            git commit -qam "Motor Firefox $FF na $VER (site e notas)"
+            git push origin "HEAD:$RAMO" && exit 0
+            sleep $((i * 5))
+          done
+          exit 1
+      - name: Atualizar o site
+        run: |
+          # envio feito pelo robo nao dispara o GitHub Pages sozinho: precisa pedir
+          gh api -X POST "repos/$GH_REPO/pages/builds"
+          URL=$(gh api "repos/$GH_REPO/pages" --jq .html_url)
+          for i in $(seq 1 40); do
+            curl -fsSL "${URL%/}/patchnotes.html?motor=$i" | grep -q "id=\"cur\">$VER<" && { echo "site no ar com a $VER"; exit 0; }
+            sleep 15
+          done
+          echo "::error::o site nao mostrou a $VER em 10 minutos"; exit 1
+      - name: Avisar o winget
+        if: always()
+        continue-on-error: true
+        run: gh workflow run winget.yml -f tag="v$VER"
+
+  avisar:
+    needs: [procurar, linux, windows, testar-linux, testar-windows, assinar, publicar, site]
+    # no ensaio quem apertou o botao ja esta olhando
+    if: always() && github.event_name == 'schedule' && (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          pattern: relatorio-*
+          path: relatorios
+      - name: Abrir o aviso
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NEEDS: ${{ toJSON(needs) }}
+          FF: ${{ needs.procurar.outputs.firefox }}
+          VER: ${{ needs.procurar.outputs.versao }}
+          PUBLICADA: ${{ needs.publicar.outputs.publicada == 'true' && '--publicada' || '' }}
+          DONO: ${{ vars.LIZ_MOTOR_AVISAR || 'swincley' }}
+        run: |
+          ETAPAS=$(jq -r '[to_entries[] | select(.value.result == "failure" or .value.result == "cancelled") | .key] | join(", ")' <<< "$NEEDS")
+          python3 scripts/motor/motor.py avisar --firefox "$FF" --versao "$VER" --etapas "$ETAPAS" --relatorios relatorios --dono "$DONO" $PUBLICADA
+
+  # deu certo depois de ter falhado: fecha o aviso antigo
+  fechar-aviso:
+    needs: [procurar, publicar, site]
+    if: needs.site.result == 'success'
+    runs-on: ubuntu-24.04
+    permissions:
+      issues: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          VER: ${{ needs.procurar.outputs.versao }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/issues?state=open&per_page=100" --jq '.[] | select((.body // "") | contains("<!-- motor:")) | .number' | while read -r n; do
+            gh api "repos/$GITHUB_REPOSITORY/issues/$n/comments" -f body="Resolvido: o Liz $VER saiu." > /dev/null
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/$n" -f state=closed > /dev/null
+          done

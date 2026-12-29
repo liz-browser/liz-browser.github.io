@@ -783,7 +783,9 @@ var LizBrowser = {
     let seen = Services.prefs.getStringPref("liz.updates.version", "");
     // acabou de atualizar (ja tinha outra versao): abre as novidades, como no Zen.
     // Numa instalacao nova quem aparece e a introducao.
-    let updated = !!seen && seen !== this.VERSION;
+    // 1.4.9.1 depois de 1.4.9 e so motor novo (robo do motor): nao abre a pagina de novidades
+    let semMotor = v => v.split(".").slice(0, 3).join(".");
+    let updated = !!seen && semMotor(seen) !== semMotor(this.VERSION);
     Services.prefs.setStringPref("liz.updates.version", this.VERSION);
     // a aba de novidades e achada pelo endereco salvo na sessao; copias repetidas sao fechadas
     let isNotes = t => !t.closing && (t.getAttribute("liz-notes") || this.tabUrl(t).startsWith(this.NOTES_URL));

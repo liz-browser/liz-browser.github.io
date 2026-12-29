@@ -25,7 +25,7 @@ jobs:
           cp LizSync.sys.mjs "$RUNNER_TEMP/LizSync.mjs" && node --check "$RUNNER_TEMP/LizSync.mjs"
       - name: Sintaxe dos scripts Python e shell
         run: |
-          python3 -m py_compile scripts/apply.py scripts/fetch-source.py
+          python3 -m py_compile scripts/apply.py scripts/fetch-source.py scripts/motor/motor.py scripts/motor/testar.py
           sh -n scripts/package-linux.sh packaging/linux/install.sh
       - name: Versao no liz.js
         run: |

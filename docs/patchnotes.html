@@ -413,7 +413,7 @@ O texto de cada seção vira a descrição da Release no GitHub.
   }
   return out;
  };
- const cmp = (a, b) => { const x = a.split(".").map(Number), y = b.split(".").map(Number); for (let i = 0; i < 3; i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d; } return 0; };
+ const cmp = (a, b) => { const x = a.split(".").map(Number), y = b.split(".").map(Number); for (let i = 0; i < 4; i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d; } return 0; };
  // Instaladores já publicados nas Releases (atualizar a cada versão nova). Se a API do GitHub responder, ela manda.
  const KNOWN = {"1.5.0": {win: 1, lin: 1}, "1.4.8": {win: 1, lin: 1}, "1.4.7": {win: 1}};
  const asset = (v, k) => gh + "/releases/download/v" + v + "/liz-gecko-" + v + (k === "win" ? "-windows-x64-setup.exe" : "-linux-x86_64.tar.xz");
@@ -469,7 +469,7 @@ O texto de cada seção vira a descrição da Release no GitHub.
   const ok = u => u && /^https:\/\/github\.com\//.test(u) ? u : "";
   for (const j of list) {
    const v = String(j.tag_name || "").replace(/^v/, "");
-   if (!/^[0-9.]+$/.test(v) || j.draft) continue;
+   if (!/^[0-9.]+$/.test(v) || j.draft || j.prerelease) continue;
    const pick = re => (j.assets || []).find(a => re.test(a.name));
    const w = pick(/windows.*setup\.exe$/i), l = pick(/linux.*\.tar\.xz$/i);
    rels[v] = {date: j.published_at, url: ok(j.html_url), win: ok(w && w.browser_download_url), lin: ok(l && l.browser_download_url)};
