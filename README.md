@@ -107,11 +107,14 @@ The same spaces and sidebar on your phone.
 
 | System | File | How |
 |---|---|---|
-| Windows 10 and 11 (64-bit) | `liz-gecko-X.Y.Z-windows-x64-setup.exe` | Run the installer. |
+| Windows 10 and 11 (64-bit) | [Microsoft Store](https://apps.microsoft.com/detail/9MXZLC02Z0SC) | Click *Get* in the Store. Updates come from the Store. |
+| Windows 10 and 11 (64-bit) | `liz-gecko-X.Y.Z-windows-x64-setup.exe` | Run the installer, or `winget install LizBrowser.LizBrowser`. Liz updates itself. |
 | Linux x86_64 | `liz-gecko-X.Y.Z-linux-x86_64.tar.xz` | `tar -xf liz-gecko-*.tar.xz && ./liz/install.sh` (installs for your user, no sudo). |
 | Android | Preview APK | See [liz-browser.github.io](https://liz-browser.github.io/#android). |
 
 Windows and Linux files are on the [latest release](https://github.com/liz-browser/liz-browser.github.io/releases/latest).
+
+**Store or installer?** Both are the same Liz, built from this source. The [Microsoft Store](https://apps.microsoft.com/detail/9MXZLC02Z0SC) version is signed by Microsoft and updated by the Store. The installer (also what winget installs) is updated by Liz itself and is not code-signed yet, so Windows may show a SmartScreen warning. Install only one of them.
 
 <details>
 <summary><b>Keyboard shortcuts</b></summary>
