@@ -387,6 +387,18 @@ def main():
         '        "APPX_DISPLAYNAME": brandFullName,\n        "APPX_DESCRIPTION": brandFullName,\n',
         '        "APPX_DISPLAYNAME": "Liz Browser",  # liz\n        "APPX_DESCRIPTION": "Liz Browser",\n',
     )
+    # O Liz embute os idiomas no proprio pacote (package-multi-locale), sem langpacks: o msix.py so
+    # declarava en-US no AppxManifest. Declara tambem os idiomas da lista multilocale.txt do pacote.
+    edit_once(
+        os.path.join(src, "python", "mozbuild", "mozbuild", "repackaging", "msix.py"),
+        "# liz: idiomas do pacote",
+        '    locales = set(["en-US"])\n',
+        '    locales = set(["en-US"])\n'
+        "    # liz: idiomas do pacote\n"
+        '    for _, f in unpack_finder.find("**/multilocale.txt"):\n'
+        '        for loc in f.open().read().decode("utf-8").replace(",", " ").split():\n'
+        "            locales.add(loc.strip().lower() if loc.strip() != \"en-US\" else \"en-US\")\n",
+    )
 
     # 1.4.4: o pacote leva a pasta distribution/ (uBlock Origin ja instalado); o Firefox so empacota
     # essa pasta nos builds da Mozilla
