@@ -17,7 +17,7 @@ Nothing else is signed with the SignPath Foundation certificate: no third-party 
 Other ways to get Liz use their own signing:
 
 - **winget** (`LizBrowser.LizBrowser`) downloads the same installer from GitHub Releases and checks its SHA-256, so it is signed (or not) exactly as described here.
-- **Microsoft Store**: the Store package (MSIX) is built from the same source and is signed by Microsoft when the Store distributes it, not with the SignPath Foundation certificate. The Store version is updated by the Microsoft Store, and Liz's own update check is turned off in it.
+- **Microsoft Store**: the Store package (MSIX) is built on the maintainer's computer from the same source and is signed by Microsoft when the Store distributes it, not with the SignPath Foundation certificate. The Store version is updated by the Microsoft Store, and Liz's own update check is turned off in it.
 
 ## How a release is built and signed
 
@@ -59,7 +59,7 @@ If you believe a signed Liz binary is malicious, was not built from this reposit
 A assinatura de código do Liz é feita de graça pela [SignPath.io](https://about.signpath.io), com certificado da [SignPath Foundation](https://signpath.org). Enquanto o pedido não for aprovado, as versões saem sem assinatura. Hoje o instalador do Windows é compilado no computador do mantenedor a partir do código público deste repositório, e o pacote do Linux pelo GitHub Actions. Quando a assinatura for aprovada, o Windows passa a ser compilado pelo workflow `Release` no GitHub Actions.
 
 - **O que é assinado:** só o instalador do Windows (`liz-gecko-X.Y.Z-windows-x64-setup.exe`) publicado nas Releases deste repositório.
-- **Outros canais:** o winget baixa o mesmo instalador das Releases e confere o SHA-256. Já o pacote da Microsoft Store é assinado pela própria Microsoft, não pela SignPath, e é a loja que o atualiza.
+- **Outros canais:** o winget baixa o mesmo instalador das Releases e confere o SHA-256. Já o pacote da Microsoft Store, compilado no computador do mantenedor, é assinado pela própria Microsoft, não pela SignPath, e é a loja que o atualiza.
 - **Como:** o instalador é compilado pelo GitHub Actions a partir deste código, enviado à SignPath, e cada assinatura é aprovada à mão por um aprovador. Instaladores compilados num PC nunca são assinados.
 - **Papéis:** membros da organização liz-browser mexem no código e revisam pull requests; os donos da organização aprovam as assinaturas. Hoje os dois papéis são do [@swincley](https://github.com/swincley), com autenticação em dois fatores.
 - **Privacidade:** o Liz não coleta nem vende dados pessoais e vem sem telemetria. Veja a [política de privacidade](PRIVACY.md), com cada conexão que ele faz e como desligar.
