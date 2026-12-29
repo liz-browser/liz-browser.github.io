@@ -4963,7 +4963,7 @@ Object.assign(LizBrowser, {
 // Igual a do Liz original: boas-vindas com o cubo girando como um cubo magico, depois tema,
 // cor, posicao das abas e icone. Aparece uma vez numa instalacao nova; depois fica no menu do cubo.
 Object.assign(LizBrowser, {
-  INTRO_STEPS: 5,
+  INTRO_STEPS: 6,
 
   maybeIntro() {
     if (PrivateBrowsingUtils.isWindowPrivate(window) || Services.prefs.getBoolPref("liz.onboarded", false)) {
@@ -5055,6 +5055,64 @@ Object.assign(LizBrowser, {
     }
   },
 
+  // 1.5: trazer favoritos e historico de outro navegador do PC na introducao (senhas nao). Usa o importador do Firefox.
+  MIGRATOR_NAMES: { chrome: "Chrome", "chromium-edge": "Microsoft Edge", brave: "Brave", opera: "Opera", "opera-gx": "Opera GX", vivaldi: "Vivaldi", firefox: "Firefox", chromium: "Chromium", "chrome-beta": "Chrome Beta", "chrome-dev": "Chrome Dev", canary: "Chrome Canary", "chromium-edge-beta": "Microsoft Edge Beta", "chromium-360se": "360 Secure Browser" },
+  async introFindBrowsers() {
+    if (this._introBrowsers) {
+      return this._introBrowsers;
+    }
+    let { MigrationUtils } = ChromeUtils.importESModule("moz-src:///browser/components/migration/MigrationUtils.sys.mjs");
+    let found = [];
+    for (let key of MigrationUtils.availableMigratorKeys) {
+      if (!this.MIGRATOR_NAMES[key]) {
+        continue;
+      }
+      let m = await MigrationUtils.getMigrator(key).catch(() => null);
+      if (m) {
+        found.push({ key, name: this.MIGRATOR_NAMES[key], m });
+      }
+    }
+    return (this._introBrowsers = found);
+  },
+  introImportStep(h1, sub) {
+    let list = this.el("html:div", { class: "choices liz-imp" }, this.el("html:p", { class: "sub", text: "Procurando navegadores neste PC…" }));
+    this._introImport ||= {};
+    this.introFindBrowsers().then(found => {
+      if (!found.length) {
+        list.replaceChildren(this.el("html:p", { class: "sub", text: "Nenhum outro navegador foi encontrado. Pode continuar." }));
+        return;
+      }
+      list.replaceChildren(...found.map(b => {
+        let st = this._introImport[b.key];
+        let info = this.el("html:span", { text: st === "ok" ? "Favoritos e histórico copiados." : st === "run" ? "Copiando…" : st === "err" ? "Não deu para copiar. Feche o navegador e tente de novo." : "Copiar favoritos e histórico" });
+        return this.el("html:button", { class: "liz-ch", sel: st === "ok" ? "true" : undefined, disabled: st === "run" ? "true" : undefined, onclick: async () => {
+          if (this._introImport[b.key] === "run") {
+            return;
+          }
+          this._introImport[b.key] = "run";
+          this.renderIntro();
+          try {
+            let { MigrationUtils } = ChromeUtils.importESModule("moz-src:///browser/components/migration/MigrationUtils.sys.mjs");
+            let T = MigrationUtils.resourceTypes;
+            let profiles = (await b.m.getSourceProfiles()) || [null];
+            let profile = profiles[0] || null;
+            let can = await b.m.getMigrateData(profile);
+            let items = can & (T.BOOKMARKS | T.HISTORY);
+            if (!items) {
+              throw new Error("nada para copiar");
+            }
+            await b.m.migrate(items, false, profile);
+            this._introImport[b.key] = "ok";
+          } catch (e) {
+            console.error("Liz: importar de " + b.key, e);
+            this._introImport[b.key] = "err";
+          }
+          this.renderIntro();
+        } }, this.el("html:b", { text: b.name }), info);
+      }));
+    });
+    return [h1("Trazer seus favoritos"), sub("Copie os favoritos e o histórico de outro navegador deste PC. As senhas não são copiadas. Se não quiser, é só continuar."), list];
+  },
   introMock(theme, horiz) {
     return this.el("html:div", { class: "liz-mock", theme, horiz: horiz ? "true" : undefined },
       this.el("html:div", { class: "sb" }, this.el("html:i", { class: "a" }), this.el("html:i"), this.el("html:i"), this.el("html:i")),
@@ -5078,6 +5136,7 @@ Object.assign(LizBrowser, {
     let steps = [
       () => [this.el("html:div", { class: "hero" }, this.introLogo(), h1("Bem-vindo ao Liz Browser"),
         sub("Vamos deixar o navegador do seu jeito. Leva menos de um minuto, e dá para mudar tudo depois no menu do cubo."))],
+      () => this.introImportStep(h1, sub),
       () => {
         let cur = this.introTheme();
         return [h1("Claro ou escuro?"), sub("Os sites que têm versão clara e escura seguem a sua escolha."),
