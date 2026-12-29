@@ -9,9 +9,17 @@ F="$B/firefox"
 case "$ETAPA" in
   preparar)
     cd "$LIZ"
-    python3 scripts/fetch-source.py --dest "$(cygpath -m "$B")" --git-init --locales "$LIZ_LOCALES"
+    # o fetch-source.py vem do robo (main), nao da versao publicada: o do main descompacta com o
+    # tarfile do Python no Windows (o tar.exe do Windows trava). A versao do Firefox e a das traducoes
+    # continuam sendo as da versao publicada (com o motor novo ja trocado pelo job procurar).
+    ROBO="$(cd "$(dirname "$0")/../.." && pwd)"
+    echo "[$(date -u +%H:%M:%S)] baixar e descompactar o Firefox $(tr -d '[:space:]' < FIREFOX_VERSION)"
+    python3 "$ROBO/scripts/fetch-source.py" --dest "$(cygpath -m "$B")" --git-init --locales "$LIZ_LOCALES" \
+      --version "$(tr -d '[:space:]' < FIREFOX_VERSION)" --l10n-rev "$(tr -d '[:space:]' < L10N_REVISION)"
+    echo "[$(date -u +%H:%M:%S)] aplicar o Liz"
     python3 scripts/apply.py --src "$(cygpath -m "$F")" --platform windows --l10n-base "$(cygpath -m "$B/l10n")"
     cd "$F"
+    echo "[$(date -u +%H:%M:%S)] preparar as ferramentas (mach bootstrap)"
     ./mach --no-interactive bootstrap --application-choice browser
     ;;
   compilar)

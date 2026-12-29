@@ -175,6 +175,8 @@ jobs:
           exit $LASTEXITCODE
           '@ | Set-Content "$env:RUNNER_TEMP\mb.ps1"
       - name: Baixar o Firefox, aplicar o Liz e preparar as ferramentas
+        # no Linux isto leva ~6 min; sem limite, um travamento so apareceria depois de 6 h
+        timeout-minutes: 90
         run: '& "$env:RUNNER_TEMP\mb.ps1" preparar'
       - name: Compilar
         run: '& "$env:RUNNER_TEMP\mb.ps1" compilar'
