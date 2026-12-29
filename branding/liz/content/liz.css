@@ -3041,7 +3041,7 @@ tab.tabbrowser-tab[liz-folder-empty] { display: none !important; }
 }/* 1.5: tela dividida com 3 ou 4 sites em grade (2 sites continua o lado a lado do Firefox) */
 #tabbrowser-tabpanels[splitview][liz-split] { display: grid !important; gap: 6px; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
 #tabbrowser-tabpanels[splitview][liz-split] > :not(.split-view-panel-active) { display: none !important; }
-#tabbrowser-tabpanels[splitview][liz-split] > .split-view-panel-active { width: auto !important; min-width: 0 !important; min-height: 0 !important; flex: none !important; }
+#tabbrowser-tabpanels[splitview][liz-split] > .split-view-panel-active { width: auto !important; max-width: none !important; min-width: 0 !important; min-height: 0 !important; max-height: none !important; flex: none !important; margin: 0 !important; justify-self: stretch; align-self: stretch; }
 #tabbrowser-tabpanels[splitview][liz-split] > .split-view-panel-active[column="0"] { grid-area: 1 / 1; }
 #tabbrowser-tabpanels[splitview][liz-split] > .split-view-panel-active[column="1"] { grid-area: 1 / 2; }
 #tabbrowser-tabpanels[splitview][liz-split] > .split-view-panel-active[column="2"] { grid-area: 2 / 2; }

@@ -1,0 +1,28 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/* Recurso "Onde foi que eu vi isso?": resultados na Biblioteca */
+.liz-lib-row.liz-ov-row { align-items: flex-start; position: relative; }
+.liz-ov-row .liz-lib-favicon { margin-top: 1px; }
+.liz-ov-row .liz-lib-title { font-weight: 600; }
+/* os botoes ficam por cima do canto da linha, sem roubar largura do texto */
+.liz-ov-row .liz-lib-iconbtn { opacity: 0; position: absolute; top: 5px; inset-inline-end: 6px; background: light-dark(#ebe5f5, #2a2433); }
+.liz-ov-row .liz-lib-iconbtn:first-of-type { inset-inline-end: 38px; }
+.liz-ov-row:hover .liz-lib-iconbtn, .liz-ov-row .liz-lib-iconbtn:focus-visible { opacity: 1; }
+.liz-ov-row .liz-lib-iconbtn > img { width: 16px; height: 16px; -moz-context-properties: fill; fill: currentColor; }
+.liz-ov-trecho { margin-top: 4px; line-height: 1.4; opacity: 0.85; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.liz-ov-list mark { padding: 0 1px; border-radius: 3px; color: inherit; font-weight: 600; background: color-mix(in srgb, var(--liz-space-color, #a855f7) 32%, transparent); }
+.liz-ov-pe { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 6px 2px; font-size: 0.92em; }
+.liz-ov-pe > span { opacity: 0.6; }
+.liz-ov-link { appearance: none; border: 0; background: transparent; color: inherit; font: inherit; opacity: 0.75; text-decoration: underline; cursor: pointer; padding: 2px 4px; }
+.liz-ov-link:hover { opacity: 1; }
+.liz-ov-link[certeza] { opacity: 1; color: light-dark(#b91c1c, #fca5a5); font-weight: 600; }
+/* mais uma secao no menu da Biblioteca: em tela baixa o menu encolhe e rola em vez de vazar */
+#liz-library { grid-template-rows: minmax(0, 1fr); }
+#liz-library .liz-lib-nav { min-height: 0; }
+#liz-library .liz-lib-sections { min-height: 0; overflow-y: auto; scrollbar-width: none; justify-content: safe center; }
+@media (max-height: 820px) {
+  #liz-library .liz-lib-tab { padding: 9px 4px; gap: 4px; }
+  #liz-library .liz-lib-sections { gap: 2px; }
+}

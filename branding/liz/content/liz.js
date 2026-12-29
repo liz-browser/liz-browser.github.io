@@ -3298,7 +3298,11 @@ Object.assign(LizBrowser, {
   startUnloaded() {
     let mark = t => this.safe("seen", () => SessionStore.setCustomTabValue(t, "liz-seen", "1"));
     let sel = gBrowser.selectedTab;
-    let firstWindow = !LizBrowser._startUnloadedDone && Date.now() - Services.startup.getStartupInfo().process < 120000;
+    // so a primeira janela do Liz: uma janela nova (ex.: aba levada para outra janela, que chega com a marca da
+    // sessao) nao pode ganhar uma "Nova aba" na frente nem descarregar a aba que estava tocando
+    let others = [...Services.wm.getEnumerator("navigator:browser")].some(w => w !== window && !w.closed);
+    let adopting = window.arguments?.[0] && XULElement.isInstance?.(window.arguments[0]);
+    let firstWindow = !others && !adopting && !LizBrowser._startUnloadedDone && Date.now() - Services.startup.getStartupInfo().process < 120000;
     Services.wm.getEnumerator("navigator:browser").forEach?.(w => w.LizBrowser && (w.LizBrowser._startUnloadedDone = true));
     LizBrowser._startUnloadedDone = true;
     let fromSession = this.safe("seenGet", () => SessionStore.getCustomTabValue(sel, "liz-seen")) === "1";

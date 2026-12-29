@@ -1,0 +1,69 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/* Recurso "Volume por aba": botao na aba e painel */
+.liz-vol {
+  flex: none;
+  margin-inline: 1px 5px;
+  padding: 1px 6px;
+  border: 0;
+  border-radius: 9px;
+  font: 600 10.5px system-ui, sans-serif;
+  color: inherit;
+  background: color-mix(in srgb, currentColor 14%, transparent);
+  cursor: pointer;
+}
+.liz-vol:hover { background: color-mix(in srgb, currentColor 26%, transparent); }
+.tabbrowser-tab[liz-volume] .liz-vol { background: var(--liz-space-color, #a855f7); color: oklch(from var(--liz-space-color, #a855f7) clamp(0, (0.7 - l) * 999, 1) 0 0); } /* letra preta ou branca, conforme a cor do tema */
+/* Essenciais e barra recolhida so tem o icone: o botao fica no canto de baixo */
+.tabbrowser-tab[pinned] .liz-vol,
+#tabbrowser-tabs[orient="vertical"]:not([expanded]) .liz-vol {
+  position: absolute;
+  inset-block-end: 1px;
+  inset-inline-end: 1px;
+  margin: 0;
+  padding: 0 4px;
+  font-size: 9px;
+}
+.tabbrowser-tab[pinned]:not([liz-volume], :hover) .liz-vol,
+#tabbrowser-tabs[orient="vertical"]:not([expanded]) .tabbrowser-tab:not([liz-volume], :hover) .liz-vol { display: none; }
+
+#liz-vol-popup { --panel-padding: 0; }
+.liz-vol-painel { width: 280px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+.liz-vol-topo { display: flex; align-items: center; justify-content: space-between; min-height: 24px; }
+.liz-vol-lista { display: flex; flex-direction: column; gap: 12px; max-height: 360px; overflow-y: auto; }
+.liz-vol-vazio { opacity: 0.7; }
+.liz-vol-nome { display: flex; align-items: center; gap: 7px; min-width: 0; cursor: pointer; }
+.liz-vol-nome:hover span { text-decoration: underline; }
+.liz-vol-nome > img { width: 16px; height: 16px; flex: none; -moz-context-properties: fill; fill: currentColor; }
+.liz-vol-nome > span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.liz-vol-barra { display: flex; align-items: center; gap: 8px; }
+.liz-vol-barra > input {
+  appearance: none;
+  flex: 1;
+  min-width: 0;
+  height: 20px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.liz-vol-barra > input::-moz-range-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--liz-space-color, #a855f7) var(--v), color-mix(in srgb, currentColor 22%, transparent) var(--v)); }
+.liz-vol-barra > input::-moz-range-thumb { width: 14px; height: 14px; border: 2px solid var(--panel-background, #fff); border-radius: 50%; background: var(--liz-space-color, #a855f7); }
+.liz-vol-barra > input:focus-visible { outline: 2px solid var(--liz-space-color, #a855f7); border-radius: 6px; }
+.liz-vol-linha[mudo] input { opacity: 0.4; }
+.liz-vol-num { width: 36px; text-align: end; font-variant-numeric: tabular-nums; }
+.liz-vol-mudo, .liz-vol-normal, .liz-vol-recarregar {
+  appearance: none;
+  border: 0;
+  border-radius: 7px;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.liz-vol-mudo { width: 28px; height: 28px; padding: 0; display: grid; place-items: center; flex: none; }
+.liz-vol-mudo > img { width: 16px; height: 16px; -moz-context-properties: fill; fill: currentColor; }
+.liz-vol-normal { padding: 3px 9px; }
+.liz-vol-recarregar { padding: 5px 9px; margin-top: 4px; width: 100%; }
+:is(.liz-vol-mudo, .liz-vol-normal, .liz-vol-recarregar):hover { background: color-mix(in srgb, currentColor 20%, transparent); }
