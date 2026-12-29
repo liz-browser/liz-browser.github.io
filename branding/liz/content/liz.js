@@ -3862,7 +3862,7 @@ Object.assign(LizBrowser, {
     }, 150));
     document.documentElement.append(wrap);
     let cur = gBrowser.selectedBrowser.currentURI?.spec || "";
-    input.value = mode === "edit" && !/^about:(blank|newtab|home)$/.test(cur) ? cur : "";
+    input.value = mode === "edit" && !/^(about:(blank|newtab|home)|chrome:\/\/browser\/content\/blanktab\.html)$/.test(cur) ? cur : "";
     input.focus();
     input.select();
     this.renderPalette();
@@ -4890,7 +4890,9 @@ Object.assign(LizBrowser, {
 // Ele so existe nesses casos: quando uma pagina abre, quando se troca de aba ou quando a janela fica escondida,
 // a animacao e parada (cancelAnimationFrame) e o canvas sai da pagina. Nao fica nada rodando escondido.
 Object.assign(LizBrowser, {
-  EMPTY_URLS: ["about:blank", "about:newtab", "about:home", "about:privatebrowsing"],
+  // blanktab.html: o que o Firefox carrega no lugar de about:home/about:newtab com a pagina inicial desligada.
+  // A aba de inicio de um perfil novo (e as restauradas dela) ficava com esse endereco e nunca mostrava o logo animado.
+  EMPTY_URLS: ["about:blank", "about:newtab", "about:home", "about:privatebrowsing", "chrome://browser/content/blanktab.html"],
 
   initEmptyCube() {
     let check = () => this.updateEmptyCube();
