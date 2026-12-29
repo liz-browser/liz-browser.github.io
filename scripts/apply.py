@@ -379,6 +379,15 @@ def main():
         "    except Exception:  # liz: tambem repositorio sem commits\n",
     )
 
+    # Versao da Microsoft Store: o nome do pacote tem que ser igual ao reservado na loja ("Liz Browser"),
+    # e nao o brandFullName ("Liz Browser Gecko")
+    edit_once(
+        os.path.join(src, "python", "mozbuild", "mozbuild", "repackaging", "msix.py"),
+        '"APPX_DISPLAYNAME": "Liz Browser",  # liz',
+        '        "APPX_DISPLAYNAME": brandFullName,\n        "APPX_DESCRIPTION": brandFullName,\n',
+        '        "APPX_DISPLAYNAME": "Liz Browser",  # liz\n        "APPX_DESCRIPTION": "Liz Browser",\n',
+    )
+
     # 1.4.4: o pacote leva a pasta distribution/ (uBlock Origin ja instalado); o Firefox so empacota
     # essa pasta nos builds da Mozilla
     edit_once(

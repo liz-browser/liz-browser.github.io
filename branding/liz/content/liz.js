@@ -4900,6 +4900,9 @@ Object.assign(LizBrowser, {
     if (BrowserWindowTracker.getOrderedWindows({ private: false }).length > 1) {
       return;
     }
+    if (this.isStorePackage()) {
+      return;
+    }
     setTimeout(() => this.checkUpdate(false), 10000);
     this._updTimer = setInterval(() => this.checkUpdate(false), 30 * 60 * 1000);
     window.addEventListener("unload", () => clearInterval(this._updTimer), { once: true });
@@ -4944,7 +4947,21 @@ Object.assign(LizBrowser, {
       return null;
     }
   },
+  // versao da Microsoft Store (MSIX): quem atualiza e a propria loja
+  isStorePackage() {
+    try {
+      return AppConstants.platform == "win" && Services.sysinfo.getProperty("hasWinPackageId");
+    } catch (e) {
+      return false;
+    }
+  },
   async checkUpdate(manual) {
+    if (this.isStorePackage()) {
+      if (manual) {
+        this.toast("Esta versão do Liz é atualizada pela Microsoft Store.");
+      }
+      return;
+    }
     if (!manual && !Services.prefs.getBoolPref("liz.update.auto", true)) {
       return;
     }
