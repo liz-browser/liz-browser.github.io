@@ -727,7 +727,16 @@ tab-group[liz-other-space] {
   overflow: hidden !important;
   opacity: 0;
 }
-:root[liz-urlbar-sidebar] #vertical-tabs > #nav-bar #urlbar[focused] #liz-site-panel-button,
+/* o botao do painel do site (onde ficam as extensoes) aparece sempre, ate na aba vazia e nas paginas do Liz;
+   o Firefox esconde os botoes da barra quando nao ha endereco de site */
+.urlbar-input-container[pageproxystate="invalid"] > #page-action-buttons > #liz-site-panel-button,
+#identity-box.chromeUI ~ #page-action-buttons > #liz-site-panel-button {
+  display: flex !important;
+}
+#urlbar[usertyping] > .urlbar-input-container > #page-action-buttons:has(> #liz-site-panel-button) {
+  display: none !important;
+}
+:root[liz-urlbar-sidebar] #vertical-tabs > #nav-bar #urlbar[focused]:not(:has(> .urlbar-input-container[pageproxystate="invalid"])) #liz-site-panel-button,
 :root[liz-urlbar-sidebar] #vertical-tabs > #nav-bar #urlbar[focused] #liz-copy-url {
   display: none;
 }
@@ -765,6 +774,10 @@ tab-group[liz-other-space] {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 6px;
+}
+/* a linha de cima tem 5 botoes (favoritar, leitura, pincel, captura, compartilhar): todos numa linha so */
+.liz-sp-row {
+  grid-template-columns: repeat(5, 1fr);
 }
 .liz-sp-quick {
   appearance: none;

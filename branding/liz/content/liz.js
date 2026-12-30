@@ -2389,7 +2389,10 @@ var LizBrowser = {
     let qa = (icon, title, fn) => this.el("html:button", { class: "liz-sp-quick", title, onclick: e => { close(); fn(e); } },
       this.el("html:img", { src: icon }));
     let body = this.el("html:div", { class: "liz-sp" });
-    body.append(this.el("html:div", { class: "liz-sp-row" },
+    // na aba vazia e nas paginas do Liz o painel mostra so as extensoes; o resto so serve para um site
+    let uri = gBrowser.selectedBrowser.currentURI;
+    let isSite = !!uri && (uri.schemeIs("http") || uri.schemeIs("https") || uri.schemeIs("file"));
+    if (isSite) body.append(this.el("html:div", { class: "liz-sp-row" },
       qa("chrome://browser/skin/bookmark-hollow.svg", "Adicionar aos favoritos", () => PlacesCommandHook.bookmarkPage()),
       qa("chrome://browser/skin/reader-mode.svg", "Modo leitura", () => document.getElementById("reader-mode-button")?.click() || document.getElementById("View:ReaderView")?.doCommand()),
       // como os Boosts do Zen: pincel que abre "Mudar a cara dos sites" (liga o recurso se estiver desligado)
@@ -2425,6 +2428,11 @@ var LizBrowser = {
     }
     grid.append(qa("chrome://global/skin/icons/plus.svg", "Adicionar extensões", () => openTrustedLinkIn("https://addons.mozilla.org/pt-BR/firefox/", "tab")));
     body.append(grid);
+    panel.replaceChildren(body);
+    if (!isSite) {
+      panel.openPopup(anchor, "bottomright topright", 0, 4, false, false, event);
+      return;
+    }
     // configuracoes do site
     body.append(this.el("html:div", { class: "liz-sp-title", text: "Configurações" }));
     let tpOff = false;
