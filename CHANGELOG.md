@@ -2,6 +2,10 @@
 
 O texto de cada seção vira a descrição da Release no GitHub.
 
+## 1.5.4
+- Corrigido: com a lista vazia, abrir uma nova aba deixava duas Nova aba na lista e a conta escolhida voltava sozinha ao fechar.
+- Corrigido: a janela de pesquisa volta a abrir ao criar uma nova aba; segurar o + não abre mais o menu de contas.
+
 ## 1.5.3
 - Corrigido: trocar de conta numa aba vazia criava uma segunda Nova aba, e fechar a aba voltava para a conta anterior.
 - Corrigido: o nome da conta aparecia duas vezes e cortava o texto da barra de endereço.
