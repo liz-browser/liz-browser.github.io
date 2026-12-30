@@ -351,17 +351,20 @@ var LizBrowser = {
     // a aba ativa precisa estar no espaco novo antes de esconder as outras
     let sel = gBrowser.selectedTab;
     if (!sel.pinned && this.spaceOf(sel) !== id && focus) {
-      let last = mine.filter(t => !t.group?.collapsed).sort((a, b) => (b.lastAccessed || 0) - (a.lastAccessed || 0))[0];
+      // a ultima aba usada da conta do espaco; uma aba de pasta ou fixada so se ja foi aberta (senao, a tela vazia com o cubo)
+      let byLast = (a, b) => (b.lastAccessed || 0) - (a.lastAccessed || 0);
+      let last = mine.filter(t => !t.group?.collapsed && this.isLooseForAccount(t) && this.accountOK(t)).sort(byLast)[0]
+        || mine.filter(t => !t.group?.collapsed && !this.isLooseForAccount(t) && !this.isFolderKeeper(t) && this._seenTabs?.has(t)).sort(byLast)[0];
       if (last) {
         gBrowser.selectedTab = last;
       } else {
-        let t = gBrowser.addTrustedTab(BROWSER_NEW_TAB_URL, { inBackground: false });
+        let t = gBrowser.addTrustedTab(BROWSER_NEW_TAB_URL, { inBackground: false, userContextId: this.currentAccount() });
         this.setSpace(t, id);
         mine.push(t);
       }
     }
     for (let t of tabs) {
-      if (this.spaceOf(t) === id && !this.isFolderKeeper(t)) {
+      if (this.spaceOf(t) === id && !this.isFolderKeeper(t) && this.accountOK(t)) {
         gBrowser.showTab(t);
       } else {
         gBrowser.hideTab(t, "liz-space");
@@ -369,6 +372,7 @@ var LizBrowser = {
     }
     this.refreshGroups();
     this.renderSpaceUI();
+    this.updateAccountButton?.();
   },
   refreshGroups() {
     for (let g of gBrowser.tabGroups || []) {
@@ -665,7 +669,7 @@ var LizBrowser = {
         continue;
       }
       this.setSpace(t, id);
-      if (id === this.activeSpaceId && !this.isFolderKeeper(t)) {
+      if (id === this.activeSpaceId && !this.isFolderKeeper(t) && this.accountOK(t)) {
         gBrowser.showTab(t);
       }
     }
@@ -3112,6 +3116,10 @@ var LizBrowser = {
             }
             this.switchSpace(id, { focus: false });
           }
+          (this._seenTabs ||= new WeakSet()).add(tab);
+          if (this.accountsSeparate() && this.isLooseForAccount(tab) && (tab.userContextId || 0) !== this.currentAccount()) {
+            this.setAccount(tab.userContextId || 0, { select: false });
+          }
         }
         break;
       }
@@ -3453,10 +3461,12 @@ Object.assign(LizBrowser, {
       return;
     }
     let space = sel.pinned ? this.activeSpaceId : this.spaceOf(sel);
-    let empty = gBrowser.tabs.find(t => !t.pinned && !t.group && t !== sel && this.spaceOf(t) === space &&
+    // 1.5.5: a aba nova da abertura fica na conta que estava escolhida (senao a lista voltava para a Conta principal)
+    let acc = this.accountsSeparate() ? this.currentAccount() : 0;
+    let empty = gBrowser.tabs.find(t => !t.pinned && !t.group && t !== sel && this.spaceOf(t) === space && (t.userContextId || 0) === acc &&
       [BROWSER_NEW_TAB_URL, "about:home", "about:newtab"].includes(this.tabUrl(t)));
     if (!empty) {
-      empty = gBrowser.addTrustedTab(BROWSER_NEW_TAB_URL, { inBackground: false });
+      empty = gBrowser.addTrustedTab(BROWSER_NEW_TAB_URL, { inBackground: false, userContextId: acc });
       this.setSpace(empty, space);
     }
     gBrowser.selectedTab = empty;
@@ -3869,7 +3879,7 @@ Object.assign(LizBrowser, {
           gBrowser.selectedTab = rest[0];
         } else {
           // espaco vazio: uma aba em branco que nao aparece na lista (fechar "Nova aba" nao cria outra visivel)
-          let nt = gBrowser.addTrustedTab("about:blank", { inBackground: false });
+          let nt = gBrowser.addTrustedTab("about:blank", { inBackground: false, userContextId: this.currentAccount() });
           nt.setAttribute("liz-empty", "true");
           this.setSpace(nt, space);
         }
@@ -4171,7 +4181,7 @@ Object.assign(LizBrowser, {
       if (rest[0]) {
         gBrowser.selectedTab = rest[0];
       } else {
-        let nt = gBrowser.addTrustedTab("about:blank", { inBackground: false });
+        let nt = gBrowser.addTrustedTab("about:blank", { inBackground: false, userContextId: this.currentAccount() });
         nt.setAttribute("liz-empty", "true");
         this.setSpace(nt, space);
       }
@@ -4758,8 +4768,8 @@ Object.assign(LizBrowser, {
       let cur = gBrowser.selectedTab;
       // 1.5.4: a aba de agora esta vazia (nova aba ou a tela do cubo): o site abre nela mesma, com a conta dela,
       // em vez de abrir outra aba e deixar a vazia aparecendo na lista
-      let ctx = pal?.ctx ?? (this.activeSpace?.container || 0);
-      if (where === "tab" && !alt && !cur.pinned && !cur.group && this.isEmptyTab(cur) && (pal?.ctx == null || pal.ctx === (cur.userContextId || 0))) {
+      let ctx = pal?.ctx ?? (this.accountsSeparate() ? this.currentAccount() : this.activeSpace?.container || 0);
+      if (where === "tab" && !alt && !cur.pinned && !cur.group && this.isEmptyTab(cur) && ctx === (cur.userContextId || 0)) {
         where = "current";
       }
       if (where === "tab") {
@@ -6010,12 +6020,15 @@ Object.assign(LizBrowser, {
     if (!nav || document.getElementById("liz-account-switch")) {
       return;
     }
-    let btn = this.el("html:button", { id: "liz-account-switch", title: "Conta usada neste site. Clique para abrir com outra conta" },
+    let btn = this.el("html:button", { id: "liz-account-switch", title: "Conta desta lista de abas. Cada conta tem as abas dela: clique para trocar" },
       this.el("html:span", { class: "dot" }),
       this.el("html:span", { class: "who" }),
       this.el("html:span", { class: "more", text: "Trocar conta" }));
     btn.addEventListener("click", () => this.openAccountsMenu(btn));
     nav.after(btn);
+    // mudou a barra de endereco de lugar: as abas das outras contas aparecem (em cima) ou voltam a separar (lateral)
+    new MutationObserver(() => this.safe("accountLayout", () => this.applyAccountVisibility()))
+      .observe(document.documentElement, { attributes: true, attributeFilter: ["liz-urlbar-sidebar"] });
     let update = () => this.updateAccountButton();
     gBrowser.tabContainer.addEventListener("TabSelect", update);
     // faixa da cor da conta nas abas
@@ -6057,10 +6070,87 @@ Object.assign(LizBrowser, {
     if (nav && btn.previousElementSibling !== nav) {
       nav.after(btn);
     }
-    let id = gBrowser.selectedTab?.userContextId || 0;
+    // 1.5.5: o botao mostra a conta da lista de abas (cada conta tem as abas dela)
+    let id = this.currentAccount();
     let acc = this.accountList().find(a => a.id === id) || this.accountList()[0];
     btn.querySelector(".who").textContent = acc.name;
     btn.setAttribute("color", acc.color || "liz");
+  },
+
+  // 1.5.5: cada conta tem a propria lista de abas soltas no espaco. Essenciais, abas fixadas do espaco e pastas
+  // aparecem em todas as contas (cada uma abre na conta em que foi salva). A conta escolhida fica guardada no espaco.
+  currentAccount() {
+    let s = this.activeSpace;
+    let id = s && s.acc != null ? parseInt(s.acc) || 0 : s?.container || 0;
+    if (id && !this.accountList().some(a => a.id === id)) {
+      id = 0; // a conta foi apagada
+    }
+    return id;
+  },
+  isLooseForAccount(t) {
+    return !t.pinned && !t.group && !t.hasAttribute("liz-space-pin") && !this.isFolderKeeper(t) && !t.hasAttribute("liz-glance") && !t.getAttribute("liz-notes");
+  },
+  // a lista separada por conta so vale com o botao "Trocar conta" na tela (barra de endereco na lateral);
+  // com a barra em cima nao ha onde ver a conta, entao as abas das contas ficam juntas, como antes
+  accountsSeparate() {
+    return document.documentElement.hasAttribute("liz-urlbar-sidebar");
+  },
+  accountOK(t) {
+    return !this.accountsSeparate() || !this.isLooseForAccount(t) || (t.userContextId || 0) === this.currentAccount();
+  },
+  applyAccountVisibility() {
+    let sp = this.activeSpaceId;
+    for (let t of gBrowser.tabs) {
+      if (t.closing || t.pinned || this.spaceOf(t) !== sp || this.isFolderKeeper(t)) {
+        continue;
+      }
+      if (this.accountOK(t)) {
+        if (t.hidden) {
+          gBrowser.showTab(t);
+        }
+      } else if (!t.hidden && !t.selected) {
+        gBrowser.hideTab(t, "liz-space");
+      }
+    }
+  },
+  setAccount(id, { select = true } = {}) {
+    let s = this.activeSpace;
+    if (!s) {
+      return;
+    }
+    this.setSpaceField(s.id, "acc", String(id || 0));
+    this._accSwitching = true;
+    try {
+      this.switchAccountTabs(s, id, select);
+    } finally {
+      this._accSwitching = false;
+    }
+    this.updateAccountButton();
+  },
+  switchAccountTabs(s, id, select) {
+    if (select) {
+      let sel = gBrowser.selectedTab;
+      if (!(this.isLooseForAccount(sel) && (sel.userContextId || 0) === id && this.spaceOf(sel) === s.id)) {
+        let last = gBrowser.tabs
+          .filter(t => !t.closing && this.isLooseForAccount(t) && this.spaceOf(t) === s.id && (t.userContextId || 0) === id)
+          .sort((a, b) => (b.lastAccessed || 0) - (a.lastAccessed || 0))[0];
+        if (last) {
+          gBrowser.showTab(last);
+          gBrowser.selectedTab = last;
+        } else {
+          // a conta ainda nao tem aba: a tela vazia com o cubo, ja nessa conta. Em branco (about:blank) e ja
+          // marcada como a aba da tela vazia, para nao piscar a pagina de nova aba nem uma linha "Nova aba" na lista
+          let t = gBrowser.addTrustedTab("about:blank", { inBackground: true, userContextId: id });
+          t.setAttribute("liz-empty", "true");
+          t.setAttribute("liz-lone-empty", "true");
+          this.setSpace(t, s.id);
+          gBrowser.selectedTab = t;
+        }
+      }
+    }
+    this.applyAccountVisibility();
+    this.safe("emptyCube", () => this.updateEmptyCube());
+    this.safe("loneEmpty", () => this.updateLoneEmpty());
   },
 
   openAccountInTab(id, url = null) {
@@ -6112,7 +6202,7 @@ Object.assign(LizBrowser, {
       document.getElementById("mainPopupSet").append(p);
     }
     p.replaceChildren();
-    let cur = gBrowser.selectedTab?.userContextId || 0;
+    let cur = this.currentAccount();
     let host = "";
     try {
       let st = JSON.parse(SessionStore.getTabState(gBrowser.selectedTab));
@@ -6122,10 +6212,10 @@ Object.assign(LizBrowser, {
       }
       host = /^https?:/.test(u) ? new URL(u).host.replace(/^www\./, "") : "";
     } catch (e) {}
-    let head = this.menuItem(p, host ? "Abrir " + host + " com:" : "Abrir uma aba nova com:", () => {}, { disabled: true });
+    let head = this.menuItem(p, "Cada conta tem as abas dela. Mostrar as abas de:", () => {}, { disabled: true });
     head.classList.add("liz-account-head");
     for (let a of this.accountList()) {
-      this.menuItem(p, a.name + (a.id === cur ? "  (esta aba)" : ""), () => this.openAccountInTab(a.id), {
+      this.menuItem(p, a.name + (a.id === cur ? "  (agora)" : ""), () => this.setAccount(a.id), {
         class: "liz-account-item" + (a.id === cur ? " cur" : ""), "data-identity-color": a.color || "liz",
       });
     }
@@ -6133,7 +6223,7 @@ Object.assign(LizBrowser, {
     this.menuItem(p, "Nova conta…", () => {
       let id = this.newAccount();
       if (id) {
-        this.openAccountInTab(id);
+        this.setAccount(id);
       }
     });
     let s = this.activeSpace;
@@ -6190,7 +6280,7 @@ Object.assign(LizBrowser, {
     };
     // trocar de aba para o cubo na hora; mostrar espera um pouco (um link aberto em aba nova ainda nao marcou "busy")
     gBrowser.tabContainer.addEventListener("TabSelect", () => {
-      if (this._empty && this._empty.stack !== gBrowser.selectedBrowser.parentNode) {
+      if (this._empty && this._empty.stack !== gBrowser.selectedBrowser.parentNode && !this._accSwitching) {
         this.stopEmptyCube();
       }
       later();
@@ -6239,6 +6329,12 @@ Object.assign(LizBrowser, {
     }
     if (this._empty?.stack === stack && this._empty.box.isConnected) {
       this._empty.scene?.update(this.temaInfo());
+      return;
+    }
+    // trocou de conta com a tela vazia: o cubo passa para a aba vazia da outra conta sem recomecar
+    if (this._accSwitching && this._empty?.box?.isConnected) {
+      stack.append(this._empty.box);
+      this._empty.stack = stack;
       return;
     }
     this.stopEmptyCube();
