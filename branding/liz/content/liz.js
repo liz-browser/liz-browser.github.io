@@ -20,7 +20,7 @@
 /* global gBrowser, gBrowserInit, SessionStore, Services, PrivateBrowsingUtils, openPreferences, MozXULElement */
 
 var LizBrowser = {
-  VERSION: "1.5.0",
+  VERSION: "1.5.1",
   NOTES_URL: "chrome://branding/content/liz-notes.html",
   UPDATES_FOLDER: "Liz Browser Updates",
   // [titulo, endereco, cor do icone provisorio] (o icone de verdade aparece quando a aba carrega)
