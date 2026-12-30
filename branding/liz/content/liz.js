@@ -20,7 +20,7 @@
 /* global gBrowser, gBrowserInit, SessionStore, Services, PrivateBrowsingUtils, openPreferences, MozXULElement */
 
 var LizBrowser = {
-  VERSION: "1.5.3",
+  VERSION: "1.5.4",
   NOTES_URL: "chrome://branding/content/liz-notes.html",
   UPDATES_FOLDER: "Liz Browser Updates",
   // [titulo, endereco, cor do icone provisorio] (o icone de verdade aparece quando a aba carrega)
@@ -786,7 +786,7 @@ var LizBrowser = {
     // 1.4.9.1 depois de 1.4.9 e so motor novo (robo do motor): nao abre a pagina de novidades
     let semMotor = v => v.split(".").slice(0, 3).join(".");
     // versao so de correcao, sem novidade para mostrar: atualiza em silencio (a pagina nunca abre vazia)
-    let quiet = ["1.5.3"].includes(semMotor(this.VERSION));
+    let quiet = ["1.5.3", "1.5.4"].includes(semMotor(this.VERSION));
     let updated = !!seen && !quiet && semMotor(seen) !== semMotor(this.VERSION);
     Services.prefs.setStringPref("liz.updates.version", this.VERSION);
     // a aba de novidades e achada pelo endereco salvo na sessao; copias repetidas sao fechadas
@@ -3810,7 +3810,8 @@ Object.assign(LizBrowser, {
     Services.prefs.addObserver("privacy.userContext", prefObs);
     window.addEventListener("unload", () => Services.prefs.removeObserver("privacy.userContext", prefObs), { once: true });
     window.addEventListener("command", e => {
-      let item = e.target;
+      // o item "Nova aba" tem command="Browser:NewUserContextTab": o evento chega no <command>, o item vem no sourceEvent
+      let item = e.target?.localName === "menuitem" ? e.target : e.sourceEvent?.target;
       if (item?.localName === "menuitem" && item.hasAttribute("data-usercontextid") && item.closest("#new-tab-button-popup, .new-tab-popup")
         && Services.prefs.getBoolPref("liz.palette.newTabButton", true)) {
         // conta escolhida no menu do "+ Nova aba": abre a janela de pesquisa; o site abre com essa conta
