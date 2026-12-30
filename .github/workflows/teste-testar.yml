@@ -1,0 +1,45 @@
+name: teste-testar
+on:
+  push:
+    branches: [teste-testar]
+permissions:
+  contents: read
+jobs:
+  testar-windows:
+    runs-on: windows-2025
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - name: Baixar 1.5.0 (novo) e 1.4.8 (anterior)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download v1.5.0 --pattern '*-windows-x64-setup.exe' --dir novo
+          gh release download v1.4.8 --pattern '*-windows-x64-setup.exe' --dir anterior
+      - name: Testar o instalador pronto (igual ao motor.yml)
+        env:
+          VER: "1.5.0"
+          FF: "162.0.2"
+        run: |
+          $n = (Get-ChildItem novo\*.exe)[0].FullName; $a = (Get-ChildItem anterior\*.exe)[0].FullName
+          foreach ($vez in 1, 2) {
+            Get-Process liz -ErrorAction SilentlyContinue | Stop-Process -Force
+            Remove-Item -Recurse -Force relatorio-windows -ErrorAction SilentlyContinue
+            python scripts\motor\testar.py --novo $n --anterior $a --versao $env:VER --firefox $env:FF --saida relatorio-windows
+            if ($LASTEXITCODE -eq 0) { exit 0 }
+            Write-Host "::warning::testes falharam na tentativa $vez"
+          }
+          exit 1
+      - if: always()
+        run: if (Test-Path relatorio-windows\resumo.md) { Get-Content -Encoding utf8 relatorio-windows\resumo.md }
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: relatorio-windows
+          path: relatorio-windows
+          retention-days: 3
