@@ -427,7 +427,15 @@ footer .wrap{display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap;
  .stage{height:auto;min-height:300px}
  .cube{--s:clamp(48px,15vw,78px)}
  .shadow{top:auto;bottom:4%}
+ /* celular: o cubo usa só o espaço que sobra embaixo do texto, e os 4 botões ficam em 2 colunas */
+ .pin{grid-template-rows:auto minmax(0,1fr)}
+ .stage{min-height:0;height:100%}
+ .pin .cta{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ .pin .cta .btn{justify-content:center;min-height:42px;padding:0 8px;font-size:14px;white-space:nowrap;gap:6px}
+ .pin .cta .btn svg{width:15px;height:15px}
+ .pin .cta .btn small{display:none}
 }
+@media(max-width:380px){.pin .cta .btn svg{display:none}}
 .lz{position:relative;display:block;width:24px;height:24px;flex:none}
 .lz i{position:absolute;width:6.4px;height:6.4px;border-radius:1.6px;background:var(--c)}
 </style>
@@ -705,6 +713,10 @@ cd ../b/firefox
   if (ok(a)) $$(".js-dl").forEach(x => x.href = a.browser_download_url);
   if (ok(b)) $$(".js-alt").forEach(x => x.href = b.browser_download_url);
  }).catch(() => {});
+ // celular: tamanho do cubo pelo espaço que sobra (o texto e os botões podem ocupar mais em telas pequenas)
+ { const stg = document.querySelector(".hero .stage"), cb = document.getElementById("cube");
+   const fit = () => { if (innerWidth > 820) { cb.style.removeProperty("--s"); return; } const h = stg.clientHeight; cb.style.setProperty("--s", Math.max(30, Math.min(78, innerWidth * .15, h / 4.6)) + "px"); };
+   if (stg && cb) { new ResizeObserver(fit).observe(stg); addEventListener("resize", fit); fit(); } }
  const reduce = false; // animações sempre ligadas (o Windows com "efeitos de animação" desligado ativava o modo sem movimento)
 
  // ===== Rubik's cube =====
