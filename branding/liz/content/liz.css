@@ -3108,3 +3108,8 @@ tab.tabbrowser-tab[liz-folder-empty] { display: none !important; }
 #tabbrowser-tabs[orient="vertical"] .tabbrowser-tab[liz-lone-empty]:not([pinned]) {
   display: none !important;
 }
+
+/* 1.5.3: o nome da conta aparece so no botao do Liz, logo abaixo da barra; o indicador do Firefox na barra cortava o texto */
+:root:has(#liz-account-switch:not([hidden])) #userContext-icons {
+  display: none !important;
+}
