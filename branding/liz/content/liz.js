@@ -1104,6 +1104,7 @@ var LizBrowser = {
     this.menuItem(p, "Extensões e temas", () => BrowserAddonUI.openAddonsMgr());
     // o aviso do offerAdblock promete este item aqui (antes so existia na paleta)
     this.menuItem(p, "Bloqueador de anúncios", () => this.installAdblock());
+    this.menuItem(p, "Trazer do Zen (espaços, pastas e abas)", () => this.importFromZen());
     this.sep(p);
     // como no menu "..." do Zen: o que se faz com a pagina aberta
     let cmd = id => () => document.getElementById(id)?.doCommand();
@@ -5588,8 +5589,263 @@ Object.assign(LizBrowser, {
           this.renderIntro();
         } }, this.el("html:b", { text: b.name }), info);
       }));
+    }).then(() => this.zenProfileFiles()).then(zen => {
+      // Zen deste PC: traz tambem os espacos, as pastas com as abas e os essenciais
+      if (!zen?.length) {
+        return;
+      }
+      list.querySelector(".sub")?.remove();
+      let st = this._introImport.zen;
+      let info = this.el("html:span", { text: st === "ok" ? "Espaços, pastas e abas trazidos." : st === "run" ? "Trazendo…" : "Trazer espaços, pastas com as abas e essenciais" });
+      list.append(this.el("html:button", { class: "liz-ch", sel: st === "ok" ? "true" : undefined, onclick: async () => {
+        if (this._introImport.zen === "run") {
+          return;
+        }
+        this._introImport.zen = "run";
+        this.renderIntro();
+        let r = await this.importFromZen({ quiet: true });
+        this._introImport.zen = r ? "ok" : undefined;
+        this.renderIntro();
+      } }, this.el("html:b", { text: "Zen" }), info));
     });
     return [h1("Trazer seus favoritos"), sub("Copie os favoritos e o histórico de outro navegador deste PC. As senhas não são copiadas. Se não quiser, é só continuar."), list];
+  },
+  // 1.5.2: "Trazer do Zen". Recria no Liz os espacos, as pastas com as abas, as abas fixadas e os essenciais do Zen Browser.
+  // Fontes, nesta ordem: a gaveta "spaces" que o proprio Zen grava na Conta Firefox (motor "Spaces" do Zen,
+  // zen-browser/desktop src/zen/sync, MPL 2.0) e, se ela estiver vazia, o arquivo zen-sessions.jsonlz4 do Zen deste PC.
+  // So le: nada e gravado na conta do Zen nem no perfil dele. As abas chegam descarregadas (carregam ao clicar).
+  // Trazer de novo nao duplica: cada item lembra de onde veio (valor "liz-zen" na sessao e liz.zen.map).
+  async zenProfileFiles() {
+    let base = AppConstants.platform === "win" ? PathUtils.join(Services.dirsvc.get("AppData", Ci.nsIFile).path, "zen")
+      : AppConstants.platform === "macosx" ? PathUtils.join(Services.dirsvc.get("Home", Ci.nsIFile).path, "Library", "Application Support", "zen")
+      : PathUtils.join(Services.dirsvc.get("Home", Ci.nsIFile).path, ".zen");
+    let found = [];
+    try {
+      let ini = await IOUtils.readUTF8(PathUtils.join(base, "profiles.ini"));
+      let rel = true, path = null;
+      for (let line of [...ini.split(/\r?\n/), "["]) {
+        if (line.startsWith("[")) {
+          if (path) {
+            let dir = rel ? PathUtils.join(base, ...path.split("/")) : path;
+            let file = PathUtils.join(dir, "zen-sessions.jsonlz4");
+            let st = await IOUtils.stat(file).catch(() => null);
+            if (st) {
+              found.push({ file, time: st.lastModified });
+            }
+          }
+          rel = true;
+          path = null;
+        } else if (line.startsWith("Path=")) {
+          path = line.slice(5).trim();
+        } else if (line.startsWith("IsRelative=")) {
+          rel = line.slice(11).trim() !== "0";
+        }
+      }
+    } catch (e) {}
+    return found.sort((a, b) => b.time - a.time);
+  },
+  // a gaveta do Zen na Conta Firefox (so leitura, com as chaves da propria conta)
+  async zenReadAccount() {
+    try {
+      const { Weave } = ChromeUtils.importESModule("resource://services-sync/main.sys.mjs");
+      if (Weave.Status.checkSetup() === "service.client_not_configured" || !Weave.Service.isLoggedIn) {
+        return null;
+      }
+      const { Collection, CryptoWrapper } = ChromeUtils.importESModule("resource://services-sync/record.sys.mjs");
+      let coll = new Collection(Weave.Service.storageURL + "spaces", CryptoWrapper, Weave.Service);
+      coll.full = true;
+      let res = await coll.getBatched();
+      let key = Weave.Service.collectionKeys.keyForCollection("spaces");
+      let recs = [];
+      for (let r of res.records || []) {
+        try {
+          await r.decrypt(key);
+          if (!r.deleted && r.cleartext?.kind) {
+            recs.push(r.cleartext);
+          }
+        } catch (e) {}
+      }
+      if (!recs.length) {
+        return null;
+      }
+      let m = { spaces: [], folders: [], tabs: [] };
+      for (let { kind, data } of recs) {
+        if (kind === "space") {
+          m.spaces.push({ id: data.uuid, name: data.name, theme: data.theme, order: data.children || [] });
+        } else if (kind === "folder") {
+          m.folders.push({ id: data.folderId, name: data.name, space: data.workspaceUuid, parent: data.parentFolderId, order: data.children || [] });
+        } else if (kind === "tab" && data.url) {
+          m.tabs.push({ id: data.tabId, url: data.url, title: data.title, essential: !!data.essential, pinned: !!data.pinned, space: data.workspaceUuid, folder: data.folderId });
+        }
+      }
+      // ordem das abas e pastas: a lista "children" de cada espaco e pasta
+      let pos = new Map();
+      for (let o of [...m.spaces, ...m.folders]) {
+        o.order.forEach((id, i) => pos.set(id, i));
+      }
+      m.tabs.sort((a, b) => (pos.get(a.id) ?? 1e9) - (pos.get(b.id) ?? 1e9));
+      m.source = "conta";
+      return m;
+    } catch (e) {
+      console.error("Liz: ler o Zen na conta", e);
+      return null;
+    }
+  },
+  async zenReadFile(file) {
+    let d = await IOUtils.readJSON(file, { decompress: true });
+    let m = { spaces: [], folders: [], tabs: [], source: "arquivo" };
+    for (let s of d.spaces || []) {
+      m.spaces.push({ id: s.uuid, name: s.name, theme: s.theme });
+    }
+    for (let f of d.folders || []) {
+      m.folders.push({ id: f.id, name: f.name, space: f.workspaceId, parent: f.parentId, collapsed: !!f.collapsed, live: !!f.isLiveFolder });
+    }
+    for (let t of d.tabs || []) {
+      if (t.zenIsEmpty || t.zenIsGlance || t.zenLiveFolderItemId) {
+        continue;
+      }
+      let live = t.entries?.[(t.index || t.entries?.length || 1) - 1];
+      let e = (t.pinned || t.zenEssential) && t._zenPinnedInitialState?.entry?.url ? t._zenPinnedInitialState.entry : live;
+      let url = e?.url;
+      if (!url || url === "about:blank" || /^about:(newtab|home)/.test(url)) {
+        continue;
+      }
+      m.tabs.push({ id: t.zenSyncId || null, url, title: e.title || live?.title || "", essential: !!t.zenEssential, pinned: !!t.pinned, space: t.zenWorkspace, folder: t.groupId || null });
+    }
+    return m;
+  },
+  async zenRead() {
+    let acc = await this.zenReadAccount();
+    if (acc && acc.tabs.length) {
+      return acc;
+    }
+    let files = await this.zenProfileFiles();
+    if (!files.length) {
+      return acc;
+    }
+    return this.zenReadFile(files[0].file);
+  },
+  async importFromZen({ quiet = false } = {}) {
+    if (PrivateBrowsingUtils.isWindowPrivate(window)) {
+      return null;
+    }
+    let card = t => this.cornerCard({ id: "liz-zen", title: "Trazer do Zen", text: t, timeout: 9000 });
+    if (!quiet) {
+      card("Procurando as pastas do Zen…");
+    }
+    let m;
+    try {
+      m = await this.zenRead();
+    } catch (e) {
+      console.error("Liz: trazer do Zen", e);
+    }
+    if (!m || (!m.tabs.length && !m.folders.length)) {
+      card("Não achei o Zen neste PC nem pastas dele na sua Conta Firefox.");
+      return null;
+    }
+    let map = {};
+    try {
+      map = JSON.parse(Services.prefs.getStringPref("liz.zen.map", "{}")) || {};
+    } catch (e) {}
+    let have = new Set(gBrowser.tabs.map(t => this.safe("zenId", () => SessionStore.getCustomTabValue(t, "liz-zen")) || "").filter(Boolean));
+    let n = { spaces: 0, folders: 0, tabs: 0, essentials: 0, skipped: 0 };
+    let mk = (tz, spaceId) => {
+      let tab = gBrowser.addTrustedTab(tz.url, { inBackground: true, createLazyBrowser: true, skipAnimation: true, lazyTabTitle: tz.title || tz.url });
+      if (tz.id) {
+        SessionStore.setCustomTabValue(tab, "liz-zen", tz.id);
+      }
+      if (spaceId) {
+        this.setSpace(tab, spaceId);
+      }
+      return tab;
+    };
+    // espacos: o mesmo espaco do Zen vira sempre o mesmo espaco do Liz; um espaco com o mesmo nome e reaproveitado
+    let spaceFor = {};
+    let list = this.spaces;
+    for (let s of m.spaces) {
+      let id = map["s:" + s.id];
+      if (!id || !list.some(x => x.id === id)) {
+        id = list.find(x => x.id !== "novidades" && (x.name || "").trim().toLowerCase() === (s.name || "").trim().toLowerCase())?.id;
+      }
+      if (!id) {
+        let c = (s.theme?.gradientColors || []).map(g => g?.c).find(c => Array.isArray(c) && c.length >= 3);
+        let color = c ? "#" + c.slice(0, 3).map(v => Math.round(v).toString(16).padStart(2, "0")).join("") : this.SPACE_COLORS[list.length % this.SPACE_COLORS.length];
+        id = this.newSpaceId();
+        list.push({ id, name: s.name || "Zen", color });
+        n.spaces++;
+      }
+      map["s:" + s.id] = id;
+      spaceFor[s.id] = id;
+    }
+    this.spaces = list;
+    let spaceOfZen = sid => spaceFor[sid] || this.activeSpaceId;
+    // essenciais
+    for (let tz of m.tabs.filter(t => t.essential)) {
+      if ((tz.id && have.has(tz.id)) || gBrowser.tabs.some(t => t.pinned && this.tabUrl(t) === tz.url)) {
+        n.skipped++;
+        continue;
+      }
+      gBrowser.pinTab(mk(tz, null));
+      n.essentials++;
+    }
+    // pastas, com as abas dentro (uma pasta dentro de outra no Zen vem como "Pai › Filha")
+    let byId = new Map(m.folders.map(f => [f.id, f]));
+    let fullName = f => (f.parent && byId.get(f.parent) ? fullName(byId.get(f.parent)) + " › " : "") + (f.name || "Pasta");
+    for (let f of m.folders) {
+      let spaceId = spaceOfZen(f.space);
+      let tabs = m.tabs.filter(t => !t.essential && t.folder === f.id && !(t.id && have.has(t.id)));
+      n.skipped += m.tabs.filter(t => !t.essential && t.folder === f.id).length - tabs.length;
+      let g = gBrowser.tabGroups?.find(x => x.id === map["f:" + f.id]);
+      if (g && !tabs.length) {
+        continue;
+      }
+      let created = tabs.map(tz => mk(tz, spaceId));
+      if (g) {
+        for (let t of created) {
+          gBrowser.moveTabToExistingGroup(t, g);
+        }
+      } else if (created.length) {
+        g = gBrowser.addTabGroup(created, { label: fullName(f), color: "purple" });
+        if (g) {
+          g.classList.add("liz-folder");
+          g.collapsed = f.collapsed ?? true;
+          this.safe("folderMore", () => this.addFolderMoreButton(g));
+          n.folders++;
+        }
+      } else {
+        let prev = this.activeSpaceId;
+        this._activeSpace = spaceId;
+        g = this.newFolder(fullName(f));
+        this._activeSpace = prev;
+        n.folders++;
+      }
+      if (g) {
+        map["f:" + f.id] = g.id;
+      }
+      n.tabs += created.length;
+    }
+    // abas fixadas no espaco (fora de pasta) e abas soltas
+    for (let tz of m.tabs.filter(t => !t.essential && (!t.folder || !byId.has(t.folder)))) {
+      if (tz.id && have.has(tz.id)) {
+        n.skipped++;
+        continue;
+      }
+      let tab = mk(tz, spaceOfZen(tz.space));
+      if (tz.pinned) {
+        this.setSpacePin(tab, true);
+        SessionStore.setCustomTabValue(tab, "liz-space-pin", tz.url);
+      }
+      n.tabs++;
+    }
+    Services.prefs.setStringPref("liz.zen.map", JSON.stringify(map));
+    this.safe("render", () => { this.refreshGroups(); this.renderSpaceUI(); });
+    let total = n.tabs + n.essentials;
+    let txt = total || n.spaces || n.folders
+      ? `Vieram ${n.spaces ? n.spaces + (n.spaces > 1 ? " espaços, " : " espaço, ") : ""}${n.folders} ${n.folders === 1 ? "pasta" : "pastas"}, ${n.tabs} ${n.tabs === 1 ? "aba" : "abas"} e ${n.essentials} ${n.essentials === 1 ? "essencial" : "essenciais"}` +
+        (m.source === "conta" ? ", pela sua Conta Firefox." : ", do Zen deste PC.") + " As abas carregam quando você clicar."
+      : "Tudo do Zen já estava no Liz. Nada foi duplicado.";
+    card(txt);
+    return { ...n, source: m.source };
   },
   introMock(theme, horiz) {
     return this.el("html:div", { class: "liz-mock", theme, horiz: horiz ? "true" : undefined },
@@ -5838,8 +6094,24 @@ Object.assign(LizBrowser, {
   // A aba de inicio de um perfil novo (e as restauradas dela) ficava com esse endereco e nunca mostrava o logo animado.
   EMPTY_URLS: ["about:blank", "about:newtab", "about:home", "about:privatebrowsing", "chrome://browser/content/blanktab.html"],
 
+  // 1.5.2: como no Zen, quando todas as abas do espaco sao fechadas a lista fica so com o "+ Nova aba" e o cubo no centro:
+  // a aba vazia que sobra (a unica aba solta do espaco, sem site) nao aparece na lista ate abrir um site nela
+  updateLoneEmpty() {
+    let sp = this.activeSpaceId;
+    let loose = gBrowser.tabs.filter(t => !t.pinned && !t.group && !t.closing && !t.hidden && !t.hasAttribute("liz-space-pin") && this.spaceOf(t) === sp);
+    let lone = loose.length === 1 && loose[0].selected && this.isEmptyTab(loose[0]) ? loose[0] : null;
+    for (let t of gBrowser.tabs) {
+      if (t !== lone && t.hasAttribute("liz-lone-empty")) {
+        t.removeAttribute("liz-lone-empty");
+      }
+    }
+    lone?.setAttribute("liz-lone-empty", "true");
+  },
   initEmptyCube() {
-    let check = () => this.updateEmptyCube();
+    let check = () => {
+      this.updateEmptyCube();
+      this.safe("loneEmpty", () => this.updateLoneEmpty());
+    };
     let later = () => {
       clearTimeout(this._emptyT);
       this._emptyT = setTimeout(check, 120);
