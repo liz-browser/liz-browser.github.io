@@ -1085,6 +1085,9 @@ var LizBrowser = {
     this.menuItem(p, "Nova aba", () => this.newTabPalette());
     this.menuItem(p, "Nova janela", () => OpenBrowserWindow());
     this.menuItem(p, "Nova janela privada", () => OpenBrowserWindow({ private: true }));
+    // como no menu "..." do Zen: janela em branco e janelinha que fica por cima
+    this.menuItem(p, "Nova janela em branco", () => openTrustedLinkIn("about:blank", "window"));
+    this.menuItem(p, "Nova janelinha (fica por cima)", () => this.openMiniWindow());
     this.sep(p);
     this.menuItem(p, "Nova pasta", () => this.newFolder());
     this.menuItem(p, "Novo espaço", () => this.addSpace());
@@ -1102,6 +1105,22 @@ var LizBrowser = {
     // o aviso do offerAdblock promete este item aqui (antes so existia na paleta)
     this.menuItem(p, "Bloqueador de anúncios", () => this.installAdblock());
     this.sep(p);
+    // como no menu "..." do Zen: o que se faz com a pagina aberta
+    let cmd = id => () => document.getElementById(id)?.doCommand();
+    this.menuItem(p, "Imprimir…", cmd("cmd_print"));
+    this.menuItem(p, "Salvar página como…", cmd("Browser:SavePage"));
+    this.menuItem(p, "Traduzir página…", cmd("cmd_translate"));
+    this.menuItem(p, "Procurar na página…", cmd("cmd_find"));
+    let zoom = this.submenu(p, "Zoom (" + Math.round((ZoomManager.getZoomForBrowser?.(gBrowser.selectedBrowser) ?? ZoomManager.zoom ?? 1) * 100) + "%)");
+    this.menuItem(zoom, "Aumentar", cmd("cmd_fullZoomEnlarge"));
+    this.menuItem(zoom, "Diminuir", cmd("cmd_fullZoomReduce"));
+    this.menuItem(zoom, "Tamanho normal (100%)", cmd("cmd_fullZoomReset"));
+    let tools = this.submenu(p, "Mais ferramentas");
+    this.menuItem(tools, "Ferramentas do desenvolvedor", () => this.openDevTools());
+    this.menuItem(tools, "Código-fonte da página", cmd("View:PageSource"));
+    this.menuItem(tools, "Informações da página", cmd("View:PageInfo"));
+    this.menuItem(tools, "Gerenciador de tarefas", () => openTrustedLinkIn("about:processes", "tab"));
+    this.sep(p);
     let ic = this.submenu(p, "Ícone do navegador");
     let cur = Services.prefs.getStringPref("liz.ui.logo", "cube");
     for (let [key, label] of this.LOGO_CHOICES) {
@@ -1118,6 +1137,8 @@ var LizBrowser = {
     this.menuItem(side, "Barra de endereço na barra lateral", () => {
       Services.prefs.setBoolPref("liz.urlbar.inSidebar", !inSide);
     }, { type: "checkbox", checked: inSide });
+    let dom = Services.prefs.getBoolPref("liz.urlbar.domainOnly", true);
+    this.menuItem(side, "Mostrar só o domínio na barra de endereço", () => Services.prefs.setBoolPref("liz.urlbar.domainOnly", !dom), { type: "checkbox", checked: dom, disabled: !inSide });
     this.sep(side);
     let wc = Services.prefs.getStringPref("liz.windowControls", "hover");
     this.menuItem(side, "Barra do topo só ao passar o mouse", () => Services.prefs.setStringPref("liz.windowControls", "hover"), { type: "radio", checked: wc === "hover" });
@@ -1128,8 +1149,24 @@ var LizBrowser = {
     this.menuItem(p, "Novidades desta versão", () => this.ensureUpdates({ open: true }), { class: "menuitem-iconic", image: this.pxIcon("spark") });
     this.menuItem(p, "Procurar atualizações", () => this.checkUpdate(true));
     this.menuItem(p, "Configurações", () => openPreferences());
+    let help = this.submenu(p, "Ajuda e relatar problema");
+    this.menuItem(help, "Atalhos do teclado", () => this.openLibrary("atalhos"));
+    this.menuItem(help, "Site do Liz", () => openTrustedLinkIn("https://liz-browser.github.io/", "tab"));
+    this.menuItem(help, "Relatar um problema…", () => openTrustedLinkIn("https://github.com/liz-browser/liz-browser.github.io/issues/new", "tab"));
+    this.menuItem(help, "Informações para solução de problemas", () => openTrustedLinkIn("about:support", "tab"));
     this.menuItem(p, "Sobre o Liz Browser", () => openAboutDialog());
+    this.sep(p);
+    this.menuItem(p, "Sair", () => document.getElementById("cmd_quitApplication")?.doCommand());
     p.openPopup(anchor, "after_start", 0, 0, false, false);
+  },
+  // Ferramentas do desenvolvedor na aba aberta (menu do cubo e "Modo desenvolvedor" do painel do site)
+  openDevTools() {
+    try {
+      let { DevToolsShim } = ChromeUtils.importESModule("chrome://devtools-startup/content/DevToolsShim.sys.mjs");
+      DevToolsShim.showToolboxForTab(gBrowser.selectedTab);
+    } catch (e) {
+      console.error("Liz: ferramentas do desenvolvedor", e);
+    }
   },
 
   // 1.5: tela dividida com ate 4 sites (o Firefox divide em 2; o motor aceita mais paineis e o Liz arruma em grade)
@@ -2304,6 +2341,15 @@ var LizBrowser = {
         this.openMainMenu(document.getElementById("PanelUI-menu-button"));
       });
       body.prepend(b, this.el("toolbarseparator"));
+      // como no Zen: janela em branco e janelinha logo depois de "Nova janela privada"
+      let priv = body.querySelector('[id^="appMenu-new-private-window-button"]');
+      if (priv) {
+        let blank = this.el("toolbarbutton", { id: "liz-appmenu-blank", class: "subviewbutton", label: "Nova janela em branco" });
+        blank.addEventListener("command", () => { PanelUI.hide(); openTrustedLinkIn("about:blank", "window"); });
+        let mini = this.el("toolbarbutton", { id: "liz-appmenu-mini", class: "subviewbutton", label: "Nova janelinha (fica por cima)" });
+        mini.addEventListener("command", () => { PanelUI.hide(); this.openMiniWindow(); });
+        priv.after(blank, mini);
+      }
     }, true);
     // dois botoes no fim da barra de endereco: copiar endereco e painel do site
     let pab = document.getElementById("page-action-buttons");
@@ -2324,7 +2370,9 @@ var LizBrowser = {
         mk("liz-copy-url", "Copiar endereço", () => {
           let url = gBrowser.selectedBrowser.currentURI?.displaySpec || "";
           Cc["@mozilla.org/widget/clipboardhelper;1"].getService(Ci.nsIClipboardHelper).copyString(url);
-          this.toast("Endereço copiado");
+          // como no Zen: o aviso de copiado ja traz o botao de compartilhar
+          this.cornerCard({ text: "Endereço copiado", timeout: 5000,
+            buttons: [["Compartilhar", () => document.getElementById("Browser:SendLink")?.doCommand()]] });
         }),
         mk("liz-site-panel-button", "Painel do site", e => this.openSitePanel(e))
       );
@@ -2381,6 +2429,17 @@ var LizBrowser = {
       this.el("html:span", { class: "liz-sp-setting-text" },
         this.el("html:b", { text: "Proteção contra rastreamento" }),
         this.el("html:small", { text: tpOff ? "Desativada neste site" : "Ativada" }))));
+    // como no Zen: "More" (permissoes do site) e "Developer Mode"
+    body.append(this.el("html:button", { class: "liz-sp-setting", onclick: () => { close(); BrowserCommands.pageInfo(null, "permTab"); } },
+      this.el("html:span", { class: "liz-sp-shield" }, this.el("html:img", { src: "chrome://global/skin/icons/settings.svg" })),
+      this.el("html:span", { class: "liz-sp-setting-text" },
+        this.el("html:b", { text: "Mais" }),
+        this.el("html:small", { text: "Permissões deste site (câmera, som, notificações...)" }))));
+    body.append(this.el("html:button", { class: "liz-sp-setting", onclick: () => { close(); this.openDevTools(); } },
+      this.el("html:span", { class: "liz-sp-shield" }, this.el("html:img", { src: "chrome://devtools/skin/images/tool-inspector.svg" })),
+      this.el("html:span", { class: "liz-sp-setting-text" },
+        this.el("html:b", { text: "Modo desenvolvedor" }),
+        this.el("html:small", { text: "Abre as ferramentas do desenvolvedor nesta aba" }))));
     let secure = gBrowser.selectedBrowser.currentURI?.schemeIs("https");
     body.append(this.el("html:div", { class: "liz-sp-foot" },
       this.el("html:button", { class: "liz-sp-secure", onclick: e => { close(); gIdentityHandler._openPopup(e); } },
@@ -2640,8 +2699,26 @@ var LizBrowser = {
       let key = tab.pinned ? "liz-pin-url" : "liz-space-pin";
       this.safe("pinUrlCur", () => SessionStore.setCustomTabValue(tab, key, this.tabUrl(tab)));
     });
+    // como no Zen ("Edit Essential URL"): digitar o endereco fixado
+    let pgEdit = this.el("menuitem", { label: "Editar endereço…" });
+    pgEdit.addEventListener("command", () => {
+      let tab = TabContextMenu.contextTab;
+      let key = tab.pinned ? "liz-pin-url" : "liz-space-pin";
+      let cur = (tab.pinned ? this.pinnedUrl(tab) : this.spacePinUrl(tab)) || this.tabUrl(tab);
+      let v = { value: cur };
+      if (!Services.prompt.prompt(window, "Editar endereço fixado", "Endereço que esta aba volta a abrir:", v, null, {})) {
+        return;
+      }
+      let url = (v.value || "").trim();
+      if (!url) {
+        return;
+      }
+      url = this.looksLikeUrl(url) ? this.fixUrl(url) : url;
+      this.safe("pinUrlEdit", () => SessionStore.setCustomTabValue(tab, key, url));
+      this.toast("Endereço fixado: " + this.shortUrl(url));
+    });
     let pgUrl = this.el("menuitem", { disabled: "true", crop: "center" });
-    pgp.append(pgCur, this.el("menuseparator"), pgUrl);
+    pgp.append(pgEdit, pgCur, this.el("menuseparator"), pgUrl);
     let icon = this.el("menuitem", { id: "liz-tab-icon", label: "Alterar ícone…" });
     icon.addEventListener("command", () => this.pickTabIcon(TabContextMenu.contextTab));
     menu.prepend(ess, spin, sreset, pg, icon, mv, fold, sub, split, sep);
@@ -2695,16 +2772,51 @@ var LizBrowser = {
     let compact = this.el("menuitem", { id: "liz-ctx-compact", label: "Modo compacto", type: "checkbox" });
     compact.addEventListener("command", () => this.toggleCompact());
     let sep = this.el("menuseparator", { id: "liz-ctx-sep" });
-    menu.prepend(folder, space, compact, sep);
+    // como no Zen: Live Folder, Theme, Set Profile e Tabs on the right
+    let live = this.el("menuitem", { id: "liz-ctx-live-folder", label: "Nova pasta que se enche sozinha…" });
+    live.addEventListener("command", () => {
+      // o recurso "Pasta que se enche sozinha" liga sozinho na primeira vez (fica em Biblioteca > Recursos)
+      if (!LizRecursos.feedsNova) {
+        Services.prefs.setBoolPref("liz.recurso.feeds", true);
+      }
+      LizRecursos.feedsNova?.();
+    });
+    let theme = this.el("menuitem", { id: "liz-ctx-theme", label: "Tema…" });
+    theme.addEventListener("command", () => BrowserAddonUI.openAddonsMgr("addons://list/theme"));
+    let prof = this.el("menu", { id: "liz-ctx-profile", label: "Definir perfil do espaço" });
+    let profPop = this.el("menupopup");
+    prof.append(profPop);
+    let right = this.el("menuitem", { id: "liz-ctx-right", label: "Abas à direita", type: "checkbox" });
+    right.addEventListener("command", () => Services.prefs.setBoolPref("sidebar.position_start", !Services.prefs.getBoolPref("sidebar.position_start", true)));
+    let sep2 = this.el("menuseparator", { id: "liz-ctx-sep2" });
+    menu.prepend(compact, folder, live, space, sep2, theme, prof, right, sep);
     menu.addEventListener("popupshowing", e => {
       if (e.target !== menu) {
         return;
       }
       let node = menu.triggerNode;
       let inTabs = !!node?.closest?.("#vertical-tabs, #tabbrowser-tabs, sidebar-main");
-      folder.hidden = space.hidden = sep.hidden = !inTabs || PrivateBrowsingUtils.isWindowPrivate(window);
-      compact.hidden = !inTabs;
+      let priv = PrivateBrowsingUtils.isWindowPrivate(window);
+      folder.hidden = space.hidden = live.hidden = sep2.hidden = !inTabs || priv;
+      prof.hidden = !inTabs || priv;
+      compact.hidden = theme.hidden = right.hidden = sep.hidden = !inTabs;
       compact.setAttribute("checked", Services.prefs.getBoolPref("liz.compact", false));
+      right.setAttribute("checked", !Services.prefs.getBoolPref("sidebar.position_start", true));
+      if (!prof.hidden) {
+        let s = this.activeSpace;
+        profPop.replaceChildren();
+        this.menuItem(profPop, "Padrão", () => this.setSpaceField(s.id, "container", 0), { type: "radio", checked: !s.container });
+        let ids = [];
+        try {
+          ids = ContextualIdentityService.getPublicIdentities();
+        } catch (e) {}
+        for (let ci of ids) {
+          let label = ci.name || (ci.l10nId ? ContextualIdentityService.getUserContextLabel(ci.userContextId) : "Perfil " + ci.userContextId);
+          this.menuItem(profPop, label, () => this.setSpaceField(s.id, "container", ci.userContextId), { type: "radio", checked: s.container === ci.userContextId });
+        }
+        this.sep(profPop);
+        this.menuItem(profPop, "Gerenciar perfis…", () => openPreferences("paneContainers"));
+      }
     });
   },
 
@@ -3128,6 +3240,7 @@ var LizBrowser = {
     this.safe("translateMenu", () => this.initTranslateMenu());
     this.safe("adblockOffer", () => setTimeout(() => this.offerAdblock(), 20000));
     this.safe("adblockAddons", () => this.watchAddonsPage());
+    this.safe("domainOnly", () => this.initDomainOnly());
     this.safe("notesRename", () => { this.renameOldNotesFolders(); setTimeout(() => this.safe("notesRename2", () => this.renameOldNotesFolders()), 4000); });
     this.safe("tabIcons", () => this.initTabIcons());
     this.safe("vpn", () => setTimeout(() => this.initVpnButton(), 300));
@@ -3400,6 +3513,61 @@ Object.assign(LizBrowser, {
       console.error("Liz: uBlock", e);
       openTrustedLinkIn("https://addons.mozilla.org/firefox/addon/ublock-origin/", "tab");
     }
+  },
+  // Como no Zen: com a barra de endereco na lateral, fora de foco ela mostra so o dominio (ex.: youtube.com).
+  // Ao clicar volta o endereco inteiro. Desliga em: menu do cubo > Barra lateral.
+  initDomainOnly() {
+    let bar = window.gURLBar;
+    if (!bar?.inputField || bar._lizDomainOnly) {
+      return;
+    }
+    bar._lizDomainOnly = true;
+    const PREF = "liz.urlbar.domainOnly";
+    let on = () => Services.prefs.getBoolPref(PREF, true) && document.documentElement.hasAttribute("liz-urlbar-sidebar");
+    let apply = () => {
+      if (!on() || bar.focused || bar.valueIsTyped || bar.searchMode) {
+        return;
+      }
+      let uri = gBrowser.selectedBrowser.currentURI;
+      if (!uri || !/^https?$/.test(uri.scheme) || !uri.host) {
+        return;
+      }
+      let host = (uri.displayHost || uri.host).replace(/^www\./, "");
+      if (bar.inputField.value !== host) {
+        bar.inputField.value = host;
+        bar.setAttribute("liz-domain-only", "");
+      }
+    };
+    let later = () => window.setTimeout(() => this.safe("domainOnlyApply", apply), 0);
+    let orig = bar.setURI;
+    bar.setURI = function (...args) {
+      let r = orig.apply(this, args);
+      later();
+      return r;
+    };
+    // ao focar, o endereco inteiro volta (o Firefox reescreve o valor a partir da pagina)
+    bar.inputField.addEventListener("focus", () => {
+      if (bar.hasAttribute("liz-domain-only")) {
+        bar.removeAttribute("liz-domain-only");
+        bar.handleRevert();
+        bar.select();
+      }
+    });
+    bar.inputField.addEventListener("blur", later);
+    let obs = () => {
+      if (bar.hasAttribute("liz-domain-only") && !on()) {
+        bar.removeAttribute("liz-domain-only");
+        bar.handleRevert();
+      }
+      later();
+    };
+    Services.prefs.addObserver(PREF, obs);
+    Services.prefs.addObserver("liz.urlbar.inSidebar", obs);
+    window.addEventListener("unload", () => {
+      Services.prefs.removeObserver(PREF, obs);
+      Services.prefs.removeObserver("liz.urlbar.inSidebar", obs);
+    }, { once: true });
+    later();
   },
   // Na pagina Extensoes e temas (about:addons, que roda no processo principal): um cartao para instalar
   // o bloqueador em cima da lista de extensoes, so enquanto o uBlock Origin nao estiver instalado.
@@ -4560,6 +4728,37 @@ Object.assign(LizBrowser, {
     let match = s => (s || "").toLowerCase().includes(ql);
     let res = [];
     let seen = new Set();
+    // como no Zen ("Visit from clipboard"): nova aba com um link copiado mostra ele em primeiro
+    if (!q && pal.mode === "new") {
+      if (pal.clip === undefined) {
+        pal.clip = "";
+        try {
+          let txt = "";
+          try {
+            txt = (await navigator.clipboard.readText()) || "";
+          } catch (e) {
+            let tr = Cc["@mozilla.org/widget/transferable;1"].createInstance(Ci.nsITransferable);
+            tr.init(null);
+            tr.addDataFlavor("text/plain");
+            Services.clipboard.getData(tr, Services.clipboard.kGlobalClipboard, window.browsingContext.currentWindowContext);
+            let o = {};
+            tr.getTransferData("text/plain", o);
+            txt = o.value?.QueryInterface(Ci.nsISupportsString).data || "";
+          }
+          txt = txt.trim();
+          if (txt.length < 2048 && !/\s/.test(txt) && /^https?:\/\/[^/\s]+\.[^/\s]/i.test(txt)) {
+            pal.clip = txt;
+          }
+        } catch (e) {}
+        if (seq !== pal.seq || this._pal !== pal) {
+          return;
+        }
+      }
+      if (pal.clip && !gBrowser.tabs.some(t => this.tabUrl(t) === pal.clip)) {
+        seen.add(pal.clip);
+        res.push({ icon: "globe", t: pal.clip, u: "link copiado", kind: "Abrir", url: pal.clip });
+      }
+    }
     if (q) {
       if (this.looksLikeUrl(q)) {
         res.push({ icon: "globe", t: q, kind: pal.mode === "new" ? "Abrir" : "Ir", url: this.fixUrl(q) });
