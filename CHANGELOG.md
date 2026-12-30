@@ -2,6 +2,17 @@
 
 O texto de cada seção vira a descrição da Release no GitHub.
 
+## 1.5.1
+- Novo: o bloqueador de anúncios fica à vista no menu do cubo, em Biblioteca › Recursos (com botão de ligar e desligar) e em Extensões e temas. Um clique instala o uBlock Origin oficial.
+- Novo: com a barra de endereço na lateral, ela mostra só o domínio do site. Clique nela e o endereço inteiro volta. Desliga no menu do cubo › Barra lateral.
+- Novo: painel do site com pincel para mudar a cara do site, "Mais" com as permissões e "Modo desenvolvedor".
+- Novo: o aviso de endereço copiado traz o botão Compartilhar.
+- Novo: menu do cubo com nova janela em branco, nova janelinha, imprimir, salvar página, traduzir, procurar na página, zoom, mais ferramentas, ajuda e sair.
+- Novo: botão direito na barra lateral com pasta que se enche sozinha, tema, perfil do espaço e abas à direita.
+- Novo: "Editar endereço…" nos Essenciais e nas abas fixadas.
+- Novo: na nova aba, o link que você copiou aparece em primeiro.
+- Mudou: o aviso do bloqueador agora diz onde ele fica, para quem recusou na primeira vez.
+- Corrigido: o botão de downloads caía sozinho para uma segunda linha na barra lateral.
 ## 1.5.0
 - Novo: motor atualizado para o Firefox 162, com as correções de segurança dessa versão.
 - Novo: tela dividida com até 4 sites. Arraste uma aba para a área que aparece em cima da página, ou clique com o botão direito na aba › Dividir a tela com esta aba.

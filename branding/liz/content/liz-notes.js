@@ -4,6 +4,35 @@
 // ================= conteudo =================
 const RELEASES = [
   {
+    v: '1.5.1', date: 'dezembro de 2026',
+    summary: 'A barra lateral ficou igual à do Zen: só o domínio na barra de endereço, painel do site com pincel, menus completos e o link copiado na nova aba. E o bloqueador de anúncios agora é fácil de achar.',
+    // videos gravados no Liz de teste (scripts/local/gravar-1.5.1.js)
+    show: [
+      ['v151-bloqueador', 'Bloqueador de anúncios à vista', 'Agora ele fica no menu do cubo, em Biblioteca › Recursos e em Extensões e temas. Um clique instala o uBlock Origin oficial.'],
+      ['v151-dominio', 'Só o domínio na barra', 'Com a barra de endereço na lateral, aparece só o nome do site. Clique nela e o endereço inteiro volta.'],
+      ['v151-painel', 'Pincel no painel do site', 'No botão do painel do site: o pincel muda as cores e a letra do site, e há "Mais" (permissões) e "Modo desenvolvedor".'],
+      ['v151-menu', 'Menu do cubo completo', 'Janela em branco, janelinha, imprimir, salvar, traduzir, procurar na página, zoom, mais ferramentas, ajuda e sair.'],
+      ['v151-novaaba', 'Abra o link copiado', 'Copiou um link? Na nova aba ele aparece em primeiro: é só apertar Enter.'],
+      ['v151-direito', 'Botão direito na barra lateral', 'Pasta que se enche sozinha, tema, perfil do espaço e abas à direita, direto no botão direito.'],
+    ],
+    new: [
+      '<b>Bloqueador de anúncios</b> no menu do cubo, em Biblioteca › Recursos (com botão de ligar e desligar) e em Extensões e temas',
+      'Com a barra de endereço na lateral, ela mostra <b>só o domínio</b> do site. Clique nela e o endereço inteiro volta. Desliga no menu do cubo › Barra lateral',
+      '<b>Painel do site</b>: pincel para mudar a cara do site, "Mais" com as permissões e "Modo desenvolvedor"',
+      'O aviso de <b>endereço copiado</b> traz o botão Compartilhar',
+      '<b>Menu do cubo</b>: nova janela em branco, nova janelinha, imprimir, salvar página, traduzir, procurar na página, zoom, mais ferramentas, ajuda e sair',
+      '<b>Botão direito na barra lateral</b>: pasta que se enche sozinha, tema, perfil do espaço e abas à direita',
+      'Nos Essenciais e nas abas fixadas: <b>Editar endereço…</b>',
+      'Na <b>nova aba</b>, o link que você copiou aparece em primeiro',
+    ],
+    better: [
+      'O aviso do bloqueador agora diz onde ele fica, para quem recusou na primeira vez',
+    ],
+    fix: [
+      'O botão de downloads caía sozinho para uma segunda linha na barra lateral',
+    ],
+  },
+  {
     v: '1.5.0', date: 'dezembro de 2026',
     summary: 'Motor novo (Firefox 162), tela dividida com até 4 sites, pastas dentro de pastas, espaço trancado e uma lista de recursos opcionais que você liga só se quiser.',
     // videos gravados no Liz de teste (scripts/local/gravar-1.5.js e gravar-1.5b.js)

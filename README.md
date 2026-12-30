@@ -38,6 +38,14 @@ Keep work, study and personal browsing apart. Each space has its own tabs, folde
 
 <br><br>
 
+### Everything about the site in one panel
+
+The address bar in the sidebar shows just the domain. Next to it, the site panel has bookmarks, reader view, a brush to restyle the site, screenshots, sharing, permissions and developer mode.
+
+<img src="docs/assets/readme/shot-painel.png" width="100%" alt="The site panel open over Wikipedia, with the brush button highlighted, the Permissions and Developer mode rows, and the address bar showing only pt.wikipedia.org">
+
+<br><br>
+
 ### One bar for everything
 
 Press <kbd>Ctrl</kbd> + <kbd>T</kbd> to search the web, your open tabs, history, bookmarks and commands from the same place.
