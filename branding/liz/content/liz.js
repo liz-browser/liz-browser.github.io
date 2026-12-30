@@ -2392,6 +2392,13 @@ var LizBrowser = {
     body.append(this.el("html:div", { class: "liz-sp-row" },
       qa("chrome://browser/skin/bookmark-hollow.svg", "Adicionar aos favoritos", () => PlacesCommandHook.bookmarkPage()),
       qa("chrome://browser/skin/reader-mode.svg", "Modo leitura", () => document.getElementById("reader-mode-button")?.click() || document.getElementById("View:ReaderView")?.doCommand()),
+      // como os Boosts do Zen: pincel que abre "Mudar a cara dos sites" (liga o recurso se estiver desligado)
+      qa("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='context-fill' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13.8 2.2c-.7-.7-1.8-.6-2.5.1L6 8l2 2 5.7-5.3c.7-.7.8-1.8.1-2.5z'/%3E%3Cpath d='M6 8c-1.9 0-2.9 1.3-2.9 2.9 0 1.1-.5 1.9-1.3 2.3 2.9 1 6.2.3 6.2-3.2'/%3E%3C/svg%3E", "Mudar a cara deste site", () => {
+        if (!LizRecursos.aparenciaAbrir) {
+          Services.prefs.setBoolPref("liz.recurso.aparencia", true);
+        }
+        setTimeout(() => LizRecursos.aparenciaAbrir?.(), 50);
+      }),
       qa("chrome://browser/skin/screenshot.svg", "Captura de tela", () => document.getElementById("Browser:Screenshot")?.doCommand()),
       qa("chrome://browser/skin/share.svg", "Compartilhar (enviar link)", () => document.getElementById("Browser:SendLink")?.doCommand())));
     // extensoes
