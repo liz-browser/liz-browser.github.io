@@ -2,6 +2,11 @@
 
 O texto de cada seção vira a descrição da Release no GitHub.
 
+## 1.5.5
+- Mudou: cada conta tem a própria lista de abas. Ao trocar de conta, a lista troca junto, e fechar uma aba numa conta não mexe nas da outra. Essenciais, abas fixadas do espaço e pastas aparecem em todas as contas. A conta escolhida fica guardada em cada espaço. Vale com a barra de endereço na lateral, onde fica o botão Trocar conta.
+- Mudou: a nova aba abre na conta escolhida.
+- Corrigido: trocar de conta piscava a tela e mostrava uma Nova aba por um instante.
+
 ## 1.5.4
 - Corrigido: com a lista vazia, abrir uma nova aba deixava duas Nova aba na lista e a conta escolhida voltava sozinha ao fechar.
 - Corrigido: a janela de pesquisa volta a abrir ao criar uma nova aba; segurar o + não abre mais o menu de contas.
