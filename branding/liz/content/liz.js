@@ -20,7 +20,7 @@
 /* global gBrowser, gBrowserInit, SessionStore, Services, PrivateBrowsingUtils, openPreferences, MozXULElement */
 
 var LizBrowser = {
-  VERSION: "1.5.4",
+  VERSION: "1.5.5",
   NOTES_URL: "chrome://branding/content/liz-notes.html",
   UPDATES_FOLDER: "Liz Browser Updates",
   // [titulo, endereco, cor do icone provisorio] (o icone de verdade aparece quando a aba carrega)
@@ -790,7 +790,7 @@ var LizBrowser = {
     // 1.4.9.1 depois de 1.4.9 e so motor novo (robo do motor): nao abre a pagina de novidades
     let semMotor = v => v.split(".").slice(0, 3).join(".");
     // versao so de correcao, sem novidade para mostrar: atualiza em silencio (a pagina nunca abre vazia)
-    let quiet = ["1.5.3", "1.5.4"].includes(semMotor(this.VERSION));
+    let quiet = ["1.5.3", "1.5.4", "1.5.5"].includes(semMotor(this.VERSION));
     let updated = !!seen && !quiet && semMotor(seen) !== semMotor(this.VERSION);
     Services.prefs.setStringPref("liz.updates.version", this.VERSION);
     // a aba de novidades e achada pelo endereco salvo na sessao; copias repetidas sao fechadas
