@@ -2,6 +2,9 @@
 
 O texto de cada seção vira a descrição da Release no GitHub.
 
+## 1.5.0.1
+- Mudou: motor Firefox 162.0.2 compilado de novo, com as correções de segurança da Mozilla.
+
 ## 1.5.0
 - Novo: motor atualizado para o Firefox 162, com as correções de segurança dessa versão.
 - Novo: tela dividida com até 4 sites. Arraste uma aba para a área que aparece em cima da página, ou clique com o botão direito na aba › Dividir a tela com esta aba.

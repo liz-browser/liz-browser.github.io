@@ -4,6 +4,12 @@
 // ================= conteudo =================
 const RELEASES = [
   {
+    v: '1.5.0.1', date: 'dezembro de 2026',
+    summary: 'Motor Firefox 162.0.2 compilado de novo, com as correções de segurança da Mozilla.',
+    new: [],
+    better: ['Motor Firefox 162.0.2 compilado de novo, com as correções de segurança da Mozilla.'],
+    fix: [],
+  }, {
     v: '1.5.0', date: 'dezembro de 2026',
     summary: 'Motor novo (Firefox 162), tela dividida com até 4 sites, pastas dentro de pastas, espaço trancado e uma lista de recursos opcionais que você liga só se quiser.',
     // videos gravados no Liz de teste (scripts/local/gravar-1.5.js e gravar-1.5b.js)
