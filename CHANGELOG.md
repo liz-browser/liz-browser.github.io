@@ -2,6 +2,10 @@
 
 O texto de cada seção vira a descrição da Release no GitHub.
 
+## 1.5.3
+- Corrigido: trocar de conta numa aba vazia criava uma segunda Nova aba, e fechar a aba voltava para a conta anterior.
+- Corrigido: o nome da conta aparecia duas vezes e cortava o texto da barra de endereço.
+
 ## 1.5.2
 - Novo: Trazer do Zen. Copia do Zen Browser os espaços, as pastas com todos os links, as abas fixadas e os essenciais. Lê pela sua Conta Firefox ou, se não tiver nada lá, pelo Zen instalado no PC. O Zen continua como está. Fica em ⋯ › Menu do Liz e na primeira abertura.
 - Novo: quando o Liz acha o Zen, um aviso oferece trazer as pastas uma vez.
