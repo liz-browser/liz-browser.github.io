@@ -102,12 +102,14 @@ Os mesmos espaços e a mesma barra lateral no celular.
 | Sistema | Arquivo | Como |
 |---|---|---|
 | Windows 10 e 11 (64 bits) | `liz-gecko-X.Y.Z-windows-x64-setup.exe` | Abra o instalador. |
-| Windows 10 e 11 (64 bits) | Microsoft Store | *Em breve.* Pedido enviado à loja, aguardando a aprovação da Microsoft. |
+| Windows 10 e 11 (64 bits) | [Microsoft Store](https://apps.microsoft.com/detail/9MXZLC02Z0SC) | Clique em *Obter* na loja. As atualizações vêm pela loja. |
 | Windows 10 e 11 (64 bits) | winget (`LizBrowser.LizBrowser`) | *Em breve.* Pedido enviado ao winget, aguardando aprovação. |
 | Linux x86_64 | `liz-gecko-X.Y.Z-linux-x86_64.tar.xz` | `tar -xf liz-gecko-*.tar.xz && ./liz/install.sh` (instala para o seu usuário, sem sudo). |
 | Android | APK de prévia | Veja em [liz-browser.github.io](https://liz-browser.github.io/#android). |
 
 Os arquivos de Windows e Linux estão na [versão mais recente](https://github.com/liz-browser/liz-browser.github.io/releases/latest).
+
+**Loja ou instalador?** Os dois são o mesmo Liz, feito deste código. A versão da [Microsoft Store](https://apps.microsoft.com/detail/9MXZLC02Z0SC) é assinada pela Microsoft e atualizada pela loja. O instalador é atualizado pelo próprio Liz e ainda não tem assinatura de código, então o Windows pode mostrar o aviso do SmartScreen. Instale só um dos dois.
 
 <details>
 <summary><b>Atalhos de teclado</b></summary>
