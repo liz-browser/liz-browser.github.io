@@ -3793,6 +3793,34 @@ Object.assign(LizBrowser, {
     }
   },
   initNewTabButton() {
+    // 1.5.4: segurar o "+ Nova aba" abria o menu de contas do Firefox (no lugar da janela de pesquisa).
+    // A troca de conta fica no botao "Trocar conta"; o menu continua no botao direito.
+    let noHold = () => {
+      for (let id of ["vertical-tabs-newtab-button", "tabs-newtab-button", "new-tab-button"]) {
+        let b = document.getElementById(id);
+        if (b?.getAttribute("type") === "menu") {
+          b.removeAttribute("type");
+          b.querySelector(":scope > menupopup.new-tab-popup")?.remove();
+        }
+      }
+    };
+    noHold();
+    setTimeout(noHold, 0);
+    let prefObs = () => setTimeout(noHold, 0);
+    Services.prefs.addObserver("privacy.userContext", prefObs);
+    window.addEventListener("unload", () => Services.prefs.removeObserver("privacy.userContext", prefObs), { once: true });
+    window.addEventListener("command", e => {
+      let item = e.target;
+      if (item?.localName === "menuitem" && item.hasAttribute("data-usercontextid") && item.closest("#new-tab-button-popup, .new-tab-popup")
+        && Services.prefs.getBoolPref("liz.palette.newTabButton", true)) {
+        // conta escolhida no menu do "+ Nova aba": abre a janela de pesquisa; o site abre com essa conta
+        e.stopPropagation();
+        e.preventDefault();
+        item.closest("menupopup")?.hidePopup();
+        this.openPalette("new", { ctx: parseInt(item.getAttribute("data-usercontextid")) || 0 });
+        return;
+      }
+    }, true);
     window.addEventListener("command", e => {
       // o botao tem command="cmd_newNavigatorTab": o evento chega no <command>, o botao vem no sourceEvent
       let src = e.sourceEvent?.target?.id || e.target?.id;
@@ -4667,7 +4695,7 @@ Object.assign(LizBrowser, {
       return "https://" + q;
     }
   },
-  openPalette(mode = "new") {
+  openPalette(mode = "new", { ctx = null } = {}) {
     this.closePalette();
     let input = this.el("html:input", { id: "liz-pal-input", spellcheck: "false", autocomplete: "off", placeholder: "Pesquisar ou digitar endereço…" });
     let list = this.el("html:div", { id: "liz-pal-results" });
@@ -4678,7 +4706,7 @@ Object.assign(LizBrowser, {
         this.closePalette();
       }
     });
-    let pal = (this._pal = { wrap, input, list, mode, sel: 0, results: [], seq: 0 });
+    let pal = (this._pal = { wrap, input, list, mode, ctx, sel: 0, results: [], seq: 0 });
     input.addEventListener("input", () => {
       pal.sel = 0;
       this.renderPalette();
@@ -4726,11 +4754,17 @@ Object.assign(LizBrowser, {
       this.runAction(r.action);
     } else if (r.url) {
       let where = pal?.mode === "new" || alt ? "tab" : "current";
+      let cur = gBrowser.selectedTab;
+      // 1.5.4: a aba de agora esta vazia (nova aba ou a tela do cubo): o site abre nela mesma, com a conta dela,
+      // em vez de abrir outra aba e deixar a vazia aparecendo na lista
+      let ctx = pal?.ctx ?? (this.activeSpace?.container || 0);
+      if (where === "tab" && !alt && !cur.pinned && !cur.group && this.isEmptyTab(cur) && (pal?.ctx == null || pal.ctx === (cur.userContextId || 0))) {
+        where = "current";
+      }
       if (where === "tab") {
         this._looseTabAt = performance.now();
       }
-      let ctx = where === "tab" ? this.activeSpace?.container || 0 : 0;
-      openTrustedLinkIn(r.url, where, ctx ? { userContextId: ctx } : {});
+      openTrustedLinkIn(r.url, where, where === "tab" && ctx ? { userContextId: ctx } : {});
     }
     if (r.url || r.tab) {
       gBrowser.selectedBrowser.focus();
@@ -6127,7 +6161,15 @@ Object.assign(LizBrowser, {
   // a aba vazia que sobra (a unica aba solta do espaco, sem site) nao aparece na lista ate abrir um site nela
   updateLoneEmpty() {
     let sp = this.activeSpaceId;
-    let loose = gBrowser.tabs.filter(t => !t.pinned && !t.group && !t.closing && !t.hidden && !t.hasAttribute("liz-space-pin") && this.spaceOf(t) === sp);
+    let isLoose = t => !t.pinned && !t.group && !t.closing && !t.hidden && !t.hasAttribute("liz-space-pin") && this.spaceOf(t) === sp;
+    // 1.5.4: a aba vazia da tela do cubo nao aparece na lista; se outra aba do espaco foi aberta e escolhida,
+    // ela e fechada (senao surgiam duas "Nova aba" e a conta voltava sozinha ao fechar a nova)
+    for (let t of gBrowser.tabs.filter(t => t.hasAttribute("liz-lone-empty"))) {
+      if (!t.selected && isLoose(t) && this.isEmptyTab(t) && gBrowser.selectedTab !== t && isLoose(gBrowser.selectedTab)) {
+        gBrowser.removeTab(t, { animate: false, closeWindowWithLastTab: false });
+      }
+    }
+    let loose = gBrowser.tabs.filter(isLoose);
     let lone = loose.length === 1 && loose[0].selected && this.isEmptyTab(loose[0]) ? loose[0] : null;
     for (let t of gBrowser.tabs) {
       if (t !== lone && t.hasAttribute("liz-lone-empty")) {
