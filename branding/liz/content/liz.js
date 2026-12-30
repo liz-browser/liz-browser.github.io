@@ -20,7 +20,7 @@
 /* global gBrowser, gBrowserInit, SessionStore, Services, PrivateBrowsingUtils, openPreferences, MozXULElement */
 
 var LizBrowser = {
-  VERSION: "1.5.1",
+  VERSION: "1.5.2",
   NOTES_URL: "chrome://branding/content/liz-notes.html",
   UPDATES_FOLDER: "Liz Browser Updates",
   // [titulo, endereco, cor do icone provisorio] (o icone de verdade aparece quando a aba carrega)
@@ -3257,6 +3257,7 @@ var LizBrowser = {
     this.safe("adblockOffer", () => setTimeout(() => this.offerAdblock(), 20000));
     this.safe("adblockAddons", () => this.watchAddonsPage());
     this.safe("domainOnly", () => this.initDomainOnly());
+    this.safe("zenOffer", () => setTimeout(() => this.offerZen(), 8000));
     this.safe("notesRename", () => { this.renameOldNotesFolders(); setTimeout(() => this.safe("notesRename2", () => this.renameOldNotesFolders()), 4000); });
     this.safe("tabIcons", () => this.initTabIcons());
     this.safe("vpn", () => setTimeout(() => this.initVpnButton(), 300));
@@ -3672,7 +3673,7 @@ Object.assign(LizBrowser, {
       id: "liz-adblock",
       logo: true,
       title: "Quer bloquear anúncios?",
-      text: "O Liz não vem com bloqueador, para gastar menos memória. Se quiser, instale o uBlock Origin oficial com um clique. Ele fica também no menu do cubo e em Biblioteca > Recursos, em Bloqueador de anúncios.",
+      text: "O Liz não vem com bloqueador, para gastar menos memória. Se quiser, instale o uBlock Origin oficial com um clique. Ele fica também em ⋯ › Menu do Liz e em Biblioteca > Recursos, em Bloqueador de anúncios.",
       buttons: [["Instalar uBlock Origin", () => { this.installAdblock(); }, true], ["Agora não", () => {}]],
     });
   },
@@ -5725,6 +5726,23 @@ Object.assign(LizBrowser, {
     }
     return this.zenReadFile(files[0].file);
   },
+  // uma vez: se o Zen estiver neste PC (ou na conta), oferece trazer as pastas com um clique
+  async offerZen() {
+    if (Services.prefs.getBoolPref("liz.zen.offered", false) || PrivateBrowsingUtils.isWindowPrivate(window) || window !== Services.wm.getMostRecentWindow("navigator:browser")) {
+      return;
+    }
+    if (Services.prefs.getStringPref("liz.zen.map", "") || document.getElementById("liz-intro")) {
+      return;
+    }
+    let has = (await this.zenProfileFiles()).length || (await this.zenReadAccount())?.tabs.length;
+    if (!has) {
+      return;
+    }
+    Services.prefs.setBoolPref("liz.zen.offered", true);
+    this.cornerCard({ id: "liz-zen-offer", logo: true, title: "Trazer suas pastas do Zen?",
+      text: "Achei o Zen Browser. O Liz copia os espaços, as pastas com todos os links e os essenciais. O Zen continua como está. Depois, fica em ⋯ › Menu do Liz › Trazer do Zen.",
+      buttons: [["Trazer do Zen", () => this.importFromZen()], ["Agora não", () => {}]] });
+  },
   async importFromZen({ quiet = false } = {}) {
     if (PrivateBrowsingUtils.isWindowPrivate(window)) {
       return null;
@@ -5869,7 +5887,7 @@ Object.assign(LizBrowser, {
     let darkNow = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
     let steps = [
       () => [this.el("html:div", { class: "hero" }, this.introLogo(), h1("Bem-vindo ao Liz Browser"),
-        sub("Vamos deixar o navegador do seu jeito. Leva menos de um minuto, e dá para mudar tudo depois no menu do cubo."))],
+        sub("Vamos deixar o navegador do seu jeito. Leva menos de um minuto, e dá para mudar tudo depois em ⋯ › Menu do Liz."))],
       () => this.introImportStep(h1, sub),
       () => {
         let cur = this.introTheme();
