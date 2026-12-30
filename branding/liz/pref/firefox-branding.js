@@ -22,6 +22,7 @@ pref("sidebar.expandOnHover", true);
 pref("sidebar.main.tools", "history,bookmarks");
 pref("browser.tabs.groups.enabled", true);
 pref("browser.tabs.splitView.enabled", true);
+pref("browser.tabs.closeWindowWithLastTab", false); // fechar a ultima aba deixa a aba vazia com o cubo; so o X da janela fecha o Liz
 pref("browser.toolbars.bookmarks.visibility", "never");
 pref("browser.compactmode.show", true);
 pref("browser.uidensity", 0);
