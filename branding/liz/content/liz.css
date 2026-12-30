@@ -93,6 +93,14 @@
   flex-wrap: wrap !important;
   row-gap: 6px;
 }
+/* os botoes (voltar, recarregar, downloads...) ficam todos na linha de cima: cada um parte de largura 0
+   e divide a sobra por igual, entao o flex-wrap nunca joga um deles (ex.: downloads ao aparecer) para baixo.
+   So a barra de endereco (100%) vai para a linha de baixo. */
+:root[liz-urlbar-sidebar] #vertical-tabs > #nav-bar > #nav-bar-customization-target > :not(#urlbar-container) {
+  flex: 1 1 0 !important;
+  min-width: 0 !important;
+  justify-content: center;
+}
 :root[liz-urlbar-sidebar] #vertical-tabs > #nav-bar > .titlebar-buttonbox-container {
   order: 1;
   margin-inline-start: auto;
