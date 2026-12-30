@@ -1099,6 +1099,8 @@ var LizBrowser = {
     this.menuItem(p, "Downloads", () => BrowserCommands.downloadsUI());
     this.menuItem(p, "Senhas", () => LoginHelper.openPasswordManager(window, { entryPoint: "mainmenu" }));
     this.menuItem(p, "Extensões e temas", () => BrowserAddonUI.openAddonsMgr());
+    // o aviso do offerAdblock promete este item aqui (antes so existia na paleta)
+    this.menuItem(p, "Bloqueador de anúncios", () => this.installAdblock());
     this.sep(p);
     let ic = this.submenu(p, "Ícone do navegador");
     let cur = Services.prefs.getStringPref("liz.ui.logo", "cube");
@@ -3408,7 +3410,7 @@ Object.assign(LizBrowser, {
       id: "liz-adblock",
       logo: true,
       title: "Quer bloquear anúncios?",
-      text: "O Liz não vem com bloqueador, para gastar menos memória. Se quiser, instale o uBlock Origin oficial com um clique. Ele fica também no menu do cubo, em Bloqueador de anúncios.",
+      text: "O Liz não vem com bloqueador, para gastar menos memória. Se quiser, instale o uBlock Origin oficial com um clique. Ele fica também no menu do cubo e em Biblioteca > Recursos, em Bloqueador de anúncios.",
       buttons: [["Instalar uBlock Origin", () => { this.installAdblock(); }, true], ["Agora não", () => {}]],
     });
   },

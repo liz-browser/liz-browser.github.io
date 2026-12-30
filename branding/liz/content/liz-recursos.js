@@ -110,6 +110,40 @@ var LizRecursos = (window.LizRecursos ||= {
     let list = L.el("html:div", { class: "liz-lib-list liz-rec-list" });
     body.append(L.el("html:div", { class: "liz-lib-head" },
       L.el("html:div", { class: "liz-lib-h", text: this.t({ x: { pt: "Recursos do Liz", en: "Liz features", es: "Funciones de Liz" } }, "x") })), list);
+    // bloqueador de anuncios (uBlock Origin oficial, opcional desde a 1.4.5): fica aqui tambem, a vista.
+    // Ligado = extensao instalada e ativa. Desligar so desativa (a extensao e as listas continuam la).
+    let abSw = L.el("html:button", { class: "liz-rec-switch", role: "switch", "aria-checked": "false", title: this.tx("Ligar", "Turn on", "Activar") });
+    let abRow = L.el("html:div", { class: "liz-rec-row", onclick: async () => {
+      let a = await AddonManager.getAddonByID(L.UBLOCK_ID).catch(() => null);
+      if (a?.isActive) {
+        await a.disable();
+        L.toast(this.tx("Bloqueador de anúncios desligado", "Ad blocker turned off", "Bloqueador de anuncios desactivado"));
+        L.openLibrary("recursos");
+      } else if (a) {
+        await a.enable();
+        L.toast(this.tx("Bloqueador de anúncios ligado", "Ad blocker turned on", "Bloqueador de anuncios activado"));
+        L.openLibrary("recursos");
+      } else {
+        // nao instalado: o proprio Firefox mostra o pedido de permissao
+        L.closeLibrary();
+        L.installAdblock();
+      }
+    } },
+      L.el("html:img", { class: "liz-rec-icon", src: "chrome://mozapps/skin/extensions/extension.svg" }),
+      L.el("html:div", { class: "liz-lib-text" },
+        L.el("html:div", { class: "liz-lib-title", text: this.tx("Bloqueador de anúncios", "Ad blocker", "Bloqueador de anuncios") }),
+        L.el("html:div", { class: "liz-lib-sub", text: this.tx(
+          "Instala o uBlock Origin oficial (addons.mozilla.org). Bloqueia quase todos os anúncios, mas usa um pouco mais de memória.",
+          "Installs the official uBlock Origin (addons.mozilla.org). Blocks almost all ads, but uses a bit more memory.",
+          "Instala el uBlock Origin oficial (addons.mozilla.org). Bloquea casi todos los anuncios, pero usa un poco más de memoria.") })),
+      abSw);
+    list.append(abRow);
+    AddonManager.getAddonByID(L.UBLOCK_ID).then(a => {
+      let on = !!a?.isActive;
+      abSw.setAttribute("aria-checked", String(on));
+      abSw.title = on ? this.tx("Desligar", "Turn off", "Desactivar") : this.tx("Ligar", "Turn on", "Activar");
+      abRow.toggleAttribute("on", on);
+    }, () => {});
     for (let r of this.LISTA) {
       let on = this.ligado(r);
       let sw = L.el("html:button", { class: "liz-rec-switch", role: "switch", "aria-checked": String(on), title: on ? "Desligar" : "Ligar" });
