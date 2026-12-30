@@ -3127,6 +3127,7 @@ var LizBrowser = {
     this.safe("iconPicker", () => this.keepIconPicker());
     this.safe("translateMenu", () => this.initTranslateMenu());
     this.safe("adblockOffer", () => setTimeout(() => this.offerAdblock(), 20000));
+    this.safe("adblockAddons", () => this.watchAddonsPage());
     this.safe("notesRename", () => { this.renameOldNotesFolders(); setTimeout(() => this.safe("notesRename2", () => this.renameOldNotesFolders()), 4000); });
     this.safe("tabIcons", () => this.initTabIcons());
     this.safe("vpn", () => setTimeout(() => this.initVpnButton(), 300));
@@ -3399,6 +3400,83 @@ Object.assign(LizBrowser, {
       console.error("Liz: uBlock", e);
       openTrustedLinkIn("https://addons.mozilla.org/firefox/addon/ublock-origin/", "tab");
     }
+  },
+  // Na pagina Extensoes e temas (about:addons, que roda no processo principal): um cartao para instalar
+  // o bloqueador em cima da lista de extensoes, so enquanto o uBlock Origin nao estiver instalado.
+  watchAddonsPage() {
+    const F = Ci.nsIWebProgressListener;
+    let listener = {
+      onStateChange: (browser, webProgress, request, flags) => {
+        if (webProgress.isTopLevel && (flags & F.STATE_STOP) && (flags & F.STATE_IS_WINDOW) &&
+            browser.currentURI?.spec.startsWith("about:addons")) {
+          this.safe("adblockAddonsCard", () => this.addonsPageCard(browser));
+        }
+      },
+    };
+    gBrowser.addTabsProgressListener(listener);
+    window.addEventListener("unload", () => gBrowser.removeTabsProgressListener(listener), { once: true });
+  },
+  addonsPageCard(browser) {
+    let doc = browser.contentDocument;
+    if (!doc?.body || doc.lizAdblockCard) {
+      return;
+    }
+    doc.lizAdblockCard = true;
+    let win = doc.defaultView;
+    let l = Services.locale.appLocaleAsBCP47 || "pt-BR";
+    let tx = (pt, en, es) => (l.startsWith("pt") ? pt : l.startsWith("es") ? es : en);
+    let check = async () => {
+      let list = doc.querySelector('addon-list[type="extension"]');
+      let card = doc.getElementById("liz-adblock-card");
+      if (!list || (await this.adblockInstalled())) {
+        card?.remove();
+        return;
+      }
+      card = doc.getElementById("liz-adblock-card");
+      if (card?.nextElementSibling === list) {
+        return;
+      }
+      card?.remove();
+      card = doc.createElement("div");
+      card.id = "liz-adblock-card";
+      card.className = "card";
+      card.style.cssText = "display:flex;align-items:center;gap:16px;margin-block-end:16px;padding:16px;";
+      let img = doc.createElement("img");
+      img.src = "chrome://mozapps/skin/extensions/extension.svg";
+      img.style.cssText = "width:32px;height:32px;flex:none;-moz-context-properties:fill;fill:currentColor;";
+      let text = doc.createElement("div");
+      text.style.cssText = "flex:1;min-width:0;";
+      let h = doc.createElement("h3");
+      h.style.cssText = "margin:0 0 4px;font-size:1.1em;";
+      h.textContent = tx("Bloqueador de anúncios", "Ad blocker", "Bloqueador de anuncios");
+      let p = doc.createElement("p");
+      p.style.cssText = "margin:0;opacity:.8;";
+      p.textContent = tx(
+        "O Liz não vem com bloqueador, para gastar menos memória. Instale o uBlock Origin oficial (addons.mozilla.org) com um clique.",
+        "Liz ships without an ad blocker to use less memory. Install the official uBlock Origin (addons.mozilla.org) in one click.",
+        "Liz viene sin bloqueador para gastar menos memoria. Instala el uBlock Origin oficial (addons.mozilla.org) con un clic.");
+      let b = doc.createElement("button");
+      b.className = "primary";
+      b.textContent = tx("Instalar uBlock Origin", "Install uBlock Origin", "Instalar uBlock Origin");
+      b.addEventListener("click", () => this.installAdblock());
+      text.append(h, p);
+      card.append(img, text, b);
+      list.before(card);
+    };
+    // a pagina troca de visao sem recarregar (Extensoes, Temas, detalhes): confere a cada mudanca
+    let timer = 0;
+    let mo = new win.MutationObserver(() => {
+      win.clearTimeout(timer);
+      timer = win.setTimeout(() => check().catch(console.error), 150);
+    });
+    mo.observe(doc.body, { childList: true, subtree: true });
+    let al = { onInstalled: () => check().catch(console.error), onUninstalled: () => check().catch(console.error) };
+    AddonManager.addAddonListener(al);
+    win.addEventListener("unload", () => {
+      mo.disconnect();
+      AddonManager.removeAddonListener(al);
+    }, { once: true });
+    check().catch(console.error);
   },
   async offerAdblock() {
     if (Services.prefs.getBoolPref("liz.adblock.offered", false) || window !== Services.wm.getMostRecentWindow("navigator:browser") ||
