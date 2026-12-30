@@ -5954,24 +5954,7 @@ LizBrowser.init().catch(e => console.error("Liz: falha ao iniciar", e));
 // lateral mostra a conta da aba atual e abre o site com outra conta, ou cria uma conta nova. As abas de
 // outra conta ficam com uma faixa da cor dela.
 Object.assign(LizBrowser, {
-  ACCOUNT_COLORS: ["blue", "green", "orange", "pink", "turquoise", "yellow", "red", "purple"],
-  // 1.5.3: duas contas com a mesma cor (ou uma roxa, igual a Conta principal) nao davam para diferenciar:
-  // cada conta ganha uma cor so dela
-  fixAccountColors() {
-    let used = new Set(["purple"]);
-    for (let ci of ContextualIdentityService.getPublicIdentities()) {
-      if (!used.has(ci.color) && this.ACCOUNT_COLORS.includes(ci.color)) {
-        used.add(ci.color);
-        continue;
-      }
-      let c = this.ACCOUNT_COLORS.find(x => !used.has(x));
-      if (!c) {
-        continue;
-      }
-      used.add(c);
-      ContextualIdentityService.update(ci.userContextId, ci.name || ContextualIdentityService.getUserContextLabel(ci.userContextId), ci.icon, c);
-    }
-  },
+  ACCOUNT_COLORS: ["purple", "blue", "green", "orange", "pink", "turquoise", "yellow", "red"],
 
   accountList() {
     let list = [{ id: 0, name: "Conta principal", color: "" }];
@@ -5996,7 +5979,6 @@ Object.assign(LizBrowser, {
       this.el("html:span", { class: "more", text: "Trocar conta" }));
     btn.addEventListener("click", () => this.openAccountsMenu(btn));
     nav.after(btn);
-    this.safe("accountColors", () => this.fixAccountColors());
     let update = () => this.updateAccountButton();
     gBrowser.tabContainer.addEventListener("TabSelect", update);
     // faixa da cor da conta nas abas
@@ -6080,7 +6062,7 @@ Object.assign(LizBrowser, {
     if (!Services.prompt.prompt(window, "Nova conta", "Nome da conta (por exemplo: Segunda, Trabalho, Canal):", name, null, {}) || !name.value.trim()) {
       return null;
     }
-    let used = new Set(["purple", ...this.accountList().map(a => a.color)]);
+    let used = new Set(this.accountList().map(a => a.color));
     let color = this.ACCOUNT_COLORS.find(c => !used.has(c)) || this.ACCOUNT_COLORS[0];
     let ci = ContextualIdentityService.create(name.value.trim().slice(0, 40), "fingerprint", color);
     return ci?.userContextId || null;
