@@ -19,6 +19,10 @@ case "$ETAPA" in
     echo "[$(date -u +%H:%M:%S)] aplicar o Liz"
     python3 scripts/apply.py --src "$(cygpath -m "$F")" --platform windows --l10n-base "$(cygpath -m "$B/l10n")"
     cd "$F"
+    # sem --enable-bootstrap o configure usa o LLVM do runner e nao acha o nasm (ensaio 4). Com ele,
+    # o configure baixa os compiladores da Mozilla (clang, nasm, ...), igual ao build do PC.
+    # O mozconfig vem da versao publicada, por isso a linha e posta aqui pelo robo.
+    grep -q -- '--enable-bootstrap' mozconfig || echo 'ac_add_options --enable-bootstrap' >> mozconfig
     echo "[$(date -u +%H:%M:%S)] preparar as ferramentas (mach bootstrap)"
     ./mach --no-interactive bootstrap --application-choice browser
     ;;
