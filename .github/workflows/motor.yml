@@ -29,6 +29,11 @@ on:
         description: "Compilar mesmo que o Liz já use esta versão"
         type: boolean
         default: false
+      sistemas:
+        description: "Quais compilar (no ensaio dá para testar um só; publicar sempre exige os dois)"
+        type: choice
+        options: [ambos, windows, linux]
+        default: ambos
 
 permissions:
   contents: read
@@ -95,7 +100,7 @@ jobs:
 
   linux:
     needs: procurar
-    if: needs.procurar.outputs.novo == 'true'
+    if: needs.procurar.outputs.novo == 'true' && inputs.sistemas != 'windows'
     runs-on: ubuntu-24.04
     timeout-minutes: 355
     env:
@@ -136,7 +141,7 @@ jobs:
 
   windows:
     needs: procurar
-    if: needs.procurar.outputs.novo == 'true'
+    if: needs.procurar.outputs.novo == 'true' && inputs.sistemas != 'linux'
     runs-on: windows-2022
     timeout-minutes: 355
     env:
@@ -174,12 +179,32 @@ jobs:
           & C:\mozilla-build\start-shell.bat -no-start -defterm -c "bash $liz/robo/scripts/motor/compilar-windows.sh $Etapa $liz C:/b"
           exit $LASTEXITCODE
           '@ | Set-Content "$env:RUNNER_TEMP\mb.ps1"
+      # ferramentas da Mozilla (clang, nasm, rust, ...) baixadas pelo bootstrap: guardadas entre execucoes
+      - name: Ferramentas guardadas de execuções anteriores
+        id: ferramentas
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            C:\Users\runneradmin\.mozbuild
+            !C:\Users\runneradmin\.mozbuild\srcdirs
+          key: mozbuild-windows-${{ needs.procurar.outputs.firefox }}
+          restore-keys: mozbuild-windows-
       - name: Baixar o Firefox, aplicar o Liz e preparar as ferramentas
         # no Linux isto leva ~6 min; sem limite, um travamento so apareceria depois de 6 h
         timeout-minutes: 90
         run: '& "$env:RUNNER_TEMP\mb.ps1" preparar'
       - name: Compilar
         run: '& "$env:RUNNER_TEMP\mb.ps1" compilar'
+      # guardado logo depois de compilar: se o empacotamento falhar, a proxima tentativa ja nao baixa de novo
+      - name: Guardar as ferramentas
+        if: steps.ferramentas.outputs.cache-hit != 'true'
+        continue-on-error: true
+        uses: actions/cache/save@v6
+        with:
+          path: |
+            C:\Users\runneradmin\.mozbuild
+            !C:\Users\runneradmin\.mozbuild\srcdirs
+          key: mozbuild-windows-${{ needs.procurar.outputs.firefox }}
       - name: Marca do Liz nos dados do instalador
         # igual ao release.yml: o instalador do Firefox e um 7-Zip SFX cujos dados dizem "Firefox" e "Mozilla"
         run: |
