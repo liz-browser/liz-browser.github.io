@@ -133,7 +133,7 @@ footer a{color:#fff}
   <h1>Tudo o que mudou<br>no Liz</h1>
   <p>Cada versão nova do Liz entra aqui, com o que mudou e o instalador daquela versão para Windows e Linux. O próprio navegador também avisa quando sai uma versão nova. As versões do <a href="#android">Liz para Android</a> ficam logo abaixo.</p>
   <div class="lat">
-   <span class="badge px"><i></i>Versão atual <span id="cur">1.5.4</span></span>
+   <span class="badge px"><i></i>Versão atual <span id="cur">1.5.5</span></span>
    <a class="btn main js-dl js-os" href="https://github.com/liz-browser/liz-browser.github.io/releases/latest">Baixar para Windows</a>
    <a class="btn ghost" href="https://github.com/liz-browser/liz-browser.github.io/releases">Todas as Releases no GitHub</a>
   </div>
@@ -189,6 +189,11 @@ footer a{color:#fff}
 # Histórico de versões
 
 O texto de cada seção vira a descrição da Release no GitHub.
+
+## 1.5.5
+- Mudou: cada conta tem a própria lista de abas. Ao trocar de conta, a lista troca junto, e fechar uma aba numa conta não mexe nas da outra. Essenciais, abas fixadas do espaço e pastas aparecem em todas as contas. A conta escolhida fica guardada em cada espaço. Vale com a barra de endereço na lateral, onde fica o botão Trocar conta.
+- Mudou: a nova aba abre na conta escolhida.
+- Corrigido: trocar de conta piscava a tela e mostrava uma Nova aba por um instante.
 
 ## 1.5.4
 - Corrigido: com a lista vazia, abrir uma nova aba deixava duas Nova aba na lista e a conta escolhida voltava sozinha ao fechar.
@@ -443,7 +448,7 @@ O texto de cada seção vira a descrição da Release no GitHub.
  };
  const cmp = (a, b) => { const x = a.split(".").map(Number), y = b.split(".").map(Number); for (let i = 0; i < 4; i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d; } return 0; };
  // Instaladores já publicados nas Releases (atualizar a cada versão nova). Se a API do GitHub responder, ela manda.
- const KNOWN = {"1.5.4": {win: 1, lin: 1}, "1.5.3": {win: 1, lin: 1}, "1.5.2": {win: 1, lin: 1}, "1.5.1": {win: 1, lin: 1}, "1.5.0": {win: 1, lin: 1}};
+ const KNOWN = {"1.5.5": {win: 1}, "1.5.4": {win: 1, lin: 1}, "1.5.3": {win: 1, lin: 1}, "1.5.2": {win: 1, lin: 1}, "1.5.1": {win: 1, lin: 1}, "1.5.0": {win: 1, lin: 1}};
  const asset = (v, k) => gh + "/releases/download/v" + v + "/liz-gecko-" + v + (k === "win" ? "-windows-x64-setup.exe" : "-linux-x86_64.tar.xz");
  const dlIcon = '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></svg>';
  let notes = [], rels = {}, srcTxt = "";
